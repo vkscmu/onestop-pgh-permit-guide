@@ -14,6 +14,12 @@ Spoken answers must be reviewed before filling form fields.
 
 **How to apply:** Voice mode proposes editable changes and requires explicit confirmation; do not silently apply extracted answers.
 
+The user explicitly wants a real back-and-forth voice agent, not a recording/transcription wrapper. A separate agent should receive the conversation context and suggest form answers for review.
+
+**Why:** The user rejected the single-recording implementation as not a real voice agent.
+
+**How to apply:** Preserve continuous conversational turn-taking, follow-up questions and context. Keep the live interviewer separate from form extraction and keep all form writes behind review.
+
 The supplied DOMI process guide dates to May 2020. Treat it as historical process guidance, not authoritative current requirements. AI can assess clarity and plausibility but cannot verify city records or approve permits without integrations.
 
 **Why:** The proof of concept must not mislead residents about current requirements, GIS verification, or official submission.

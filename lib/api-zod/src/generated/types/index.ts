@@ -20,5 +20,6 @@ export * from './helpInputContext';
 export * from './voiceAnswer';
 export * from './voiceChange';
 export * from './voiceChangeField';
-export * from './voiceInput';
-export * from './voiceInputContext';
+export * from './voiceExtractionInput';
+export * from './voiceExtractionInputContext';
+export * from './voiceSession';

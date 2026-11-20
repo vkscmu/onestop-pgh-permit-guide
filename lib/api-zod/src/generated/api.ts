@@ -8,31 +8,41 @@
 import * as zod from 'zod';
 
 
-export const voiceIntakeBodyAudioMax = 8000000;
-
-export const voiceIntakeBodyContextMaxOne = 4000;
-
-
-
-export const VoiceIntakeBody = zod.object({
-  "audio": zod.string().max(voiceIntakeBodyAudioMax),
-  "context": zod.record(zod.string(), zod.string().max(voiceIntakeBodyContextMaxOne))
+export const StartVoiceSessionResponse = zod.object({
+  "signedUrl": zod.string()
 })
 
-export const voiceIntakeResponseChangesItemValueMax = 1500;
 
-export const voiceIntakeResponseChangesMax = 14;
+export const extractVoiceFieldsBodyTurnsItemContentMax = 4000;
+
+export const extractVoiceFieldsBodyTurnsMax = 200;
+
+export const extractVoiceFieldsBodyContextMaxOne = 4000;
 
 
 
-export const VoiceIntakeResponse = zod.object({
+export const ExtractVoiceFieldsBody = zod.object({
+  "turns": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().max(extractVoiceFieldsBodyTurnsItemContentMax)
+})).min(1).max(extractVoiceFieldsBodyTurnsMax),
+  "context": zod.record(zod.string(), zod.string().max(extractVoiceFieldsBodyContextMaxOne))
+})
+
+export const extractVoiceFieldsResponseChangesItemValueMax = 1500;
+
+export const extractVoiceFieldsResponseChangesMax = 14;
+
+
+
+export const ExtractVoiceFieldsResponse = zod.object({
   "transcript": zod.string(),
   "answer": zod.string(),
   "audio": zod.string().optional(),
   "changes": zod.array(zod.object({
   "field": zod.enum(['permitType', 'description', 'applicantRole', 'address', 'specificLocation', 'startDate', 'endDate', 'trafficImpact', 'streetTree', 'contractor', 'contactName', 'email', 'phone']),
-  "value": zod.string().max(voiceIntakeResponseChangesItemValueMax)
-})).max(voiceIntakeResponseChangesMax)
+  "value": zod.string().max(extractVoiceFieldsResponseChangesItemValueMax)
+})).max(extractVoiceFieldsResponseChangesMax)
 })
 
 

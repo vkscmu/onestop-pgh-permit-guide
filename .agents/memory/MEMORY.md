@@ -1,1 +1,2 @@
 - [Permit intake scope](permit-intake.md) — simplify resident applications; AI guidance is not official verification.
+- [Live voice verification](voice-agent-testing.md) — automated browser audio may stall independently of a working agent connection.

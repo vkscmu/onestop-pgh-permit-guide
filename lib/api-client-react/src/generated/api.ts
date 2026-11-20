@@ -26,7 +26,8 @@ import type {
   HelpAnswer,
   HelpInput,
   VoiceAnswer,
-  VoiceInput
+  VoiceExtractionInput,
+  VoiceSession
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -56,15 +57,83 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getVoiceIntakeUrl = () => {
+export const getStartVoiceSessionUrl = () => {
 
 
 
 
-  return `/api/intake/voice`
+  return `/api/intake/voice/session`
 }
 
-export const voiceIntake = async (voiceInput: VoiceInput, options?: Parameters<typeof customFetch>[1]): Promise<VoiceAnswer> => {
+export const startVoiceSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<VoiceSession> => {
+
+  return customFetch<VoiceSession>(getStartVoiceSessionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartVoiceSessionMutationKey = () => ['startVoiceSession'] as const;
+
+export const getStartVoiceSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startVoiceSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startVoiceSession>>, TError,void, TContext> => {
+
+const mutationKey = getStartVoiceSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startVoiceSession>>, void> = () => {
+
+
+          return  startVoiceSession(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartVoiceSessionMutationResult = NonNullable<Awaited<ReturnType<typeof startVoiceSession>>>
+
+    export type StartVoiceSessionMutationError = ErrorType<unknown>
+
+
+    export const useStartVoiceSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startVoiceSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startVoiceSession>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartVoiceSessionMutationOptions(options));
+    }
+
+export const getExtractVoiceFieldsUrl = () => {
+
+
+
+
+  return `/api/intake/voice/extract`
+}
+
+export const extractVoiceFields = async (voiceExtractionInput: VoiceExtractionInput, options?: Parameters<typeof customFetch>[1]): Promise<VoiceAnswer> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -80,12 +149,12 @@ export const voiceIntake = async (voiceInput: VoiceInput, options?: Parameters<t
     }
     return headers;
   };
-return customFetch<VoiceAnswer>(getVoiceIntakeUrl(),
+return customFetch<VoiceAnswer>(getExtractVoiceFieldsUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(voiceInput)
+    body: JSON.stringify(voiceExtractionInput)
   }
 );}
 
@@ -93,13 +162,13 @@ return customFetch<VoiceAnswer>(getVoiceIntakeUrl(),
 
 
 
-export const getVoiceIntakeMutationKey = () => ['voiceIntake'] as const;
+export const getExtractVoiceFieldsMutationKey = () => ['extractVoiceFields'] as const;
 
-export const getVoiceIntakeMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voiceIntake>>, TError,VoiceIntakeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof voiceIntake>>, TError,VoiceIntakeMutationVariables, TContext> => {
+export const getExtractVoiceFieldsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractVoiceFields>>, TError,ExtractVoiceFieldsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof extractVoiceFields>>, TError,ExtractVoiceFieldsMutationVariables, TContext> => {
 
-const mutationKey = getVoiceIntakeMutationKey();
+const mutationKey = getExtractVoiceFieldsMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -109,10 +178,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof voiceIntake>>, VoiceIntakeMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extractVoiceFields>>, ExtractVoiceFieldsMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  voiceIntake(data,requestOptions)
+          return  extractVoiceFields(data,requestOptions)
         }
 
 
@@ -122,20 +191,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type VoiceIntakeMutationResult = NonNullable<Awaited<ReturnType<typeof voiceIntake>>>
-    export type VoiceIntakeMutationBody = BodyType<VoiceInput>
-    export type VoiceIntakeMutationError = ErrorType<unknown>
-    export type VoiceIntakeMutationVariables = {data: BodyType<VoiceInput>}
+    export type ExtractVoiceFieldsMutationResult = NonNullable<Awaited<ReturnType<typeof extractVoiceFields>>>
+    export type ExtractVoiceFieldsMutationBody = BodyType<VoiceExtractionInput>
+    export type ExtractVoiceFieldsMutationError = ErrorType<unknown>
+    export type ExtractVoiceFieldsMutationVariables = {data: BodyType<VoiceExtractionInput>}
 
-    export const useVoiceIntake = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voiceIntake>>, TError,VoiceIntakeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+    export const useExtractVoiceFields = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractVoiceFields>>, TError,ExtractVoiceFieldsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
-        Awaited<ReturnType<typeof voiceIntake>>,
+        Awaited<ReturnType<typeof extractVoiceFields>>,
         TError,
-        VoiceIntakeMutationVariables,
+        ExtractVoiceFieldsMutationVariables,
         TContext
       > => {
-      return useMutation(getVoiceIntakeMutationOptions(options));
+      return useMutation(getExtractVoiceFieldsMutationOptions(options));
     }
 
 export const getCheckFieldUrl = () => {

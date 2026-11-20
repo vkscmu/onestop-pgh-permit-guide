@@ -11,18 +11,28 @@ tags:
   - name: health
     description: Health operations
 paths:
-  /intake/voice:
+  /intake/voice/session:
     post:
-      operationId: voiceIntake
+      operationId: startVoiceSession
+      responses:
+        "200":
+          description: Short-lived authenticated ElevenLabs connection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceSession"
+  /intake/voice/extract:
+    post:
+      operationId: extractVoiceFields
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VoiceInput"
+              $ref: "#/components/schemas/VoiceExtractionInput"
       responses:
         "200":
-          description: Spoken guidance and proposed field changes
+          description: Reviewed conversation and proposed field changes
           content:
             application/json:
               schema:
@@ -74,11 +84,21 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
-    VoiceInput:
+    VoiceSession:
       type: object
-      required: [audio, context]
+      required: [signedUrl]
       properties:
-        audio: { type: string, maxLength: 8000000 }
+        signedUrl: { type: string }
+    VoiceExtractionInput:
+      type: object
+      required: [turns, context]
+      properties:
+        turns:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/ChatTurn"
         context:
           type: object
           additionalProperties: { type: string, maxLength: 4000 }

@@ -54,11 +54,12 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
 
   return (
     <AnimatePresence>
-      {open && (
+      {(
         <motion.aside
           initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="no-print fixed inset-x-2 bottom-2 z-50 flex max-h-[80dvh] flex-col overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-[0_24px_60px_-20px_hsl(218_58%_10%/.6)] md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[640px]"
           data-testid="panel-help" aria-label="Permit help guide"
+          style={{ display: open ? undefined : "none" }}
         >
           <header className="flex items-start gap-3 border-b border-sidebar-border px-5 py-4">
             <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground"><MessageCircleQuestion className="h-4 w-4" /></div>
@@ -72,7 +73,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 text-[14px] leading-relaxed">
-            <VoiceHelper draft={draft} field={field} onApply={onApply}/>
+            <VoiceHelper draft={draft} field={field} active={open} onApply={onApply}/>
             {turns.length === 0 && !ask.isPending && (
               <div>
                 <p className="text-sidebar-foreground/80">Ask anything about this request. I know the step you're on and what you've typed so far. I can explain the 2020 guide, but I can't speak for the City or check official records.</p>

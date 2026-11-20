@@ -6,4 +6,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type VoiceInputContext = {[key: string]: string};
+export type VoiceExtractionInputContext = {[key: string]: string};

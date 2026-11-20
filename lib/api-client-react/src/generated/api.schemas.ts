@@ -5,12 +5,33 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export type VoiceInputContext = {[key: string]: string};
+export interface VoiceSession {
+  signedUrl: string;
+}
 
-export interface VoiceInput {
-  /** @maxLength 8000000 */
-  audio: string;
-  context: VoiceInputContext;
+export type VoiceExtractionInputContext = {[key: string]: string};
+
+export type ChatTurnRole = typeof ChatTurnRole[keyof typeof ChatTurnRole];
+
+
+export const ChatTurnRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface ChatTurn {
+  role: ChatTurnRole;
+  /** @maxLength 4000 */
+  content: string;
+}
+
+export interface VoiceExtractionInput {
+  /**
+     * @minItems 1
+     * @maxItems 200
+     */
+  turns: ChatTurn[];
+  context: VoiceExtractionInputContext;
 }
 
 export type VoiceChangeField = typeof VoiceChangeField[keyof typeof VoiceChangeField];
@@ -90,20 +111,6 @@ export interface FieldFeedback {
 }
 
 export type HelpInputContext = {[key: string]: string};
-
-export type ChatTurnRole = typeof ChatTurnRole[keyof typeof ChatTurnRole];
-
-
-export const ChatTurnRole = {
-  user: 'user',
-  assistant: 'assistant',
-} as const;
-
-export interface ChatTurn {
-  role: ChatTurnRole;
-  /** @maxLength 4000 */
-  content: string;
-}
 
 export interface HelpInput {
   /**
