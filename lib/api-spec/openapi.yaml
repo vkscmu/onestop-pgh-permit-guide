@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /intake/check:
+    post:
+      operationId: checkField
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FieldInput"
+      responses:
+        "200":
+          description: Field guidance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FieldFeedback"
+  /intake/help:
+    post:
+      operationId: askGuide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HelpInput"
+      responses:
+        "200":
+          description: Assistant answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HelpAnswer"
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    FieldInput:
+      type: object
+      required: [field, value, context]
+      properties:
+        field:
+          type: string
+          enum: [permitType, description, applicantRole, address, specificLocation, startDate, endDate, trafficImpact, streetTree, contractor, contactName, email, phone]
+        value: { type: string, maxLength: 4000 }
+        context:
+          type: object
+          additionalProperties: { type: string, maxLength: 4000 }
+    FieldFeedback:
+      type: object
+      required: [status, message]
+      properties:
+        status: { type: string, enum: [valid, warning, invalid] }
+        message: { type: string }
+        suggestion: { type: string }
+    HelpInput:
+      type: object
+      required: [message, context]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 2000 }
+        context:
+          type: object
+          additionalProperties: { type: string, maxLength: 4000 }
+        history:
+          type: array
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/ChatTurn"
+    ChatTurn:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, maxLength: 4000 }
+    HelpAnswer:
+      type: object
+      required: [answer]
+      properties:
+        answer: { type: string }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

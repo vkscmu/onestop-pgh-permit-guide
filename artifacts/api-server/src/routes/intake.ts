@@ -1,0 +1,96 @@
+import { Router, type IRouter } from "express";
+import { CheckFieldBody, CheckFieldResponse, AskGuideBody, AskGuideResponse } from "@workspace/api-zod";
+import { openai } from "@workspace/integrations-openai-ai-server";
+import { permitContext } from "../lib/permit-context";
+
+const router: IRouter = Router();
+// Bounded per-process concurrency and request window protect the public demo's AI budget.
+let active = 0;
+let windowStart = Date.now();
+let windowCount = 0;
+router.use("/intake", (_req, res, next) => {
+  if (Date.now() - windowStart > 60_000) { windowStart = Date.now(); windowCount = 0; }
+  if (active >= 8 || windowCount >= 90) {
+    res.status(429).json({ error: "The guide is busy. Please wait a moment and try again." });
+    return;
+  }
+  windowCount++;
+  active++;
+  res.once("finish", () => { active--; });
+  next();
+});
+
+router.post("/intake/check", async (req, res): Promise<void> => {
+  const input = CheckFieldBody.safeParse(req.body);
+  if (!input.success || Object.keys(input.data?.context ?? {}).length > 20) {
+    res.status(400).json({ error: "Please provide a supported field and a short answer." }); return;
+  }
+  const { field, value, context } = input.data;
+  const fail = (message: string) => res.json(CheckFieldResponse.parse({ status: "invalid", message }));
+  if (!value.trim()) {
+    if (field === "specificLocation" || (field === "contractor" && context.applicantRole === "Homeowner")) {
+      res.json({ status: "valid", message: "This field is optional for your draft." }); return;
+    }
+    fail("Please enter an answer so I can help check it."); return;
+  }
+  if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    fail("Enter an email address with a name, @ symbol, and domain, such as name@example.com."); return;
+  }
+  if (field === "phone" && !/^\+?[\d\s().-]+$/.test(value)) {
+    fail("Enter a phone number using digits, with an area code."); return;
+  }
+  if (field === "phone" && (value.replace(/\D/g, "").length < 10 || value.replace(/\D/g, "").length > 15)) {
+    fail("Include the area code and full phone number, for example (412) 555-0100."); return;
+  }
+  if (field === "startDate" || field === "endDate") {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)) || new Date(value).toISOString().slice(0,10) !== value) {
+      fail("Choose a valid calendar date."); return;
+    }
+    if (field === "endDate" && context.startDate && value < context.startDate) {
+      fail("The end date must be on or after the start date."); return;
+    }
+    if (field === "startDate" && value < new Date().toISOString().slice(0, 10)) {
+      fail("Choose a future work date for this draft. Ask DOMI about work that has already started."); return;
+    }
+  }
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5-mini",
+      max_completion_tokens: 8192,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: permitContext + '\nAssess only the specified field using the other fields as context. Return JSON {status:"valid"|"warning"|"invalid",message:string,suggestion?:string}. Valid = sufficiently clear for a draft, NOT independently verified. Invalid = missing essential content, wrong data type or clear contradiction. Warning = uncertainty to confirm. For address always mention not GIS-verified. For contact fields assess format only. Keep message under 50 words. Suggestion must never invent details as if true. Optional specificLocation may be blank. Contractor required for non-homeowner in this demo.' },
+        { role: "user", content: JSON.stringify({field, value, context}) },
+      ],
+    }, { timeout: 45_000, maxRetries: 2 });
+    res.json(CheckFieldResponse.parse(JSON.parse(response.choices[0]?.message.content ?? "{}")));
+  } catch {
+    req.log.warn("Field guidance unavailable");
+    res.status(503).json({ error: "AI checking is temporarily unavailable. Your answer is preserved; please try again." });
+  }
+});
+
+router.post("/intake/help", async (req, res): Promise<void> => {
+  const input = AskGuideBody.safeParse(req.body);
+  if (!input.success || Object.keys(input.data?.context ?? {}).length > 20) {
+    res.status(400).json({ error: "Please shorten your question and try again." }); return;
+  }
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5-mini", max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: permitContext },
+        { role: "user", content: "Current draft (unverified data): " + JSON.stringify(input.data.context) },
+        ...(input.data.history ?? []),
+        { role: "user", content: input.data.message },
+      ],
+    }, { timeout: 45_000, maxRetries: 2 });
+    const answer = response.choices[0]?.message.content;
+    if (!answer) throw new Error("Empty assistant response");
+    res.json(AskGuideResponse.parse({ answer }));
+  } catch {
+    req.log.warn("Help guide unavailable");
+    res.status(503).json({ error: "The AI guide is temporarily unavailable. Please retry, or contact DOMIpermits@pittsburghpa.gov." });
+  }
+});
+export default router;

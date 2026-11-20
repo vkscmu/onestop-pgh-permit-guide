@@ -1,0 +1,1 @@
+- [Permit intake scope](permit-intake.md) — simplify resident applications; AI guidance is not official verification.

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "OneStopPGH · Permit Guide"
+description = "An AI-assisted Pittsburgh right-of-way permit intake proof of concept with field-level guidance, side-by-side examples, and an accessible help agent."
+version = "1.0.0"
+id = "artifacts/permit-guide"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24634
+
+[services.development]
+run = "pnpm --filter @workspace/permit-guide run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/permit-guide", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/permit-guide/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24634"
+BASE_PATH = "/"
