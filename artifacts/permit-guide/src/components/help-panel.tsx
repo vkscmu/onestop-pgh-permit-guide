@@ -4,6 +4,7 @@ import { ArrowUp, Loader2, MessageCircleQuestion, RotateCw, X } from "lucide-rea
 import { useAskGuide } from "@workspace/api-client-react";
 import { FIELDS, type Draft, type FieldKey } from "@/lib/intake";
 import { VoiceHelper } from "./voice-helper";
+import { useSessionState } from "@/lib/use-session-state";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -18,26 +19,26 @@ interface Props { open: boolean; onClose: () => void; draft: Draft; field: Field
 
 export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeedUsed, onApply }: Props) {
   const ask = useAskGuide();
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [text, setText] = useState("");
-  const [failed, setFailed] = useState<string | null>(null);
+  const [turns, setTurns, turnsStorageFailed] = useSessionState<Turn[]>("permit.chat.turns.v1", []);
+  const [text, setText, textStorageFailed] = useSessionState("permit.chat.text.v1", "");
+  const [failed, setFailed, failedStorageFailed] = useSessionState<string | null>("permit.chat.pending.v1", null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const send = async (msg: string) => {
+  const send = async (msg: string, retry = false) => {
     const message = msg.trim().slice(0, 2000);
     if (!message || ask.isPending) return;
-    const history = turns.slice(-12).map((t) => ({ role: t.role, content: t.content.slice(0, 4000) }));
+    const history = (retry ? turns.slice(0, -1) : turns).slice(-12).map((t) => ({ role: t.role, content: t.content.slice(0, 4000) }));
     const context: Record<string, string> = { currentStep: stepTitle };
     if (field) context.currentField = FIELDS[field].label;
     for (const [k, v] of Object.entries(draft)) if (v) context[k] = v.slice(0, 1000);
-    setFailed(null);
+    setFailed(message);
     setText("");
-    setTurns((t) => [...t, { role: "user", content: message }]);
+    if (!retry) setTurns((t) => [...t, { role: "user", content: message }]);
     try {
       const res = await ask.mutateAsync({ data: { message, context, history } });
       setTurns((t) => [...t, { role: "assistant", content: res.answer }]);
+      setFailed(null);
     } catch {
-      setTurns((t) => t.slice(0, -1));
       setFailed(message);
     }
   };
@@ -73,6 +74,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 text-[14px] leading-relaxed">
+            {(turnsStorageFailed || textStorageFailed || failedStorageFailed) && <p role="alert">Chat could not be saved in this tab’s session. Keep this page open to avoid losing it.</p>}
             <VoiceHelper draft={draft} field={field} active={open} onApply={onApply}/>
             {turns.length === 0 && !ask.isPending && (
               <div>
@@ -90,10 +92,10 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
             {ask.isPending && (
               <div className="mr-6 flex items-center gap-2 rounded-2xl bg-sidebar-accent px-3.5 py-2.5 text-sidebar-foreground/70"><Loader2 className="h-3.5 w-3.5 animate-spin" />Thinking it through…</div>
             )}
-            {failed && (
+            {failed && !ask.isPending && (
               <div className="rounded-xl border border-[hsl(6_62%_60%/.5)] bg-[hsl(6_62%_46%/.15)] px-3.5 py-3 text-[13px]" data-testid="status-help-error">
                 The helper didn't answer that time. Your question is safe.
-                <button onClick={() => send(failed)} className="ml-2 inline-flex items-center gap-1 font-semibold text-sidebar-primary underline" data-testid="button-help-retry"><RotateCw className="h-3 w-3" />Retry</button>
+                <button onClick={() => send(failed, true)} className="ml-2 inline-flex items-center gap-1 font-semibold text-sidebar-primary underline" data-testid="button-help-retry"><RotateCw className="h-3 w-3" />Retry</button>
               </div>
             )}
             <div ref={endRef} />

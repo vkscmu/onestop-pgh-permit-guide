@@ -14,6 +14,12 @@ Spoken answers must be reviewed before filling form fields.
 
 **How to apply:** Voice mode proposes editable changes and requires explicit confirmation; do not silently apply extracted answers.
 
+Keep helper conversations in the browser session for now, including when the resident clicks away during processing.
+
+**Why:** The user reported losing the conversation after closing the helper during review and explicitly requested session storage.
+
+**How to apply:** Preserve transcripts and review work without introducing long-term server-side conversation storage. Closing the helper may stop the microphone, but must not discard a pending review.
+
 The user explicitly wants a real back-and-forth voice agent, not a recording/transcription wrapper. A separate agent should receive the conversation context and suggest form answers for review.
 
 **Why:** The user rejected the single-recording implementation as not a real voice agent.

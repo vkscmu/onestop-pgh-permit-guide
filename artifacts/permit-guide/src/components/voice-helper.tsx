@@ -3,6 +3,7 @@ import { Conversation, type VoiceConversation } from "@elevenlabs/react";
 import { useStartVoiceSession, useExtractVoiceFields, type VoiceAnswer } from "@workspace/api-client-react";
 import { FIELDS, localError, type Draft, type FieldKey } from "@/lib/intake";
 import { checkVoiceAudioSupport } from "@/lib/voice-audio-support";
+import { useSessionState } from "@/lib/use-session-state";
 
 type Turn = { role: "user" | "assistant"; content: string; id: string };
 type Props = { draft: Draft; field: FieldKey | null; active: boolean; onApply: (changes: { field: FieldKey; value: string }[]) => void };
@@ -12,19 +13,22 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
   const extract = useExtractVoiceFields();
   const call = useRef<VoiceConversation | null>(null);
   const generation = useRef(0);
-  const turnsRef = useRef<Turn[]>([]);
+  const reviewGeneration = useRef(0);
+  const [turns, setTurns, turnsStorageFailed] = useSessionState<Turn[]>("permit.voice.turns.v1", []);
+  const turnsRef = useRef<Turn[]>(turns);
   const draftRef = useRef(draft);
   draftRef.current = draft;
-  const [turns, setTurns] = useState<Turn[]>([]);
   const [status, setStatus] = useState<"idle" | "connecting" | "connected" | "ending">("idle");
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<VoiceAnswer | null>(null);
-  const [snapshot, setSnapshot] = useState<Draft>(draft);
-  const [selected, setSelected] = useState<Set<FieldKey>>(new Set());
-  const [applied, setApplied] = useState(false);
-  const [message, setMessage] = useState("");
+  const [result, setResult, resultStorageFailed] = useSessionState<VoiceAnswer | null>("permit.voice.result.v1", null);
+  const [snapshot, setSnapshot, snapshotStorageFailed] = useSessionState<Draft>("permit.voice.snapshot.v1", draft);
+  const [selectedFields, setSelected, selectionStorageFailed] = useSessionState<FieldKey[]>("permit.voice.selected.v1", []);
+  const selected = new Set(selectedFields);
+  const [applied, setApplied, appliedStorageFailed] = useSessionState("permit.voice.applied.v1", false);
+  const [message, setMessage, messageStorageFailed] = useSessionState("permit.voice.message.v1", "");
+  const [reviewInterrupted, setReviewInterrupted, pendingStorageFailed] = useSessionState("permit.voice.review-pending.v1", false);
   const append = (turn: Turn) => {
     const index = turnsRef.current.findIndex(t => t.id === turn.id);
     const next = index < 0 ? [...turnsRef.current, turn] : turnsRef.current.map((t, i) => i === index ? turn : t);
@@ -58,7 +62,7 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
       if (token !== generation.current) return;
       const credentials = await session.mutateAsync();
       if (token !== generation.current) return;
-      const prefix = String(token);
+      const prefix = crypto.randomUUID();
       const connection = await Conversation.startSession({
         signedUrl: credentials.signedUrl, connectionType: "websocket", textOnly: false,
         dynamicVariables: { intake_context: JSON.stringify({
@@ -97,22 +101,26 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
     }
   };
   const review = async () => {
+    if (extract.isPending) return;
     await stop();
-    const token = generation.current;
+    // Closing the helper stops audio, but must not invalidate form extraction.
+    const token = ++reviewGeneration.current;
     const answers = turnsRef.current.map(({ role, content }) => ({ role, content }));
     if (!answers.some(t => t.role === "user")) { setError("No answers were heard yet. Start a conversation first."); return; }
     if (answers.length > 200 || answers.some(t => t.content.length > 4000)) {
       setError("This conversation is too long to review safely. Please enter the remaining answers directly."); return;
     }
     const current = { ...draftRef.current };
-    setSnapshot(current); setError(""); setResult(null); setApplied(false);
+    setSnapshot(current); setError(""); setResult(null); setApplied(false); setReviewInterrupted(true);
     try {
       const proposal = await extract.mutateAsync({ data: { turns: answers, context: current } });
-      if (token !== generation.current) return;
+      if (token !== reviewGeneration.current) return;
       setResult(proposal);
-      setSelected(new Set(proposal.changes.map(c => c.field)));
+      setSelected(proposal.changes.map(c => c.field));
     } catch {
-      if (token === generation.current) setError("The form-review agent couldn't prepare suggestions. Your conversation is preserved. Select Review answers to retry.");
+      if (token === reviewGeneration.current) setError("The form-review agent couldn't prepare suggestions. Your conversation is preserved. Select Review answers to retry.");
+    } finally {
+      if (token === reviewGeneration.current) setReviewInterrupted(false);
     }
   };
   const live = status === "connected";
@@ -128,6 +136,9 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
     <div><p className="font-semibold text-base">Talk with your permit guide</p>
       <p className="text-xs text-sidebar-primary mt-1">Live conversation · Powered by ElevenLabs</p></div>
     <p className="text-xs opacity-75">Speak naturally, ask questions, and interrupt when you need to. A separate form-review agent prepares suggestions after your call. Nothing is filled without your approval.</p>
+    <p className="text-xs opacity-75">Conversation and suggestions are saved for this browser tab’s session. Closing the helper stops the microphone, not a review already processing.</p>
+    {(turnsStorageFailed || resultStorageFailed || snapshotStorageFailed || selectionStorageFailed || appliedStorageFailed || messageStorageFailed || pendingStorageFailed) && <p role="alert">Session storage is unavailable or full. Keep this page open to avoid losing your conversation.</p>}
+    {reviewInterrupted && !extract.isPending && <p role="status">The page was reloaded during review. Your conversation is saved. Select Review answers to prepare suggestions again.</p>}
     <p className="text-xs opacity-65">Use fictional details. Audio and transcripts are processed by ElevenLabs; transcripts also go to the form-review AI. Audio recording is disabled; provider transcript retention is set to one day. Calls are limited to 10 minutes.</p>
     <div className="flex flex-wrap gap-2">
       {!live && <button type="button" data-testid="start-voice" className={buttonClass} disabled={working || turns.length >= 200} onClick={() => void start()}>
@@ -159,7 +170,7 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
         const meta = FIELDS[c.field];
         const changeValue = (value: string) => setResult({ ...result, changes: result.changes.map((v, j) => i === j ? { ...v, value } : v) });
         return <div key={c.field} className="rounded-lg bg-sidebar-accent p-3 space-y-1">
-          <label className="flex gap-2 items-center"><input type="checkbox" checked={selected.has(c.field)} onChange={e => setSelected(s => { const next = new Set(s); if (e.target.checked) next.add(c.field); else next.delete(c.field); return next; })} />{meta.label}</label>
+          <label className="flex gap-2 items-center"><input type="checkbox" checked={selected.has(c.field)} onChange={e => setSelected(s => e.target.checked ? [...new Set([...s, c.field])] : s.filter(f => f !== c.field))} />{meta.label}</label>
           <span className="block text-xs opacity-70">Currently: {draft[c.field] || "Empty"}</span>
           {meta.options ? <select aria-label={`Proposed ${meta.label}`} value={c.value} onChange={e => changeValue(e.target.value)} className="w-full rounded bg-sidebar p-2">{meta.options.map(o => <option key={o}>{o}</option>)}</select>
             : <input aria-label={`Proposed ${meta.label}`} className="w-full rounded bg-sidebar p-2" type={meta.kind === "date" ? "date" : "text"} value={c.value} maxLength={meta.maxLength ?? 1500} onChange={e => changeValue(e.target.value)} />}
@@ -175,7 +186,7 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
     </div>}
     {!live && !working && turns.length > 0 && <button type="button" className="text-xs underline opacity-70" onClick={() => {
       if (!window.confirm("Clear this conversation and its suggestions? Your form answers will stay.")) return;
-      generation.current++; turnsRef.current = []; setTurns([]); setResult(null); setError(""); setApplied(false);
+      generation.current++; reviewGeneration.current++; turnsRef.current = []; setTurns([]); setResult(null); setError(""); setApplied(false); setSelected([]); setMessage(""); setSnapshot(draftRef.current); setReviewInterrupted(false);
     }}>Clear conversation</button>}
   </section>;
 }
