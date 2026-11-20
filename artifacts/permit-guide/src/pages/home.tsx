@@ -7,6 +7,9 @@ import {
 import { FieldRow } from "@/components/field-row";
 import { SamplePanel } from "@/components/sample-panel";
 import { HelpPanel } from "@/components/help-panel";
+import { SupportingDocuments, AttachmentSummary } from "@/components/supporting-documents";
+import { useDocuments } from "@/hooks/use-documents";
+import type { PermitDocument } from "@workspace/api-client-react";
 import { useFieldChecks } from "@/hooks/use-field-checks";
 import {
   DOC_CHECKLIST, EMPTY_DRAFT, FIELDS, FIELD_KEYS, GUIDE_PDF, PORTAL_URL, STEPS, STORAGE_KEY, SUPPORT_MAIL,
@@ -30,6 +33,7 @@ function load(): Saved {
 }
 
 export default function Home() {
+  const documents = useDocuments();
   const initial = useRef(load()).current;
   const [draft, setDraft] = useState<Draft>(initial.draft);
   const draftRef = useRef(draft);
@@ -83,7 +87,10 @@ export default function Home() {
     draftRef.current = fresh; setDraft(fresh); setAck(false); setDoneAt(null); setTouched(new Set()); resetChecks(); go(0);
   };
   const download = () => {
-    const blob = new Blob([JSON.stringify({ notice: "Proof of concept draft. NOT submitted to the City of Pittsburgh. Not an official application.", savedAt: new Date().toISOString(), completedAt: doneAt, fields: draft }, null, 2)], { type: "application/json" });
+    if (documents.auth.isLoading || (documents.auth.user && (documents.query.isPending || documents.query.isError || documents.busy))) {
+      window.alert("Please wait for documents to finish loading or uploading before downloading the draft. If loading failed, retry the document list."); return;
+    }
+    const blob = new Blob([JSON.stringify({ notice: "Proof of concept draft. NOT submitted to the City of Pittsburgh. Not an official application.", savedAt: new Date().toISOString(), completedAt: doneAt, fields: draft, attachments: documents.documents }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "onestoppgh-demo-draft.json"; a.click();
     URL.revokeObjectURL(url);
@@ -107,7 +114,7 @@ export default function Home() {
           <div className="no-print flex flex-wrap items-center gap-2 text-[13px]">
             <span className="mr-2 flex items-center gap-1.5 text-sidebar-foreground/70" data-testid="status-saved">
               <span className={cn("h-1.5 w-1.5 rounded-full bg-sidebar-primary transition-opacity", savedPulse ? "opacity-100" : "opacity-40")} />
-              Saved on this browser only
+               Form saved on this browser
             </span>
             <a href={GUIDE_PDF} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-guide-pdf"><FileText className="h-3.5 w-3.5" />2020 source guide</a>
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
@@ -118,7 +125,7 @@ export default function Home() {
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-32 pt-8 md:pt-12">
         {doneAt ? (
-          <Receipt draft={draft} doneAt={doneAt} onDownload={download} onEdit={() => { setDoneAt(null); setAck(false); go(4); }} onReset={resetAll} />
+          <Receipt draft={draft} documents={documents.documents} doneAt={doneAt} onDownload={download} onEdit={() => { setDoneAt(null); setAck(false); go(4); }} onReset={resetAll} />
         ) : (
           <>
             <div className="max-w-2xl">
@@ -161,7 +168,7 @@ export default function Home() {
                         )}
                       </div>
                     ) : (
-                      <Review draft={draft} missing={missing} checks={checks} ack={ack} setAck={setAck} onEdit={(f) => { go(stepOf(f)); setTimeout(() => document.getElementById(`f-${f}`)?.focus(), 380); }}
+                      <Review draft={draft} documents={documents.documents} missing={missing} checks={checks} ack={ack} setAck={setAck} onEdit={(f) => { go(stepOf(f)); setTimeout(() => document.getElementById(`f-${f}`)?.focus(), 380); }}
                         onComplete={() => setDoneAt(new Date().toISOString())} />
                     )}
                   </motion.div>
@@ -180,20 +187,21 @@ export default function Home() {
               </section>
 
               <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-                {step < 4 ? <SamplePanel step={step} activeField={activeField} /> : <Checklist />}
+                {step < 4 && <SamplePanel step={step} activeField={activeField} />}
+                <SupportingDocuments manager={documents} />
                 <div className="no-print flex flex-wrap gap-2 text-[13px]">
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <button className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-muted-foreground hover:bg-muted hover:text-destructive" data-testid="button-reset"><RotateCcw className="h-3.5 w-3.5" />Start over</button>
+                      <button className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-muted-foreground hover:bg-muted hover:text-destructive" data-testid="button-reset"><RotateCcw className="h-3.5 w-3.5" />Clear form answers</button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle className="font-display text-2xl text-primary">Clear this draft?</AlertDialogTitle>
-                        <AlertDialogDescription>Every answer saved on this browser will be erased. Download a copy first if you want to keep it. This can't be undone.</AlertDialogDescription>
+                        <AlertDialogDescription>Every form answer saved on this browser will be erased. Uploaded documents and helper chat will stay. Remove documents separately if you are changing projects. Download a copy first if you want to keep the answers. This can't be undone.</AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel data-testid="button-reset-cancel">Keep my draft</AlertDialogCancel>
-                        <AlertDialogAction onClick={resetAll} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" data-testid="button-reset-confirm">Clear everything</AlertDialogAction>
+                        <AlertDialogAction onClick={resetAll} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" data-testid="button-reset-confirm">Clear form answers</AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
@@ -227,22 +235,8 @@ export default function Home() {
   );
 }
 
-function Checklist() {
-  return (
-    <aside className="rounded-2xl border border-dashed border-primary/25 bg-[hsl(42_45%_93%)] p-5 md:p-6" data-testid="panel-checklist">
-      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary/60">Gather before the real portal</p>
-      <h3 className="font-display mt-1 text-xl text-primary">Supporting documents</h3>
-      <p className="mt-1 text-[13px] text-muted-foreground">What's needed depends on the permit. These come up often in the 2020 guide; nothing is uploaded here.</p>
-      <ul className="mt-4 space-y-2.5 text-[14px]">
-        {DOC_CHECKLIST.map((d) => <li key={d} className="flex gap-2.5"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{d}</li>)}
-      </ul>
-      <a href={GUIDE_PDF} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary underline-offset-2 hover:underline" data-testid="link-guide-checklist"><FileText className="h-3.5 w-3.5" />Open the source guide (PDF)</a>
-    </aside>
-  );
-}
-
-function Review({ draft, missing, checks, ack, setAck, onEdit, onComplete }: {
-  draft: Draft; missing: FieldKey[]; checks: ReturnType<typeof useFieldChecks>["checks"]; ack: boolean; setAck: (v: boolean) => void; onEdit: (f: FieldKey) => void; onComplete: () => void;
+function Review({ draft, documents, missing, checks, ack, setAck, onEdit, onComplete }: {
+  draft: Draft; documents: PermitDocument[]; missing: FieldKey[]; checks: ReturnType<typeof useFieldChecks>["checks"]; ack: boolean; setAck: (v: boolean) => void; onEdit: (f: FieldKey) => void; onComplete: () => void;
 }) {
   const ready = missing.length === 0 && ack;
   return (
@@ -282,6 +276,7 @@ function Review({ draft, missing, checks, ack, setAck, onEdit, onComplete }: {
         </div>
       ))}
 
+      <AttachmentSummary documents={documents} />
       <label className="no-print mt-8 flex cursor-pointer gap-3 rounded-xl border border-input bg-muted/50 p-4 text-[14px] leading-relaxed" data-testid="label-ack">
         <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-1 h-4 w-4 accent-[hsl(218_58%_20%)]" data-testid="checkbox-ack" />
         <span>I understand this is a proof of concept. My draft is <strong>not submitted to the City</strong>, the helper's notes are not official decisions or record checks, and I used fictional demo data.</span>
@@ -294,7 +289,7 @@ function Review({ draft, missing, checks, ack, setAck, onEdit, onComplete }: {
   );
 }
 
-function Receipt({ draft, doneAt, onDownload, onEdit, onReset }: { draft: Draft; doneAt: string; onDownload: () => void; onEdit: () => void; onReset: () => void }) {
+function Receipt({ draft, documents, doneAt, onDownload, onEdit, onReset }: { draft: Draft; documents: PermitDocument[]; doneAt: string; onDownload: () => void; onEdit: () => void; onReset: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="mx-auto max-w-3xl" data-testid="panel-receipt">
       <div className="rounded-2xl border-2 border-dashed border-accent bg-secondary/60 px-5 py-4 text-[14px] font-semibold text-secondary-foreground">
@@ -313,22 +308,23 @@ function Receipt({ draft, doneAt, onDownload, onEdit, onReset }: { draft: Draft;
             </div>
           ))}
         </dl>
+        <AttachmentSummary documents={documents} />
         <div className="no-print mt-10 flex flex-wrap gap-2 border-t border-border pt-6">
           <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground" data-testid="button-print"><Printer className="h-4 w-4" />Print</button>
           <button onClick={onDownload} className="inline-flex items-center gap-1.5 rounded-full border border-input px-5 py-2.5 text-sm font-medium hover:border-primary" data-testid="button-receipt-download"><Download className="h-4 w-4" />Download JSON</button>
           <button onClick={onEdit} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium hover:bg-muted" data-testid="button-receipt-edit"><Pencil className="h-4 w-4" />Edit answers</button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-destructive" data-testid="button-receipt-reset"><RotateCcw className="h-4 w-4" />Start a new draft</button>
+              <button className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-destructive" data-testid="button-receipt-reset"><RotateCcw className="h-4 w-4" />Clear form answers</button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle className="font-display text-2xl text-primary">Start a new draft?</AlertDialogTitle>
-                <AlertDialogDescription>This erases the completed draft from this browser. Download or print it first if you want a copy.</AlertDialogDescription>
+                <AlertDialogTitle className="font-display text-2xl text-primary">Clear form answers?</AlertDialogTitle>
+                <AlertDialogDescription>This erases the form answers from this browser. Documents and helper chat stay. Remove attachments separately if you are changing projects. Download or print first if you want a copy.</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Keep it</AlertDialogCancel>
-                <AlertDialogAction onClick={onReset} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" data-testid="button-receipt-reset-confirm">Erase and start over</AlertDialogAction>
+                <AlertDialogAction onClick={onReset} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" data-testid="button-receipt-reset-confirm">Clear form answers</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

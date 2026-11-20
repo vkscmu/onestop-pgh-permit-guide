@@ -20,6 +20,12 @@ Keep helper conversations in the browser session for now, including when the res
 
 **How to apply:** Preserve transcripts and review work without introducing long-term server-side conversation storage. Closing the helper may stop the microphone, but must not discard a pending review.
 
+Supporting files belong to one current practice draft per signed-in account; adding file uploads does not move form answers or chat into cloud storage.
+
+**Why:** The approved upload scope requires private, persistent attachments while retaining the existing browser draft and session chat. Multiple projects and cross-device form synchronization are outside that scope.
+
+**How to apply:** Keep sign-in optional for the form/helper and required for document operations. Clearing form answers must not silently delete attachments.
+
 The user explicitly wants a real back-and-forth voice agent, not a recording/transcription wrapper. A separate agent should receive the conversation context and suggest form answers for review.
 
 **Why:** The user rejected the single-recording implementation as not a real voice agent.

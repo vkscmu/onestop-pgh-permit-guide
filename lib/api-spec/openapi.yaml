@@ -11,6 +11,121 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      responses:
+        "200":
+          description: Current session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
+  /login:
+    get:
+      operationId: beginBrowserLogin
+      parameters:
+        - { name: returnTo, in: query, schema: { type: string } }
+      responses:
+        "302": { description: Redirect to login }
+  /callback:
+    get:
+      operationId: handleBrowserLoginCallback
+      responses:
+        "302": { description: Redirect back to application }
+  /logout:
+    get:
+      operationId: logoutBrowserSession
+      parameters:
+        - { name: returnTo, in: query, schema: { type: string } }
+      responses:
+        "302": { description: End session }
+  /mobile-auth/token-exchange:
+    post:
+      operationId: exchangeMobileAuthorizationCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MobileTokenExchangeRequest" }
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MobileTokenExchangeSuccess" }
+  /mobile-auth/logout:
+    post:
+      operationId: logoutMobileSession
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LogoutSuccess" }
+  /documents:
+    get:
+      operationId: listDocuments
+      responses:
+        "200":
+          description: Private documents for this resident's practice draft
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PermitDocument" }
+        "401": { description: Login required }
+    post:
+      operationId: requestDocumentUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentInput" }
+      responses:
+        "201":
+          description: Reserved upload slot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentUpload" }
+        "400": { description: Invalid file }
+        "401": { description: Login required }
+        "409": { description: Ten file limit reached }
+  /documents/{id}/complete:
+    post:
+      operationId: completeDocumentUpload
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Validated private attachment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PermitDocument" }
+        "401": { description: Login required }
+        "404": { description: No owned document }
+        "422": { description: Uploaded file failed validation }
+  /documents/{id}:
+    delete:
+      operationId: deleteDocument
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Deleted }
+        "401": { description: Login required }
+        "404": { description: No owned document }
+  /documents/{id}/download:
+    get:
+      operationId: downloadDocument
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Private file download
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Login required }
+        "404": { description: No owned document }
   /intake/voice/session:
     post:
       operationId: startVoiceSession
@@ -84,6 +199,67 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id: { type: string }
+        email: { type: [string, "null"] }
+        firstName: { type: [string, "null"] }
+        lastName: { type: [string, "null"] }
+        profileImageUrl: { type: [string, "null"] }
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - { $ref: "#/components/schemas/AuthUser" }
+            - { type: "null" }
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code: { type: string, minLength: 1 }
+        code_verifier: { type: string, minLength: 1 }
+        redirect_uri: { type: string, format: uri }
+        state: { type: string, minLength: 1 }
+        nonce: { type: string }
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success: { type: boolean }
+    DocumentInput:
+      type: object
+      required: [name, size, contentType, category]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        size: { type: integer, minimum: 1, maximum: 10485760 }
+        contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        category: { type: string, enum: ["", Site plan, Traffic plan, Insurance, Other] }
+    DocumentUpload:
+      type: object
+      required: [id, uploadUrl]
+      properties:
+        id: { type: string, format: uuid }
+        uploadUrl: { type: string }
+    PermitDocument:
+      type: object
+      required: [id, draftId, name, size, contentType, category, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        draftId: { type: string, format: uuid }
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+        category: { type: string }
+        createdAt: { type: string }
     VoiceSession:
       type: object
       required: [signedUrl]

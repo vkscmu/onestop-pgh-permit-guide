@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
-import cors from "cors";
+import cookieParser from "cookie-parser";
+import { authMiddleware } from "./middlewares/authMiddleware";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
@@ -26,10 +27,12 @@ app.use(
     },
   }),
 );
-app.use(cors());
+// Artifacts share an origin. Do not enable credentialed cross-origin uploads.
+app.use(cookieParser());
 app.use("/api", voiceRouter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(authMiddleware);
 
 app.use("/api", router);
 

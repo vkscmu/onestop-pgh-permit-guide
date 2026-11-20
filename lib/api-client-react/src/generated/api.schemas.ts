@@ -5,6 +5,91 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface AuthUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  /** @nullable */
+  profileImageUrl: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export interface MobileTokenExchangeRequest {
+  /** @minLength 1 */
+  code: string;
+  /** @minLength 1 */
+  code_verifier: string;
+  redirect_uri: string;
+  /** @minLength 1 */
+  state: string;
+  nonce?: string;
+}
+
+export interface MobileTokenExchangeSuccess {
+  token: string;
+}
+
+export interface LogoutSuccess {
+  success: boolean;
+}
+
+export type DocumentInputContentType = typeof DocumentInputContentType[keyof typeof DocumentInputContentType];
+
+
+export const DocumentInputContentType = {
+  'application/pdf': 'application/pdf',
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+} as const;
+
+export type DocumentInputCategory = typeof DocumentInputCategory[keyof typeof DocumentInputCategory];
+
+
+export const DocumentInputCategory = {
+  '': '',
+  Site_plan: 'Site plan',
+  Traffic_plan: 'Traffic plan',
+  Insurance: 'Insurance',
+  Other: 'Other',
+} as const;
+
+export interface DocumentInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 10485760
+     */
+  size: number;
+  contentType: DocumentInputContentType;
+  category: DocumentInputCategory;
+}
+
+export interface DocumentUpload {
+  id: string;
+  uploadUrl: string;
+}
+
+export interface PermitDocument {
+  id: string;
+  draftId: string;
+  name: string;
+  size: number;
+  contentType: string;
+  category: string;
+  createdAt: string;
+}
+
 export interface VoiceSession {
   signedUrl: string;
 }
@@ -130,4 +215,12 @@ export interface HelpAnswer {
 export interface HealthStatus {
   status: string;
 }
+
+export type BeginBrowserLoginParams = {
+returnTo?: string;
+};
+
+export type LogoutBrowserSessionParams = {
+returnTo?: string;
+};
 

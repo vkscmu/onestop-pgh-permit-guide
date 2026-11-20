@@ -8,6 +8,117 @@
 import * as zod from 'zod';
 
 
+export const GetCurrentAuthUserResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "profileImageUrl": zod.string().nullable()
+}),zod.null()])
+})
+
+
+export const BeginBrowserLoginQueryParams = zod.object({
+  "returnTo": zod.coerce.string().optional()
+})
+
+export const BeginBrowserLoginResponse = zod.void()
+
+
+export const HandleBrowserLoginCallbackResponse = zod.void()
+
+
+export const LogoutBrowserSessionQueryParams = zod.object({
+  "returnTo": zod.coerce.string().optional()
+})
+
+export const LogoutBrowserSessionResponse = zod.void()
+
+
+
+
+
+
+
+export const ExchangeMobileAuthorizationCodeBody = zod.object({
+  "code": zod.string().min(1),
+  "code_verifier": zod.string().min(1),
+  "redirect_uri": zod.string().url(),
+  "state": zod.string().min(1),
+  "nonce": zod.string().optional()
+})
+
+export const ExchangeMobileAuthorizationCodeResponse = zod.object({
+  "token": zod.string()
+})
+
+
+export const LogoutMobileSessionResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const ListDocumentsResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "draftId": zod.string().uuid(),
+  "name": zod.string(),
+  "size": zod.number().int(),
+  "contentType": zod.string(),
+  "category": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListDocumentsResponse = zod.array(ListDocumentsResponseItem)
+
+
+export const requestDocumentUploadBodyNameMax = 200;
+
+export const requestDocumentUploadBodySizeMax = 10485760;
+
+
+
+export const RequestDocumentUploadBody = zod.object({
+  "name": zod.string().min(1).max(requestDocumentUploadBodyNameMax),
+  "size": zod.number().int().min(1).max(requestDocumentUploadBodySizeMax),
+  "contentType": zod.enum(['application/pdf', 'image/jpeg', 'image/png']),
+  "category": zod.enum(['', 'Site plan', 'Traffic plan', 'Insurance', 'Other'])
+})
+
+export const RequestDocumentUploadResponse = zod.object({
+  "id": zod.string().uuid(),
+  "uploadUrl": zod.string()
+})
+
+
+export const CompleteDocumentUploadParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const CompleteDocumentUploadResponse = zod.object({
+  "id": zod.string().uuid(),
+  "draftId": zod.string().uuid(),
+  "name": zod.string(),
+  "size": zod.number().int(),
+  "contentType": zod.string(),
+  "category": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+export const DeleteDocumentParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DeleteDocumentResponse = zod.void()
+
+
+export const DownloadDocumentParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DownloadDocumentResponse = zod.unknown()
+
+
 export const StartVoiceSessionResponse = zod.object({
   "signedUrl": zod.string()
 })
