@@ -29,8 +29,8 @@ export const FIELDS: Record<FieldKey, FieldMeta> = {
   contractor: { key: "contractor", label: "Contractor or company name", kind: "text", maxLength: 200, placeholder: "Company performing the work", hint: "Required when you are not the homeowner. Per the May 2020 guide, contractors on these permits register as a General Contractor for insurance and tax checks. Confirm current rules with the City." },
   address: { key: "address", label: "Street address", kind: "text", maxLength: 300, placeholder: "Fictional address only, e.g. 1200 Example Way, Pittsburgh, PA", hint: "The official system needs an address or parcel ID from City GIS. If a lookup fails there, use a nearby address and explain the difference below." },
   specificLocation: { key: "specificLocation", label: "Specific location (optional)", kind: "textarea", maxLength: 800, placeholder: "e.g. Sidewalk in front of the house, about 30 ft from the corner", hint: "Optional. Helpful when the work is not right at the address, or to explain a nearby-address substitution." },
-  startDate: { key: "startDate", label: "Start date", kind: "date", hint: "Planned first day of work. Review timelines vary by permit type." },
-  endDate: { key: "endDate", label: "End date", kind: "date", hint: "Planned last day. Must be on or after the start date." },
+  startDate: { key: "startDate", label: "Start date", kind: "date", hint: "Planned first day of work, including month, day, and year. Review timelines vary by permit type." },
+  endDate: { key: "endDate", label: "End date", kind: "date", hint: "Planned last day, including month, day, and year. Must be on or after the start date." },
   trafficImpact: { key: "trafficImpact", label: "Traffic and sidewalk impact", kind: "textarea", maxLength: 1500, placeholder: "e.g. Sidewalk closed in front of the property for 3 days; pedestrians detoured; no road lanes closed", hint: "Describe any sidewalk or road closures, and how pedestrians and vehicles get around." },
   streetTree: { key: "streetTree", label: "Any street trees nearby?", kind: "choice", options: ["Yes", "No", "Unsure"], hint: "Identify any street trees the work could affect. Unsure is an honest answer." },
   contactName: { key: "contactName", label: "Contact name", kind: "text", maxLength: 200, placeholder: "A fictional name, please", hint: "Who the City would contact about this request." },
@@ -77,7 +77,10 @@ export function localError(key: FieldKey, d: Draft): string | null {
   const v = d[key].trim();
   if (!v) return isRequired(key, d) ? "This one is needed before you finish." : null;
   if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "That doesn't look like an email address yet.";
-  if ((key === "startDate" || key === "endDate") && Number.isNaN(Date.parse(v))) return "Please pick a valid date.";
+  if (key === "startDate" || key === "endDate") {
+    const time = /^\d{4}-\d{2}-\d{2}$/.test(v) && !v.startsWith("0000") ? Date.parse(`${v}T00:00:00Z`) : NaN;
+    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== v) return "Please pick a valid date with month, day, and four-digit year.";
+  }
   if (key === "endDate" && d.startDate && v < d.startDate) return "End date is before the start date.";
   if (key === "phone" && v.replace(/\D/g, "").length < 7) return "Phone number looks too short.";
   return null;

@@ -1,6 +1,8 @@
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { ExtractVoiceFieldsBody, ExtractVoiceFieldsResponse } from "@workspace/api-zod";
 import { permitContext } from "./permit-context";
+import { extractionDatePolicy } from "./voice-date-policy";
+import { filterDateChanges } from "./voice-date-validation";
 
 const choices: Record<string, string[]> = {
   permitType: ["Opening", "Barricade", "Pole"],
@@ -23,24 +25,26 @@ Do not invent contact details, dimensions, closures, contractor names, dates, pe
 Permit type can ONLY be Opening, Barricade or Pole and must be explicitly chosen/confirmed. Do not force sidewalk work or other unsupported work into those types.
 Field keys: permitType, description, applicantRole, address, specificLocation, startDate, endDate, trafficImpact, streetTree, contractor, contactName, email, phone.
 applicantRole must be Homeowner/Contractor/Other. streetTree must be Yes/No/Unsure.
-Dates must be unambiguous YYYY-MM-DD. Today is ${new Date().toISOString().slice(0,10)}; ambiguous relative dates should be left out and queried.
+${extractionDatePolicy}
 One change per field. Omit unchanged values. Keep text fields within 1500 characters; names/company 200, email 254, phone 40, address 300, specificLocation 800.
 If a resident says an address, it is an unverified proposed address, never a GIS match.
 Return empty changes and explain if there are no safe proposals.`
       },
-      { role: "user", content: JSON.stringify(input) },
+      { role: "user", content: JSON.stringify({ ...input, turns: input.turns.map((turn, index) => ({ index, ...turn })) }) },
     ],
   }, { timeout:60000, maxRetries:1 });
-  const result = ExtractVoiceFieldsResponse.parse(JSON.parse(response.choices[0]?.message.content ?? "{}"));
+  const raw = JSON.parse(response.choices[0]?.message.content ?? "{}");
+  const result = ExtractVoiceFieldsResponse.parse(raw);
   const seen = new Set<string>();
   result.changes = result.changes.filter(c => {
     if (seen.has(c.field) || !c.value.trim() || c.value.length > (limits[c.field] ?? 1500) || c.value === input.context[c.field]) return false;
     if (choices[c.field] && !choices[c.field].includes(c.value)) return false;
-    if (c.field === "startDate" || c.field === "endDate") {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(c.value) || Number.isNaN(Date.parse(c.value)) || new Date(c.value).toISOString().slice(0,10) !== c.value) return false;
-    }
     seen.add(c.field);
     return true;
   });
+  const dates = filterDateChanges(result.changes, raw.dateEvidence, input.turns, input.context);
+  result.changes = dates.changes;
+  // Do not retain model prose claiming that a date our validator removed was added.
+  if (dates.notes.length) result.answer = `${dates.notes.join(" ")}${result.changes.length ? " Other suggested answers are available for review." : " No safe changes are proposed yet."}`;
   return result;
 }

@@ -8,6 +8,9 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "voice:sync-dates": "esbuild scripts/sync-voice-dates.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/sync-voice-dates.mjs && node dist/sync-voice-dates.mjs",
+    "test:voice-dates": "esbuild tests/voice-dates.test.ts --bundle --platform=node --format=esm --outfile=dist/voice-dates.test.mjs && node --test dist/voice-dates.test.mjs",
+    "eval:voice-dates": "node tests/voice-date-eval.mjs",
     "test:documents": "esbuild tests/document-files.test.ts --bundle --platform=node --format=esm --external:@google-cloud/storage --outfile=dist/document-files.test.mjs && node --test dist/document-files.test.mjs",
     "test:document-concurrency": "esbuild tests/document-concurrency.test.ts --bundle --platform=node --format=cjs --external:@google-cloud/storage --external:pg-native --outfile=dist/document-concurrency.test.cjs && node --test dist/document-concurrency.test.cjs"
   },

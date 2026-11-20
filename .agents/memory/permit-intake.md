@@ -14,6 +14,12 @@ Spoken answers must be reviewed before filling form fields.
 
 **How to apply:** Voice mode proposes editable changes and requires explicit confirmation; do not silently apply extracted answers.
 
+Spoken start and end dates must include month, day, and a four-digit year and be confirmed after a full-date readback.
+
+**Why:** The user requested complete dates, and the approved scope requires clarification instead of guessing missing years or ambiguous date order.
+
+**How to apply:** Apply this to both the hosted interviewer and the separate extraction agent. Unknown dates may remain blank while the resident reviews other answers.
+
 Keep helper conversations in the browser session for now, including when the resident clicks away during processing.
 
 **Why:** The user reported losing the conversation after closing the helper during review and explicitly requested session storage.
