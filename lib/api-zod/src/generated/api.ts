@@ -8,6 +8,34 @@
 import * as zod from 'zod';
 
 
+export const voiceIntakeBodyAudioMax = 8000000;
+
+export const voiceIntakeBodyContextMaxOne = 4000;
+
+
+
+export const VoiceIntakeBody = zod.object({
+  "audio": zod.string().max(voiceIntakeBodyAudioMax),
+  "context": zod.record(zod.string(), zod.string().max(voiceIntakeBodyContextMaxOne))
+})
+
+export const voiceIntakeResponseChangesItemValueMax = 1500;
+
+export const voiceIntakeResponseChangesMax = 14;
+
+
+
+export const VoiceIntakeResponse = zod.object({
+  "transcript": zod.string(),
+  "answer": zod.string(),
+  "audio": zod.string().optional(),
+  "changes": zod.array(zod.object({
+  "field": zod.enum(['permitType', 'description', 'applicantRole', 'address', 'specificLocation', 'startDate', 'endDate', 'trafficImpact', 'streetTree', 'contractor', 'contactName', 'email', 'phone']),
+  "value": zod.string().max(voiceIntakeResponseChangesItemValueMax)
+})).max(voiceIntakeResponseChangesMax)
+})
+
+
 export const checkFieldBodyValueMax = 4000;
 
 export const checkFieldBodyContextMaxOne = 4000;

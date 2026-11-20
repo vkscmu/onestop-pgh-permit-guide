@@ -5,6 +5,47 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type VoiceInputContext = {[key: string]: string};
+
+export interface VoiceInput {
+  /** @maxLength 8000000 */
+  audio: string;
+  context: VoiceInputContext;
+}
+
+export type VoiceChangeField = typeof VoiceChangeField[keyof typeof VoiceChangeField];
+
+
+export const VoiceChangeField = {
+  permitType: 'permitType',
+  description: 'description',
+  applicantRole: 'applicantRole',
+  address: 'address',
+  specificLocation: 'specificLocation',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  trafficImpact: 'trafficImpact',
+  streetTree: 'streetTree',
+  contractor: 'contractor',
+  contactName: 'contactName',
+  email: 'email',
+  phone: 'phone',
+} as const;
+
+export interface VoiceChange {
+  field: VoiceChangeField;
+  /** @maxLength 1500 */
+  value: string;
+}
+
+export interface VoiceAnswer {
+  transcript: string;
+  answer: string;
+  audio?: string;
+  /** @maxItems 14 */
+  changes: VoiceChange[];
+}
+
 export type FieldInputField = typeof FieldInputField[keyof typeof FieldInputField];
 
 

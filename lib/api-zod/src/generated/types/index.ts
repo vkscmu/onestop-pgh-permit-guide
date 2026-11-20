@@ -17,3 +17,8 @@ export * from './healthStatus';
 export * from './helpAnswer';
 export * from './helpInput';
 export * from './helpInputContext';
+export * from './voiceAnswer';
+export * from './voiceChange';
+export * from './voiceChangeField';
+export * from './voiceInput';
+export * from './voiceInputContext';

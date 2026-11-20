@@ -218,7 +218,11 @@ export default function Home() {
           <MessageCircleQuestion className="h-4 w-4 text-sidebar-primary" />Ask the helper
         </motion.button>
       )}
-      <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} draft={draft} field={activeField} stepTitle={doneAt ? "Completion receipt" : s.title} seed={seed} onSeedUsed={() => setSeed(null)} />
+      <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} draft={draft} field={activeField} stepTitle={doneAt ? "Completion receipt" : s.title} seed={seed} onSeedUsed={() => setSeed(null)} onApply={(changes) => {
+        changes.forEach(c => update(c.field, c.value));
+        setAck(false); setDoneAt(null);
+        changes.forEach(c => runCheck(c.field));
+      }} />
     </div>
   );
 }

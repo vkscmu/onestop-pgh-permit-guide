@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Loader2, MessageCircleQuestion, RotateCw, X } from "lucide-react";
 import { useAskGuide } from "@workspace/api-client-react";
 import { FIELDS, type Draft, type FieldKey } from "@/lib/intake";
+import { VoiceHelper } from "./voice-helper";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -13,9 +14,9 @@ const STARTERS = [
   "How should I describe a sidewalk closure?",
 ];
 
-interface Props { open: boolean; onClose: () => void; draft: Draft; field: FieldKey | null; stepTitle: string; seed: string | null; onSeedUsed: () => void }
+interface Props { open: boolean; onClose: () => void; draft: Draft; field: FieldKey | null; stepTitle: string; seed: string | null; onSeedUsed: () => void; onApply: (changes: {field:FieldKey;value:string}[])=>void }
 
-export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeedUsed }: Props) {
+export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeedUsed, onApply }: Props) {
   const ask = useAskGuide();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -71,6 +72,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 text-[14px] leading-relaxed">
+            <VoiceHelper draft={draft} field={field} onApply={onApply}/>
             {turns.length === 0 && !ask.isPending && (
               <div>
                 <p className="text-sidebar-foreground/80">Ask anything about this request. I know the step you're on and what you've typed so far. I can explain the 2020 guide, but I can't speak for the City or check official records.</p>

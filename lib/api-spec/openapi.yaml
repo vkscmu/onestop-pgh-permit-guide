@@ -11,6 +11,22 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /intake/voice:
+    post:
+      operationId: voiceIntake
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceInput"
+      responses:
+        "200":
+          description: Spoken guidance and proposed field changes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceAnswer"
   /intake/check:
     post:
       operationId: checkField
@@ -58,6 +74,34 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    VoiceInput:
+      type: object
+      required: [audio, context]
+      properties:
+        audio: { type: string, maxLength: 8000000 }
+        context:
+          type: object
+          additionalProperties: { type: string, maxLength: 4000 }
+    VoiceAnswer:
+      type: object
+      required: [transcript, answer, changes]
+      properties:
+        transcript: { type: string }
+        answer: { type: string }
+        audio: { type: string }
+        changes:
+          type: array
+          maxItems: 14
+          items:
+            $ref: "#/components/schemas/VoiceChange"
+    VoiceChange:
+      type: object
+      required: [field, value]
+      properties:
+        field:
+          type: string
+          enum: [permitType, description, applicantRole, address, specificLocation, startDate, endDate, trafficImpact, streetTree, contractor, contactName, email, phone]
+        value: { type: string, maxLength: 1500 }
     FieldInput:
       type: object
       required: [field, value, context]
