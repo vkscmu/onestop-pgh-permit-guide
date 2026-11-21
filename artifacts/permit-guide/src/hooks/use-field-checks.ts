@@ -13,10 +13,13 @@ export function useFieldChecks() {
   const mutateRef = useRef(mutateAsync);
   mutateRef.current = mutateAsync;
   const seq = useRef<Partial<Record<FieldKey, number>>>({});
+  const epoch = useRef(0);
   const [checks, setChecks] = useState<Partial<Record<FieldKey, CheckState>>>({});
 
   const check = useCallback(async (field: FieldKey, draft: Draft, getCurrent: () => Draft) => {
     const value = draft[field].slice(0, 4000);
+    const snapshot = JSON.stringify(draft);
+    const generation = epoch.current;
     const n = (seq.current[field] ?? 0) + 1;
     seq.current[field] = n;
     setChecks((c) => ({ ...c, [field]: { phase: "loading", value } }));
@@ -25,14 +28,14 @@ export function useFieldChecks() {
     try {
       const feedback = await mutateRef.current({ data: { field, value, context } });
       // stale guard: newer request started, or user edited since
-      if (seq.current[field] !== n || getCurrent()[field].slice(0, 4000) !== value) return;
+      if (epoch.current !== generation || seq.current[field] !== n || JSON.stringify(getCurrent()) !== snapshot) return;
       setChecks((c) => ({ ...c, [field]: { phase: "done", value, feedback } }));
     } catch {
-      if (seq.current[field] !== n) return;
+      if (epoch.current !== generation || seq.current[field] !== n || JSON.stringify(getCurrent()) !== snapshot) return;
       setChecks((c) => ({ ...c, [field]: { phase: "error", value } }));
     }
   }, []);
 
-  const reset = useCallback(() => { seq.current = {}; setChecks({}); }, []);
+  const reset = useCallback(() => { epoch.current++; seq.current = {}; setChecks({}); }, []);
   return { checks, check, reset };
 }

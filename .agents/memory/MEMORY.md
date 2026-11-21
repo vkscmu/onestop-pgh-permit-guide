@@ -1,3 +1,4 @@
 - [Permit intake scope](permit-intake.md) — simplify resident applications; AI guidance is not official verification.
 - [Live voice verification](voice-agent-testing.md) — automated browser audio may stall independently of a working agent connection.
 - [Private document storage](private-document-storage.md) — verify finalization, ownership, downloads and cleanup, not just a successful signed upload.
+- [DOMI source dates](domi-source-dates.md) — current index links and document headings outrank filenames and search results.

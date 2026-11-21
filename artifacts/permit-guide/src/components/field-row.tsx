@@ -27,7 +27,7 @@ export function FieldRow({ field, draft, check, showLocalError, localError, onCh
   return (
     <div className="group relative" data-testid={`field-${field}`}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-[15px] font-semibold text-foreground">
+        <label id={`${id}-label`} htmlFor={id} className="text-[15px] font-semibold text-foreground">
           {m.label}
           {isRequired(field, draft) && <span className="ml-1 text-accent-foreground/60" aria-label="required">*</span>}
         </label>
@@ -38,13 +38,26 @@ export function FieldRow({ field, draft, check, showLocalError, localError, onCh
       <p className="mb-2.5 text-[13px] leading-relaxed text-muted-foreground">{m.hint}</p>
 
       {m.kind === "choice" ? (
-        <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-2" id={id}>
+        <div role="radiogroup" aria-labelledby={`${id}-label`} className="flex flex-wrap gap-2" id={id}>
           {m.options!.map((o) => (
             <button
               key={o}
               type="button"
               role="radio"
               aria-checked={value === o}
+              tabIndex={value === o || (!m.options!.includes(value) && o === m.options![0]) ? 0 : -1}
+              onKeyDown={(e) => {
+                const options = m.options!;
+                let index = options.indexOf(o);
+                if (["ArrowRight", "ArrowDown"].includes(e.key)) index = (index + 1) % options.length;
+                else if (["ArrowLeft", "ArrowUp"].includes(e.key)) index = (index + options.length - 1) % options.length;
+                else if (e.key === "Home") index = 0;
+                else if (e.key === "End") index = options.length - 1;
+                else return;
+                e.preventDefault();
+                onChange(options[index]); onBlurCheck();
+                (e.currentTarget.parentElement?.children[index] as HTMLElement)?.focus();
+              }}
               onFocus={onFocus}
               onClick={() => { onChange(o); onBlurCheck(); }}
               data-testid={`option-${field}-${o}`}

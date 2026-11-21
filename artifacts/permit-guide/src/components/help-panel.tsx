@@ -23,9 +23,19 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
   const [text, setText, textStorageFailed] = useSessionState("permit.chat.text.v1", "");
   const [failed, setFailed, failedStorageFailed] = useSessionState<string | null>("permit.chat.pending.v1", null);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const currentDraft = useRef(draft);
+  currentDraft.current = draft;
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    inputRef.current?.focus();
+    return () => previous?.focus();
+  }, [open]);
 
   const send = async (msg: string, retry = false) => {
     const message = msg.trim().slice(0, 2000);
+    const snapshot = JSON.stringify(draft);
     if (!message || ask.isPending) return;
     const history = (retry ? turns.slice(0, -1) : turns).slice(-12).map((t) => ({ role: t.role, content: t.content.slice(0, 4000) }));
     const context: Record<string, string> = { currentStep: stepTitle };
@@ -36,7 +46,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
     if (!retry) setTurns((t) => [...t, { role: "user", content: message }]);
     try {
       const res = await ask.mutateAsync({ data: { message, context, history } });
-      setTurns((t) => [...t, { role: "assistant", content: res.answer }]);
+      setTurns((t) => [...t, { role: "assistant", content: JSON.stringify(currentDraft.current) === snapshot ? res.answer : "Your draft changed while I was answering. Please ask again so I can use the updated answers." }]);
       setFailed(null);
     } catch {
       setFailed(message);
@@ -59,7 +69,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
         <motion.aside
           initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="no-print fixed inset-x-2 bottom-2 z-50 flex max-h-[80dvh] flex-col overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-[0_24px_60px_-20px_hsl(218_58%_10%/.6)] md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[640px]"
-          data-testid="panel-help" aria-label="Permit help guide"
+          data-testid="panel-help" aria-label="Permit help guide" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
           style={{ display: open ? undefined : "none" }}
         >
           <header className="flex items-start gap-3 border-b border-sidebar-border px-5 py-4">
@@ -103,7 +113,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
 
           <form onSubmit={(e) => { e.preventDefault(); void send(text); }} className="flex items-end gap-2 border-t border-sidebar-border p-3">
             <textarea
-              value={text} maxLength={2000} rows={1} onChange={(e) => setText(e.target.value)}
+              ref={inputRef} aria-label="Question for permit helper" value={text} maxLength={2000} rows={1} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }}
               placeholder="Type a question…" className="max-h-28 flex-1 resize-none rounded-xl bg-sidebar-accent px-3.5 py-2.5 text-[14px] text-sidebar-foreground placeholder:text-sidebar-foreground/40 outline-none focus:ring-2 focus:ring-sidebar-primary/60" data-testid="input-help"
             />

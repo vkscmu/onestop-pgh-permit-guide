@@ -23,10 +23,10 @@ export interface FieldMeta {
 }
 
 export const FIELDS: Record<FieldKey, FieldMeta> = {
-  permitType: { key: "permitType", label: "Permit type", kind: "choice", options: ["Opening", "Barricade", "Pole"], hint: "Opening covers digging into a sidewalk or street. Barricade covers blocking public space. Pole covers poles in the right-of-way. Scope varies by permit." },
+  permitType: { key: "permitType", label: "Permit type", kind: "choice", options: ["Opening", "Barricade", "Pole"], hint: "This demo covers excavation (Opening), construction staging (Barricade), and Pole permits only. The City also has a separate Sidewalk Repair permit; confirm your category with DOMI." },
   description: { key: "description", label: "Describe the work", kind: "textarea", maxLength: 1500, placeholder: "e.g. Replace damaged sidewalk along the front of the property", hint: "This description prints on the permit, so write it plainly: what, where, and how much." },
   applicantRole: { key: "applicantRole", label: "Who is applying?", kind: "choice", options: ["Homeowner", "Contractor", "Other"], hint: "Choose Homeowner only if you actually own the property where the work happens." },
-  contractor: { key: "contractor", label: "Contractor or company name", kind: "text", maxLength: 200, placeholder: "Company performing the work", hint: "Required when you are not the homeowner. Per the May 2020 guide, contractors on these permits register as a General Contractor for insurance and tax checks. Confirm current rules with the City." },
+  contractor: { key: "contractor", label: "Contractor or company name", kind: "text", maxLength: 200, placeholder: "Company performing the work", hint: "Required for non-homeowners in this demo. Official contractor information is needed whenever the applicant is not doing the work, including homeowners hiring a contractor. Confirm registration, bond and insurance with DOMI." },
   address: { key: "address", label: "Street address or parcel ID", kind: "text", maxLength: 300, placeholder: "Street address or county parcel ID", hint: "Select a county record above, or enter a location manually. Editing this field clears the selected record. Explain any nearby-address substitution below. AI feedback is not record verification." },
   specificLocation: { key: "specificLocation", label: "Specific location (optional)", kind: "textarea", maxLength: 800, placeholder: "e.g. Sidewalk in front of the house, about 30 ft from the corner", hint: "Optional. Helpful when the work is not right at the address, or to explain a nearby-address substitution." },
   startDate: { key: "startDate", label: "Start date", kind: "date", hint: "Planned first day of work, including month, day, and year. Review timelines vary by permit type." },
@@ -48,13 +48,13 @@ export const STEPS: { id: string; title: string; blurb: string; fields: FieldKey
 
 export const SAMPLE: Draft = {
   permitType: "Opening",
-  description: "Remove and replace approx. 40 linear ft of damaged concrete sidewalk along the front of the property. Same width, standard 4 in. slab.",
+  description: "Excavate a 20 ft long, 3 ft wide utility trench in the right-of-way in front of the property to replace a service line. Fictional example, not a work plan.",
   applicantRole: "Homeowner",
   contractor: "",
   address: "1200 Example Way, Pittsburgh, PA 15200 (fictional)",
   specificLocation: "Public sidewalk directly in front of the house, between the driveway and the corner.",
-  startDate: "2025-06-09",
-  endDate: "2025-06-13",
+  startDate: new Date(Date.now() + 35 * 86400000).toISOString().slice(0, 10),
+  endDate: new Date(Date.now() + 39 * 86400000).toISOString().slice(0, 10),
   trafficImpact: "Sidewalk closed in front of the property for 5 days. Pedestrians detoured to the opposite sidewalk with signs at each crosswalk. No road lanes closed.",
   streetTree: "Yes",
   contactName: "Dana Kowalczyk (fictional)",
@@ -73,21 +73,24 @@ export function isVisible(key: FieldKey, d: Draft) {
   return true;
 }
 
-export function localError(key: FieldKey, d: Draft): string | null {
+export function localError(key: FieldKey, d: Draft, referenceDay = new Date().toISOString().slice(0, 10)): string | null {
   const v = d[key].trim();
   if (!v) return isRequired(key, d) ? "This one is needed before you finish." : null;
   if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "That doesn't look like an email address yet.";
+  if (FIELDS[key].options && !FIELDS[key].options.includes(v)) return "Choose one of the listed options.";
   if (key === "startDate" || key === "endDate") {
     const time = /^\d{4}-\d{2}-\d{2}$/.test(v) && !v.startsWith("0000") ? Date.parse(`${v}T00:00:00Z`) : NaN;
     if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== v) return "Please pick a valid date with month, day, and four-digit year.";
   }
+  if (key === "startDate" && v < referenceDay) return "Choose today or a future date for this demo; ask DOMI about work already started.";
+  if (key === "startDate" && d.endDate && v > d.endDate) return "Start date is after the end date.";
   if (key === "endDate" && d.startDate && v < d.startDate) return "End date is before the start date.";
-  if (key === "phone" && v.replace(/\D/g, "").length < 7) return "Phone number looks too short.";
+  if (key === "phone" && (!/^\+?[\d\s().-]+$/.test(v) || v.replace(/\D/g, "").length < 10 || v.replace(/\D/g, "").length > 15)) return "Use a phone number with an area code (10–15 digits).";
   return null;
 }
 
-export function missingFields(d: Draft): FieldKey[] {
-  return FIELD_KEYS.filter((k) => isVisible(k, d) && localError(k, d));
+export function missingFields(d: Draft, referenceDay?: string): FieldKey[] {
+  return FIELD_KEYS.filter((k) => isVisible(k, d) && localError(k, d, referenceDay));
 }
 
 export function stepOf(key: FieldKey) {

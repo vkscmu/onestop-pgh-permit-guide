@@ -19,31 +19,13 @@ import { cn } from "@/lib/utils";
 
 import { LocationLookup, LocationStatus, type LocationSelection } from "@/components/location-lookup";
 
-interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
+import { restoreDraft } from "@/lib/saved-draft";
 
-interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
-
-interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
-
-interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
-
-interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
-
-interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
-
-function load(): Saved {
+function load() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw) as Partial<Saved>;
-      const draft = { ...EMPTY_DRAFT };
-      for (const k of FIELD_KEYS) if (typeof p.draft?.[k] === "string") draft[k] = p.draft[k];
-      const l = p.location;
-      const location = l && l.value === draft.address && typeof l.record?.address === "string" && typeof l.record?.municipality === "string" && typeof l.record?.parcelId === "string" && Number.isFinite(Date.parse(l.checkedAt)) ? l : null;
-      return { draft, step: Math.min(Math.max(p.step ?? 0, 0), 4), ack: !!p.ack, doneAt: p.doneAt ?? null, location };
-    }
+    return restoreDraft(localStorage.getItem(STORAGE_KEY));
   } catch { /* ignore corrupt draft */ }
-  return { draft: { ...EMPTY_DRAFT }, step: 0, ack: false, doneAt: null };
+  return restoreDraft(null);
 }
 
 export default function Home() {
@@ -61,10 +43,14 @@ export default function Home() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [seed, setSeed] = useState<string | null>(null);
   const [savedPulse, setSavedPulse] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const { checks, check, reset: resetChecks } = useFieldChecks();
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ draft, step, ack, doneAt, location }));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ draft, step, ack, doneAt, location }));
+      setSaveFailed(false);
+    } catch { setSaveFailed(true); }
     setSavedPulse(true);
     const t = setTimeout(() => setSavedPulse(false), 900);
     return () => clearTimeout(t);
@@ -74,6 +60,7 @@ export default function Home() {
 
   const update = (k: FieldKey, v: string) => {
     if (k === "address") setLocation(null);
+    resetChecks();
     const next = { ...draftRef.current, [k]: v };
     draftRef.current = next;
     setDraft(next);
@@ -130,7 +117,7 @@ export default function Home() {
           <div className="no-print flex flex-wrap items-center gap-2 text-[13px]">
             <span className="mr-2 flex items-center gap-1.5 text-sidebar-foreground/70" data-testid="status-saved">
               <span className={cn("h-1.5 w-1.5 rounded-full bg-sidebar-primary transition-opacity", savedPulse ? "opacity-100" : "opacity-40")} />
-               Form saved on this browser
+              {saveFailed ? "Could not save — download your draft before leaving" : "Form saved on this browser"}
             </span>
             <a href={GUIDE_PDF} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-guide-pdf"><FileText className="h-3.5 w-3.5" />2020 source guide</a>
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
@@ -184,7 +171,7 @@ export default function Home() {
                             onChange={(v) => update(f, v)} onBlurCheck={() => runCheck(f)} onFocus={() => setActiveField(f)} onAsk={() => askAbout(f)} />
                         ))}
                         {step === 0 && draft.applicantRole === "Homeowner" && (
-                          <p className="rounded-xl bg-muted px-4 py-3 text-[13px] text-muted-foreground">Homeowner selected, so no contractor is asked for. If someone else applies on your behalf, choose Contractor or Other.</p>
+                          <p className="rounded-xl bg-muted px-4 py-3 text-[13px] text-muted-foreground">This simplified demo hides contractor details for homeowners. In the official application, provide contractor details if someone else will do the work, even when you own the property.</p>
                         )}
                       </div>
                     ) : (
@@ -235,7 +222,8 @@ export default function Home() {
 
       <footer className="no-print relative z-10 border-t border-border">
         <div className="mx-auto max-w-6xl px-5 py-6 text-[12px] leading-relaxed text-muted-foreground">
-          Proof of concept built from the May 2020 DOMI guide. Requirements, fees, and timelines may have changed; confirm with the City. Questions for the real office:{" "}
+          Demo workflow based on the May 2020 guide. AI guidance also uses dated City sources checked November 20, 2026. This is not a full official application. See{" "}
+          <a href="https://www.pittsburghpa.gov/Business-Development/Mobility-and-Infrastructure/Right-of-Way-Management/Applicant-Guidance" target="_blank" rel="noreferrer" className="underline">current DOMI applicant guidance</a>. Confirm requirements with the City:{" "}
           <a href={SUPPORT_MAIL} className="font-medium text-primary underline" data-testid="link-support">DOMIpermits@pittsburghpa.gov</a>.
         </div>
       </footer>
