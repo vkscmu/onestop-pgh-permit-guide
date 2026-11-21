@@ -2,6 +2,8 @@ import { Router, type IRouter } from "express";
 import { CheckFieldBody, CheckFieldResponse, AskGuideBody, AskGuideResponse } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { permitContext } from "../lib/permit-context";
+import { LookupLocationBody } from "@workspace/api-zod";
+import { lookupLocation } from "../lib/location-lookup";
 
 const router: IRouter = Router();
 // Bounded per-process concurrency and request window protect the public demo's AI budget.
@@ -18,6 +20,17 @@ router.use("/intake", (_req, res, next) => {
   active++;
   res.once("finish", () => { active--; });
   next();
+});
+
+router.post("/intake/location", async (req, res): Promise<void> => {
+  const input = LookupLocationBody.safeParse(req.body);
+  if (!input.success || input.data.query.trim().length < 3 || !/[a-z0-9]/i.test(input.data.query)) {
+    res.status(400).json({ error: "Enter a street address or county parcel ID (3–300 characters)." }); return;
+  }
+  res.setHeader("Cache-Control", "no-store");
+  const result = await lookupLocation(input.data);
+  if (result.status === "unavailable") req.log.warn("County location lookup unavailable");
+  res.json(result);
 });
 
 router.post("/intake/check", async (req, res): Promise<void> => {
@@ -59,7 +72,7 @@ router.post("/intake/check", async (req, res): Promise<void> => {
       max_completion_tokens: 8192,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: permitContext + '\nAssess only the specified field using the other fields as context. Return JSON {status:"valid"|"warning"|"invalid",message:string,suggestion?:string}. Valid = sufficiently clear for a draft, NOT independently verified. Invalid = missing essential content, wrong data type or clear contradiction. Warning = uncertainty to confirm. For address always mention not GIS-verified. For contact fields assess format only. Keep message under 50 words. Suggestion must never invent details as if true. Optional specificLocation may be blank. Contractor required for non-homeowner in this demo.' },
+        { role: "system", content: permitContext + '\nAssess only the specified field using the other fields as context. Return JSON {status:"valid"|"warning"|"invalid",message:string,suggestion?:string}. Valid = sufficiently clear for a draft, NOT independently verified. Invalid = missing essential content, wrong data type or clear contradiction. Warning = uncertainty to confirm. For address always say this AI check assesses plausibility only; refer to the separate county lookup for record matching. For contact fields assess format only. Keep message under 50 words. Suggestion must never invent details as if true. Optional specificLocation may be blank. Contractor required for non-homeowner in this demo.' },
         { role: "user", content: JSON.stringify({field, value, context}) },
       ],
     }, { timeout: 45_000, maxRetries: 2 });

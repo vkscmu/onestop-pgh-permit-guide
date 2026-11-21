@@ -17,7 +17,19 @@ import {
 } from "@/lib/intake";
 import { cn } from "@/lib/utils";
 
-interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null }
+import { LocationLookup, LocationStatus, type LocationSelection } from "@/components/location-lookup";
+
+interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
+
+interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
+
+interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
+
+interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
+
+interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
+
+interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
 
 function load(): Saved {
   try {
@@ -26,7 +38,9 @@ function load(): Saved {
       const p = JSON.parse(raw) as Partial<Saved>;
       const draft = { ...EMPTY_DRAFT };
       for (const k of FIELD_KEYS) if (typeof p.draft?.[k] === "string") draft[k] = p.draft[k];
-      return { draft, step: Math.min(Math.max(p.step ?? 0, 0), 4), ack: !!p.ack, doneAt: p.doneAt ?? null };
+      const l = p.location;
+      const location = l && l.value === draft.address && typeof l.record?.address === "string" && typeof l.record?.municipality === "string" && typeof l.record?.parcelId === "string" && Number.isFinite(Date.parse(l.checkedAt)) ? l : null;
+      return { draft, step: Math.min(Math.max(p.step ?? 0, 0), 4), ack: !!p.ack, doneAt: p.doneAt ?? null, location };
     }
   } catch { /* ignore corrupt draft */ }
   return { draft: { ...EMPTY_DRAFT }, step: 0, ack: false, doneAt: null };
@@ -36,6 +50,7 @@ export default function Home() {
   const documents = useDocuments();
   const initial = useRef(load()).current;
   const [draft, setDraft] = useState<Draft>(initial.draft);
+  const [location, setLocation] = useState<LocationSelection | null>(initial.location ?? null);
   const draftRef = useRef(draft);
   const [step, setStep] = useState(initial.step);
   const [dir, setDir] = useState(1);
@@ -49,15 +64,16 @@ export default function Home() {
   const { checks, check, reset: resetChecks } = useFieldChecks();
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ draft, step, ack, doneAt }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ draft, step, ack, doneAt, location }));
     setSavedPulse(true);
     const t = setTimeout(() => setSavedPulse(false), 900);
     return () => clearTimeout(t);
-  }, [draft, step, ack, doneAt]);
+  }, [draft, step, ack, doneAt, location]);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [step, doneAt]);
 
   const update = (k: FieldKey, v: string) => {
+    if (k === "address") setLocation(null);
     const next = { ...draftRef.current, [k]: v };
     draftRef.current = next;
     setDraft(next);
@@ -84,13 +100,13 @@ export default function Home() {
   };
   const resetAll = () => {
     const fresh = { ...EMPTY_DRAFT };
-    draftRef.current = fresh; setDraft(fresh); setAck(false); setDoneAt(null); setTouched(new Set()); resetChecks(); go(0);
+    draftRef.current = fresh; setDraft(fresh); setLocation(null); setAck(false); setDoneAt(null); setTouched(new Set()); resetChecks(); go(0);
   };
   const download = () => {
     if (documents.auth.isLoading || (documents.auth.user && (documents.query.isPending || documents.query.isError || documents.busy))) {
       window.alert("Please wait for documents to finish loading or uploading before downloading the draft. If loading failed, retry the document list."); return;
     }
-    const blob = new Blob([JSON.stringify({ notice: "Proof of concept draft. NOT submitted to the City of Pittsburgh. Not an official application.", savedAt: new Date().toISOString(), completedAt: doneAt, fields: draft, attachments: documents.documents }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ notice: "Proof of concept draft. NOT submitted to the City of Pittsburgh. Not an official application. County record selection is not permit approval.", savedAt: new Date().toISOString(), completedAt: doneAt, fields: draft, attachments: documents.documents, countyRecordSelection: location }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "onestoppgh-demo-draft.json"; a.click();
     URL.revokeObjectURL(url);
@@ -103,7 +119,7 @@ export default function Home() {
       <header className="relative z-10 bg-sidebar text-sidebar-foreground">
         <div className="bg-sidebar-primary text-sidebar-primary-foreground no-print">
           <p className="mx-auto max-w-6xl px-5 py-1.5 text-center text-[12px] font-semibold tracking-wide" data-testid="text-poc-banner">
-            Proof of concept · Not an official City of Pittsburgh application · Please use fictional demo data
+            Proof of concept · Not an official City application · Use fictional personal details; public addresses are OK for lookup
           </p>
         </div>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5">
@@ -124,6 +140,7 @@ export default function Home() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-32 pt-8 md:pt-12">
+        {(step === 4 || doneAt) && <LocationStatus selection={location} />}
         {doneAt ? (
           <Receipt draft={draft} documents={documents.documents} doneAt={doneAt} onDownload={download} onEdit={() => { setDoneAt(null); setAck(false); go(4); }} onReset={resetAll} />
         ) : (
@@ -159,6 +176,9 @@ export default function Home() {
 
                     {step < 4 ? (
                       <div className="mt-7 space-y-7">
+                        {s.id === "location" && <LocationLookup address={draft.address} selection={location}
+                          onSelect={selected => { update("address", selected.value); setLocation(selected); }}
+                          onManual={() => { setLocation(null); setAck(false); }} />}
                         {visible.map((f) => (
                           <FieldRow key={f} field={f} draft={draft} check={checks[f]} showLocalError={touched.has(f)} localError={localError(f, draft)}
                             onChange={(v) => update(f, v)} onBlurCheck={() => runCheck(f)} onFocus={() => setActiveField(f)} onAsk={() => askAbout(f)} />
@@ -279,7 +299,7 @@ function Review({ draft, documents, missing, checks, ack, setAck, onEdit, onComp
       <AttachmentSummary documents={documents} />
       <label className="no-print mt-8 flex cursor-pointer gap-3 rounded-xl border border-input bg-muted/50 p-4 text-[14px] leading-relaxed" data-testid="label-ack">
         <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-1 h-4 w-4 accent-[hsl(218_58%_20%)]" data-testid="checkbox-ack" />
-        <span>I understand this is a proof of concept. My draft is <strong>not submitted to the City</strong>, the helper's notes are not official decisions or record checks, and I used fictional demo data.</span>
+        <span>I understand this is a proof of concept. My draft is <strong>not submitted to the City</strong>, the helper's notes are not official decisions or record checks, and I used fictional personal details. Any selected county location record is not permit approval.</span>
       </label>
       <button disabled={!ready} onClick={onComplete} className="no-print mt-4 w-full rounded-full bg-primary px-6 py-3.5 text-[15px] font-semibold text-primary-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-40" data-testid="button-complete">
         Finish demo draft

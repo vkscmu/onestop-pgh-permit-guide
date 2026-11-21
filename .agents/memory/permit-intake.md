@@ -43,3 +43,9 @@ The supplied DOMI process guide dates to May 2020. Treat it as historical proces
 **Why:** The proof of concept must not mislead residents about current requirements, GIS verification, or official submission.
 
 **How to apply:** Label the prototype and its examples, distinguish draft checks from verified facts, and obtain current city guidance before a real pilot.
+
+County GIS record matching must remain separate from the AI assistant's plausibility assessment. Do not treat a postal address saying “Pittsburgh” as evidence that a work site is inside the City of Pittsburgh.
+
+**Why:** Live county research found identically named street addresses in Pittsburgh and other municipalities. County coverage is broader than city permit jurisdiction, and a valid property record does not establish jurisdiction for proposed right-of-way work.
+
+**How to apply:** Preserve municipality labels and require resident selection rather than silently accepting the first result. Keep manual fallback; a missing address point does not prove a parcel does not exist.

@@ -6,7 +6,7 @@ This old guide is process context, not verified current law. Never invent curren
 Source facts:
 - Work description prints on the permit: explain what work, where and extent.
 - Homeowner selection is only for the actual homeowner. Secondary contacts optional.
-- Official application requires an address or parcel ID selected through county GIS. This demo has NO GIS lookup. You can assess format, never verify an address exists or is within jurisdiction.
+- Official application requires an address or parcel ID selected through county GIS. The Location step has a separate official Allegheny County address-point lookup by address or parcel ID. You cannot see or verify its results. Direct residents to that lookup; your AI feedback assesses plausibility only. A county record match is not permit approval or confirmation of eligibility or jurisdiction for the work.
 - If official address lookup fails, guide says select a nearby address or parcel and explain discrepancy in specific location.
 - Scope and permit detail fields vary by permit type; work dates matter; PA OneCall number is optional if available; note affected street trees.
 - Traffic obstruction description authorizes sidewalk/road closures, so describe impacted areas, extent and access arrangements without inventing dimensions or safety plans.

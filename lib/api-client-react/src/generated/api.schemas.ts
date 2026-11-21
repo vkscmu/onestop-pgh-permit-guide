@@ -152,6 +152,47 @@ export interface VoiceAnswer {
   changes: VoiceChange[];
 }
 
+export type LocationInputKind = typeof LocationInputKind[keyof typeof LocationInputKind];
+
+
+export const LocationInputKind = {
+  address: 'address',
+  parcel: 'parcel',
+} as const;
+
+export interface LocationInput {
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  query: string;
+  kind: LocationInputKind;
+}
+
+export interface LocationRecord {
+  id: string;
+  address: string;
+  municipality: string;
+  parcelId: string;
+}
+
+export type LocationResultStatus = typeof LocationResultStatus[keyof typeof LocationResultStatus];
+
+
+export const LocationResultStatus = {
+  matches: 'matches',
+  no_match: 'no_match',
+  unavailable: 'unavailable',
+} as const;
+
+export interface LocationResult {
+  status: LocationResultStatus;
+  records: LocationRecord[];
+  sourceUrl: string;
+  checkedAt: string;
+  truncated: boolean;
+}
+
 export type FieldInputField = typeof FieldInputField[keyof typeof FieldInputField];
 
 

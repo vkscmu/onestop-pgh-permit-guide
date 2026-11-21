@@ -157,6 +157,30 @@ export const ExtractVoiceFieldsResponse = zod.object({
 })
 
 
+export const lookupLocationBodyQueryMin = 3;
+export const lookupLocationBodyQueryMax = 300;
+
+
+
+export const LookupLocationBody = zod.object({
+  "query": zod.string().min(lookupLocationBodyQueryMin).max(lookupLocationBodyQueryMax),
+  "kind": zod.enum(['address', 'parcel'])
+})
+
+export const LookupLocationResponse = zod.object({
+  "status": zod.enum(['matches', 'no_match', 'unavailable']),
+  "records": zod.array(zod.object({
+  "id": zod.string(),
+  "address": zod.string(),
+  "municipality": zod.string(),
+  "parcelId": zod.string()
+})),
+  "sourceUrl": zod.string(),
+  "checkedAt": zod.string(),
+  "truncated": zod.boolean()
+})
+
+
 export const checkFieldBodyValueMax = 4000;
 
 export const checkFieldBodyContextMaxOne = 4000;

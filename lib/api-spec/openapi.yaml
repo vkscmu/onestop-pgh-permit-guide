@@ -152,6 +152,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceAnswer"
+  /intake/location:
+    post:
+      operationId: lookupLocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "200":
+          description: County address records, no matches, or service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationResult"
+        "400":
+          description: Invalid search
+        "429":
+          description: Please retry later
   /intake/check:
     post:
       operationId: checkField
@@ -298,6 +318,32 @@ components:
           type: string
           enum: [permitType, description, applicantRole, address, specificLocation, startDate, endDate, trafficImpact, streetTree, contractor, contactName, email, phone]
         value: { type: string, maxLength: 1500 }
+    LocationInput:
+      type: object
+      required: [query, kind]
+      properties:
+        query: { type: string, minLength: 3, maxLength: 300 }
+        kind: { type: string, enum: [address, parcel] }
+    LocationRecord:
+      type: object
+      required: [id, address, municipality, parcelId]
+      properties:
+        id: { type: string }
+        address: { type: string }
+        municipality: { type: string }
+        parcelId: { type: string }
+    LocationResult:
+      type: object
+      required: [status, records, sourceUrl, checkedAt, truncated]
+      properties:
+        status: { type: string, enum: [matches, no_match, unavailable] }
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocationRecord"
+        sourceUrl: { type: string }
+        checkedAt: { type: string }
+        truncated: { type: boolean }
     FieldInput:
       type: object
       required: [field, value, context]
