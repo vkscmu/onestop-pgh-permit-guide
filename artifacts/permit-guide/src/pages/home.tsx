@@ -9,52 +9,41 @@ import { SamplePanel } from "@/components/sample-panel";
 import { HelpPanel } from "@/components/help-panel";
 import { SupportingDocuments, AttachmentSummary } from "@/components/supporting-documents";
 import { useDocuments } from "@/hooks/use-documents";
+import { usePermitDraft } from "@/hooks/use-permit-draft";
+import { DraftStatus } from "@/components/draft-status";
 import type { PermitDocument } from "@workspace/api-client-react";
 import { useFieldChecks } from "@/hooks/use-field-checks";
 import {
-  DOC_CHECKLIST, EMPTY_DRAFT, FIELDS, FIELD_KEYS, GUIDE_PDF, PORTAL_URL, STEPS, STORAGE_KEY, SUPPORT_MAIL,
+  DOC_CHECKLIST, EMPTY_DRAFT, FIELDS, FIELD_KEYS, GUIDE_PDF, PORTAL_URL, STEPS, SUPPORT_MAIL,
   type Draft, type FieldKey, isVisible, localError, missingFields, stepOf,
 } from "@/lib/intake";
 import { cn } from "@/lib/utils";
 
 import { LocationLookup, LocationStatus, type LocationSelection } from "@/components/location-lookup";
 
-import { restoreDraft } from "@/lib/saved-draft";
-
-function load() {
-  try {
-    return restoreDraft(localStorage.getItem(STORAGE_KEY));
-  } catch { /* ignore corrupt draft */ }
-  return restoreDraft(null);
-}
-
 export default function Home() {
   const documents = useDocuments();
-  const initial = useRef(load()).current;
-  const [draft, setDraft] = useState<Draft>(initial.draft);
-  const [location, setLocation] = useState<LocationSelection | null>(initial.location ?? null);
+  if (documents.auth.isLoading) return <main className="p-8" role="status">Loading your permit guide…</main>;
+  return <Intake key={documents.auth.user?.id ?? "guest"} documents={documents} />;
+}
+
+function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
+  const account = usePermitDraft(documents.auth.user?.id);
+  const { draft, step, ack, doneAt } = account.value;
+  const location = account.value.location ?? null;
+  const setDraft = (draft: Draft) => account.setValue(v => ({ ...v, draft }));
+  const setLocation = (location: LocationSelection | null) => account.setValue(v => ({ ...v, location }));
+  const setStep = (step: number) => account.setValue(v => ({ ...v, step }));
+  const setAck = (ack: boolean) => account.setValue(v => ({ ...v, ack }));
+  const setDoneAt = (doneAt: string | null) => account.setValue(v => ({ ...v, doneAt }));
   const draftRef = useRef(draft);
-  const [step, setStep] = useState(initial.step);
+  draftRef.current = draft;
   const [dir, setDir] = useState(1);
-  const [ack, setAck] = useState(initial.ack);
-  const [doneAt, setDoneAt] = useState<string | null>(initial.doneAt);
   const [touched, setTouched] = useState<Set<FieldKey>>(new Set());
   const [activeField, setActiveField] = useState<FieldKey | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [seed, setSeed] = useState<string | null>(null);
-  const [savedPulse, setSavedPulse] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
   const { checks, check, reset: resetChecks } = useFieldChecks();
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ draft, step, ack, doneAt, location }));
-      setSaveFailed(false);
-    } catch { setSaveFailed(true); }
-    setSavedPulse(true);
-    const t = setTimeout(() => setSavedPulse(false), 900);
-    return () => clearTimeout(t);
-  }, [draft, step, ack, doneAt, location]);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [step, doneAt]);
 
@@ -93,7 +82,8 @@ export default function Home() {
     if (documents.auth.isLoading || (documents.auth.user && (documents.query.isPending || documents.query.isError || documents.busy))) {
       window.alert("Please wait for documents to finish loading or uploading before downloading the draft. If loading failed, retry the document list."); return;
     }
-    const blob = new Blob([JSON.stringify({ notice: "Proof of concept draft. NOT submitted to the City of Pittsburgh. Not an official application. County record selection is not permit approval.", savedAt: new Date().toISOString(), completedAt: doneAt, fields: draft, attachments: documents.documents, countyRecordSelection: location }, null, 2)], { type: "application/json" });
+    const copy = account.choice?.browser ?? account.value;
+    const blob = new Blob([JSON.stringify({ notice: "Proof of concept draft. NOT submitted to the City of Pittsburgh. Not an official application. County record selection is not permit approval.", savedAt: new Date().toISOString(), completedAt: copy.doneAt, fields: copy.draft, attachments: documents.documents, countyRecordSelection: copy.location }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "onestoppgh-demo-draft.json"; a.click();
     URL.revokeObjectURL(url);
@@ -116,8 +106,8 @@ export default function Home() {
           </div>
           <div className="no-print flex flex-wrap items-center gap-2 text-[13px]">
             <span className="mr-2 flex items-center gap-1.5 text-sidebar-foreground/70" data-testid="status-saved">
-              <span className={cn("h-1.5 w-1.5 rounded-full bg-sidebar-primary transition-opacity", savedPulse ? "opacity-100" : "opacity-40")} />
-              {saveFailed ? "Could not save — download your draft before leaving" : "Form saved on this browser"}
+              <span className="h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
+              {documents.auth.user ? account.error ? "Account save needs attention" : account.blocked ? "Loading account draft" : account.saving || account.pending ? "Saving draft…" : "Account draft" : account.localFailed ? "Browser save unavailable" : "Guest draft · this browser"}
             </span>
             <a href={GUIDE_PDF} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-guide-pdf"><FileText className="h-3.5 w-3.5" />2020 source guide</a>
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
@@ -127,12 +117,14 @@ export default function Home() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-32 pt-8 md:pt-12">
+        <DraftStatus manager={account} auth={documents.auth} />
+        <fieldset disabled={account.blocked} className="min-w-0">
         {(step === 4 || doneAt) && <LocationStatus selection={location} />}
         {doneAt ? (
           <Receipt draft={draft} documents={documents.documents} doneAt={doneAt} onDownload={download} onEdit={() => { setDoneAt(null); setAck(false); go(4); }} onReset={resetAll} />
         ) : (
           <>
-            <div className="max-w-2xl">
+            <div className="mt-6 max-w-2xl">
               <h1 className="font-display text-[34px] leading-[1.1] text-primary md:text-[44px]">Let's draft your permit request, one small step at a time.</h1>
               <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Nothing here is a test. A helper reads each answer when you leave the field and offers notes; a finished sample sits alongside for comparison. This practice draft is never sent to the City.</p>
             </div>
@@ -170,7 +162,7 @@ export default function Home() {
                           <FieldRow key={f} field={f} draft={draft} check={checks[f]} showLocalError={touched.has(f)} localError={localError(f, draft)}
                             onChange={(v) => update(f, v)} onBlurCheck={() => runCheck(f)} onFocus={() => setActiveField(f)} onAsk={() => askAbout(f)} />
                         ))}
-                        {step === 0 && draft.applicantRole === "Homeowner" && (
+                        {s.id === "project" && draft.applicantRole === "Homeowner" && (
                           <p className="rounded-xl bg-muted px-4 py-3 text-[13px] text-muted-foreground">This simplified demo hides contractor details for homeowners. In the official application, provide contractor details if someone else will do the work, even when you own the property.</p>
                         )}
                       </div>
@@ -204,7 +196,7 @@ export default function Home() {
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle className="font-display text-2xl text-primary">Clear this draft?</AlertDialogTitle>
-                        <AlertDialogDescription>Every form answer saved on this browser will be erased. Uploaded documents and helper chat will stay. Remove documents separately if you are changing projects. Download a copy first if you want to keep the answers. This can't be undone.</AlertDialogDescription>
+                        <AlertDialogDescription>Every form answer will be cleared{documents.auth.user ? " and the empty draft will be saved to your account" : " from this browser"}. Uploaded documents and helper chat will stay. Remove documents separately if you are changing projects. Download a copy first if you want to keep the answers. This can't be undone.</AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel data-testid="button-reset-cancel">Keep my draft</AlertDialogCancel>
@@ -212,12 +204,13 @@ export default function Home() {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
-                  <button onClick={download} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-muted-foreground hover:bg-muted hover:text-primary" data-testid="button-download"><Download className="h-3.5 w-3.5" />Download draft (JSON)</button>
                 </div>
               </div>
             </div>
           </>
         )}
+        </fieldset>
+        <button onClick={download} className="no-print mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-primary" data-testid="button-download"><Download className="h-3.5 w-3.5" />Download browser draft (JSON)</button>
       </main>
 
       <footer className="no-print relative z-10 border-t border-border">
@@ -228,13 +221,13 @@ export default function Home() {
         </div>
       </footer>
 
-      {!helpOpen && (
+      {!helpOpen && !account.blocked && (
         <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} onClick={() => setHelpOpen(true)}
           className="no-print fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-sidebar px-5 py-3.5 text-sm font-semibold text-sidebar-foreground shadow-[0_16px_40px_-12px_hsl(218_58%_10%/.6)] ring-2 ring-sidebar-primary/70" data-testid="button-open-help">
           <MessageCircleQuestion className="h-4 w-4 text-sidebar-primary" />Ask the helper
         </motion.button>
       )}
-      <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} draft={draft} field={activeField} stepTitle={doneAt ? "Completion receipt" : s.title} seed={seed} onSeedUsed={() => setSeed(null)} onApply={(changes) => {
+      <HelpPanel open={helpOpen && !account.blocked} onClose={() => setHelpOpen(false)} draft={draft} field={activeField} stepTitle={doneAt ? "Completion receipt" : s.title} seed={seed} onSeedUsed={() => setSeed(null)} onApply={(changes) => {
         changes.forEach(c => update(c.field, c.value));
         setAck(false); setDoneAt(null);
         changes.forEach(c => runCheck(c.field));

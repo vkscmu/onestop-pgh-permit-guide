@@ -6,6 +6,8 @@ test("resident can navigate, preserve a draft and access help without misleading
   await page.goto("/");
   await expect(page.getByTestId("text-poc-banner")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.getByTestId("input-contactName")).toBeVisible();
+  await page.getByTestId("tab-step-project").click();
   const opening = page.getByRole("radio", { name: "Opening", exact: true });
   await opening.focus();
   await page.keyboard.press("ArrowRight");

@@ -1,11 +1,14 @@
-import { pgTable, uuid, varchar, integer, timestamp, text, index } from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, integer, timestamp, text, index, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { usersTable } from "./auth";
 
-// One supporting-document folder for each resident's current practice draft.
+// One current practice draft and its supporting documents per resident.
 export const permitDraftsTable = pgTable("permit_drafts", {
   id: uuid("id").primaryKey().defaultRandom(),
   ownerId: varchar("owner_id").notNull().unique().references(() => usersTable.id),
+  snapshot: jsonb("snapshot"),
+  revision: integer("revision").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
 });
 export const documentsTable = pgTable("permit_documents", {
   id: uuid("id").primaryKey().defaultRandom(),

@@ -54,19 +54,23 @@ it("cancelling reset preserves answers; confirming resets the draft", async () =
   expect(screen.getByTestId("input-description")).toHaveValue(SAMPLE.description);
   fireEvent.click(screen.getByTestId("button-reset"));
   fireEvent.click(await screen.findByTestId("button-reset-confirm"));
-  expect(screen.getByTestId("input-description")).toHaveValue("");
+  expect(await screen.findByTestId("input-contactName")).toHaveValue("");
+  fireEvent.click(screen.getByTestId("tab-step-project"));
+  expect(await screen.findByTestId("input-description")).toHaveValue("");
 });
 
 it("reports unavailable browser storage instead of crashing or claiming saved", () => {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("quota"); });
   render(<Home />);
-  expect(screen.getByTestId("status-saved")).toHaveTextContent("Could not save");
+  expect(screen.getByTestId("status-saved")).toHaveTextContent("Browser save unavailable");
 });
 
 it("offers named radio groups, arrow-key selection and keyboard help access", async () => {
   const user = userEvent.setup();
   render(<Home />);
-  expect(screen.getByRole("radiogroup", { name: /Permit type/ })).toBeInTheDocument();
+  expect(screen.getByTestId("input-contactName")).toBeInTheDocument();
+  fireEvent.click(screen.getByTestId("tab-step-project"));
+  await screen.findByRole("radiogroup", { name: /Permit type/ });
   screen.getByRole("radio", { name: "Opening" }).focus();
   await user.keyboard("{ArrowRight}");
   expect(screen.getByRole("radio", { name: "Barricade" })).toHaveAttribute("aria-checked", "true");

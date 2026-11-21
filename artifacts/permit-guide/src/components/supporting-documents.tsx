@@ -27,9 +27,9 @@ export function SupportingDocuments({ manager: m }: { manager: DocumentManager }
       </div> : <div className="mt-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span>Signed in as {m.auth.user.firstName || m.auth.user.email || "resident"}</span>
-          <button className="underline disabled:opacity-50" disabled={m.busy} onClick={m.auth.logout} data-testid="documents-logout">Log out</button>
+          <span className="text-xs text-muted-foreground">Use the account controls above to sign out.</span>
         </div>
-        <p className="text-xs text-muted-foreground">Files are saved to your account’s current practice draft. Form answers stay in this browser; helper chat stays in this tab’s session.</p>
+        <p className="text-xs text-muted-foreground">Files and form answers are saved to your account’s current practice draft. Helper chat stays in this tab’s session.</p>
         <label className="block text-sm font-medium">Document category (optional)
           <select value={category} disabled={m.busy} onChange={e => setCategory(e.target.value as DocumentInput["category"])} className="mt-1 block w-full rounded-lg border border-input bg-card p-2" data-testid="document-category">
             <option value="">Not specified</option>

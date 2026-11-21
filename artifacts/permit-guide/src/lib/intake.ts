@@ -39,10 +39,10 @@ export const FIELDS: Record<FieldKey, FieldMeta> = {
 };
 
 export const STEPS: { id: string; title: string; blurb: string; fields: FieldKey[] }[] = [
+  { id: "contact", title: "Contact", blurb: "Start with who to reach. Save a draft and finish at your own pace.", fields: ["contactName", "email", "phone"] },
   { id: "project", title: "Project", blurb: "What kind of work, and who is doing it.", fields: ["permitType", "description", "applicantRole", "contractor"] },
   { id: "location", title: "Location", blurb: "Where the work happens.", fields: ["address", "specificLocation"] },
   { id: "schedule", title: "Schedule & impacts", blurb: "When, and what it means for the street.", fields: ["startDate", "endDate", "trafficImpact", "streetTree"] },
-  { id: "contact", title: "Contact", blurb: "Who to reach about the request.", fields: ["contactName", "email", "phone"] },
   { id: "review", title: "Review", blurb: "Check everything before you finish.", fields: [] },
 ];
 

@@ -11,6 +11,32 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /permit-draft:
+    get:
+      operationId: getPermitDraft
+      responses:
+        "200":
+          description: Current account draft, including empty drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountDraft" }
+        "401": { description: Sign in required }
+    put:
+      operationId: savePermitDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountDraftInput" }
+      responses:
+        "200":
+          description: Saved draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountDraft" }
+        "400": { description: Invalid draft }
+        "401": { description: Sign in required }
+        "409": { description: A newer version exists; reload before saving }
   /auth/user:
     get:
       operationId: getCurrentAuthUser
@@ -219,6 +245,43 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    AccountDraft:
+      type: object
+      required: [revision, updatedAt, snapshot]
+      properties:
+        revision: { type: integer, minimum: 0 }
+        updatedAt: { type: [string, "null"] }
+        snapshot:
+          oneOf:
+            - { $ref: "#/components/schemas/PermitDraftSnapshot" }
+            - { type: "null" }
+    AccountDraftInput:
+      type: object
+      required: [revision, snapshot]
+      properties:
+        revision: { type: integer, minimum: 0, maximum: 2147483646 }
+        snapshot: { $ref: "#/components/schemas/PermitDraftSnapshot" }
+    PermitDraftSnapshot:
+      type: object
+      required: [draft, stepId, ack, doneAt, location]
+      properties:
+        draft:
+          type: object
+          additionalProperties: { type: string, maxLength: 1500 }
+        stepId: { type: string, enum: [contact, project, location, schedule, review] }
+        ack: { type: boolean }
+        doneAt: { type: [string, "null"], maxLength: 40 }
+        location:
+          oneOf:
+            - { $ref: "#/components/schemas/DraftLocation" }
+            - { type: "null" }
+    DraftLocation:
+      type: object
+      required: [record, checkedAt, value]
+      properties:
+        record: { $ref: "#/components/schemas/LocationRecord" }
+        checkedAt: { type: string, maxLength: 40 }
+        value: { type: string, maxLength: 300 }
     AuthUser:
       type: object
       required: [id, email, firstName, lastName, profileImageUrl]

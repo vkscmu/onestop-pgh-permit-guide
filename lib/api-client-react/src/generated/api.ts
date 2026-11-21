@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDraft,
+  AccountDraftInput,
   AuthUserEnvelope,
   BeginBrowserLoginParams,
   DocumentInput,
@@ -67,6 +69,159 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetPermitDraftUrl = () => {
+
+
+
+
+  return `/api/permit-draft`
+}
+
+export const getPermitDraft = async ( options?: Parameters<typeof customFetch>[1]): Promise<AccountDraft> => {
+
+  return customFetch<AccountDraft>(getGetPermitDraftUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPermitDraftQueryKey = () => {
+    return [
+    `/api/permit-draft`
+    ] as const;
+    }
+
+
+export const getGetPermitDraftQueryOptions = <TData = Awaited<ReturnType<typeof getPermitDraft>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPermitDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPermitDraftQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPermitDraft>>> = ({ signal }) => getPermitDraft({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPermitDraft>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPermitDraftQueryResult = NonNullable<Awaited<ReturnType<typeof getPermitDraft>>>
+export type GetPermitDraftQueryError = ErrorType<void>
+
+
+
+export function useGetPermitDraft<TData = Awaited<ReturnType<typeof getPermitDraft>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPermitDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPermitDraftQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSavePermitDraftUrl = () => {
+
+
+
+
+  return `/api/permit-draft`
+}
+
+export const savePermitDraft = async (accountDraftInput: AccountDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<AccountDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AccountDraft>(getSavePermitDraftUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(accountDraftInput)
+  }
+);}
+
+
+
+
+
+export const getSavePermitDraftMutationKey = () => ['savePermitDraft'] as const;
+
+export const getSavePermitDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePermitDraft>>, TError,SavePermitDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePermitDraft>>, TError,SavePermitDraftMutationVariables, TContext> => {
+
+const mutationKey = getSavePermitDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePermitDraft>>, SavePermitDraftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  savePermitDraft(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePermitDraftMutationResult = NonNullable<Awaited<ReturnType<typeof savePermitDraft>>>
+    export type SavePermitDraftMutationBody = BodyType<AccountDraftInput>
+    export type SavePermitDraftMutationError = ErrorType<void>
+    export type SavePermitDraftMutationVariables = {data: BodyType<AccountDraftInput>}
+
+    export const useSavePermitDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePermitDraft>>, TError,SavePermitDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof savePermitDraft>>,
+        TError,
+        SavePermitDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSavePermitDraftMutationOptions(options));
+    }
 
 export const getGetCurrentAuthUserUrl = () => {
 

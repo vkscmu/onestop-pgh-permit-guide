@@ -5,6 +5,63 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type PermitDraftSnapshotStepId = typeof PermitDraftSnapshotStepId[keyof typeof PermitDraftSnapshotStepId];
+
+
+export const PermitDraftSnapshotStepId = {
+  contact: 'contact',
+  project: 'project',
+  location: 'location',
+  schedule: 'schedule',
+  review: 'review',
+} as const;
+
+export interface LocationRecord {
+  id: string;
+  address: string;
+  municipality: string;
+  parcelId: string;
+}
+
+export interface DraftLocation {
+  record: LocationRecord;
+  /** @maxLength 40 */
+  checkedAt: string;
+  /** @maxLength 300 */
+  value: string;
+}
+
+export type PermitDraftSnapshotDraft = {[key: string]: string};
+
+export interface PermitDraftSnapshot {
+  draft: PermitDraftSnapshotDraft;
+  stepId: PermitDraftSnapshotStepId;
+  ack: boolean;
+  /**
+     * @maxLength 40
+     * @nullable
+     */
+  doneAt: string | null;
+  location: DraftLocation | null;
+}
+
+export interface AccountDraft {
+  /** @minimum 0 */
+  revision: number;
+  /** @nullable */
+  updatedAt: string | null;
+  snapshot: PermitDraftSnapshot | null;
+}
+
+export interface AccountDraftInput {
+  /**
+     * @minimum 0
+     * @maximum 2147483646
+     */
+  revision: number;
+  snapshot: PermitDraftSnapshot;
+}
+
 export interface AuthUser {
   id: string;
   /** @nullable */
@@ -167,13 +224,6 @@ export interface LocationInput {
      */
   query: string;
   kind: LocationInputKind;
-}
-
-export interface LocationRecord {
-  id: string;
-  address: string;
-  municipality: string;
-  parcelId: string;
 }
 
 export type LocationResultStatus = typeof LocationResultStatus[keyof typeof LocationResultStatus];

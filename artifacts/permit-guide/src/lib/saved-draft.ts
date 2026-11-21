@@ -1,7 +1,13 @@
-import { EMPTY_DRAFT, FIELD_KEYS, FIELDS, missingFields, type Draft } from "./intake";
+import { EMPTY_DRAFT, FIELD_KEYS, FIELDS, STEPS, missingFields, type Draft } from "./intake";
+import type { PermitDraftSnapshot } from "@workspace/api-client-react";
 import type { LocationSelection } from "../components/location-lookup";
 
 export interface Saved { draft: Draft; step: number; ack: boolean; doneAt: string | null; location?: LocationSelection | null }
+
+export function snapshotOf(value: Saved): PermitDraftSnapshot {
+  return { draft: value.draft, stepId: STEPS[value.step].id as PermitDraftSnapshot["stepId"],
+    ack: value.ack, doneAt: value.doneAt, location: value.location ?? null };
+}
 
 export function restoreDraft(raw: string | null): Saved {
   const empty: Saved = { draft: { ...EMPTY_DRAFT }, step: 0, ack: false, doneAt: null };
@@ -12,7 +18,10 @@ export function restoreDraft(raw: string | null): Saved {
       const value = p.draft?.[key];
       if (typeof value === "string") empty.draft[key] = value.slice(0, FIELDS[key].maxLength ?? 100);
     }
-    empty.step = Number.isInteger(p.step) ? Math.min(Math.max(p.step, 0), 4) : 0;
+    const oldSteps = ["project", "location", "schedule", "contact", "review"];
+    const stepId = typeof p.stepId === "string" ? p.stepId
+      : Number.isInteger(p.step) ? oldSteps[Math.min(Math.max(p.step, 0), 4)] : "contact";
+    empty.step = Math.max(0, STEPS.findIndex(s => s.id === stepId));
     empty.ack = p.ack === true;
     const l = p.location;
     empty.location = l && l.value === empty.draft.address

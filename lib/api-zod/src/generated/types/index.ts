@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './accountDraft';
+export * from './accountDraftInput';
 export * from './authUser';
 export * from './authUserEnvelope';
 export * from './beginBrowserLoginParams';
@@ -15,6 +17,7 @@ export * from './documentInput';
 export * from './documentInputCategory';
 export * from './documentInputContentType';
 export * from './documentUpload';
+export * from './draftLocation';
 export * from './fieldFeedback';
 export * from './fieldFeedbackStatus';
 export * from './fieldInput';
@@ -34,6 +37,9 @@ export * from './logoutSuccess';
 export * from './mobileTokenExchangeRequest';
 export * from './mobileTokenExchangeSuccess';
 export * from './permitDocument';
+export * from './permitDraftSnapshot';
+export * from './permitDraftSnapshotDraft';
+export * from './permitDraftSnapshotStepId';
 export * from './voiceAnswer';
 export * from './voiceChange';
 export * from './voiceChangeField';

@@ -8,6 +8,107 @@
 import * as zod from 'zod';
 
 
+export const getPermitDraftResponseRevisionMin = 0;
+
+export const getPermitDraftResponseSnapshotOneDraftMaxOne = 1500;
+
+export const getPermitDraftResponseSnapshotOneDoneAtMax = 40;
+
+export const getPermitDraftResponseSnapshotOneLocationOneCheckedAtMax = 40;
+
+export const getPermitDraftResponseSnapshotOneLocationOneValueMax = 300;
+
+
+
+export const GetPermitDraftResponse = zod.object({
+  "revision": zod.number().int().min(getPermitDraftResponseRevisionMin),
+  "updatedAt": zod.string().nullable(),
+  "snapshot": zod.union([zod.object({
+  "draft": zod.record(zod.string(), zod.string().max(getPermitDraftResponseSnapshotOneDraftMaxOne)),
+  "stepId": zod.enum(['contact', 'project', 'location', 'schedule', 'review']),
+  "ack": zod.boolean(),
+  "doneAt": zod.string().max(getPermitDraftResponseSnapshotOneDoneAtMax).nullable(),
+  "location": zod.union([zod.object({
+  "record": zod.object({
+  "id": zod.string(),
+  "address": zod.string(),
+  "municipality": zod.string(),
+  "parcelId": zod.string()
+}),
+  "checkedAt": zod.string().max(getPermitDraftResponseSnapshotOneLocationOneCheckedAtMax),
+  "value": zod.string().max(getPermitDraftResponseSnapshotOneLocationOneValueMax)
+}),zod.null()])
+}),zod.null()])
+})
+
+
+export const savePermitDraftBodyRevisionMin = 0;
+export const savePermitDraftBodyRevisionMax = 2147483646;
+
+export const savePermitDraftBodySnapshotDraftMaxOne = 1500;
+
+export const savePermitDraftBodySnapshotDoneAtMax = 40;
+
+export const savePermitDraftBodySnapshotLocationOneCheckedAtMax = 40;
+
+export const savePermitDraftBodySnapshotLocationOneValueMax = 300;
+
+
+
+export const SavePermitDraftBody = zod.object({
+  "revision": zod.number().int().min(savePermitDraftBodyRevisionMin).max(savePermitDraftBodyRevisionMax),
+  "snapshot": zod.object({
+  "draft": zod.record(zod.string(), zod.string().max(savePermitDraftBodySnapshotDraftMaxOne)),
+  "stepId": zod.enum(['contact', 'project', 'location', 'schedule', 'review']),
+  "ack": zod.boolean(),
+  "doneAt": zod.string().max(savePermitDraftBodySnapshotDoneAtMax).nullable(),
+  "location": zod.union([zod.object({
+  "record": zod.object({
+  "id": zod.string(),
+  "address": zod.string(),
+  "municipality": zod.string(),
+  "parcelId": zod.string()
+}),
+  "checkedAt": zod.string().max(savePermitDraftBodySnapshotLocationOneCheckedAtMax),
+  "value": zod.string().max(savePermitDraftBodySnapshotLocationOneValueMax)
+}),zod.null()])
+})
+})
+
+export const savePermitDraftResponseRevisionMin = 0;
+
+export const savePermitDraftResponseSnapshotOneDraftMaxOne = 1500;
+
+export const savePermitDraftResponseSnapshotOneDoneAtMax = 40;
+
+export const savePermitDraftResponseSnapshotOneLocationOneCheckedAtMax = 40;
+
+export const savePermitDraftResponseSnapshotOneLocationOneValueMax = 300;
+
+
+
+export const SavePermitDraftResponse = zod.object({
+  "revision": zod.number().int().min(savePermitDraftResponseRevisionMin),
+  "updatedAt": zod.string().nullable(),
+  "snapshot": zod.union([zod.object({
+  "draft": zod.record(zod.string(), zod.string().max(savePermitDraftResponseSnapshotOneDraftMaxOne)),
+  "stepId": zod.enum(['contact', 'project', 'location', 'schedule', 'review']),
+  "ack": zod.boolean(),
+  "doneAt": zod.string().max(savePermitDraftResponseSnapshotOneDoneAtMax).nullable(),
+  "location": zod.union([zod.object({
+  "record": zod.object({
+  "id": zod.string(),
+  "address": zod.string(),
+  "municipality": zod.string(),
+  "parcelId": zod.string()
+}),
+  "checkedAt": zod.string().max(savePermitDraftResponseSnapshotOneLocationOneCheckedAtMax),
+  "value": zod.string().max(savePermitDraftResponseSnapshotOneLocationOneValueMax)
+}),zod.null()])
+}),zod.null()])
+})
+
+
 export const GetCurrentAuthUserResponse = zod.object({
   "user": zod.union([zod.object({
   "id": zod.string(),
