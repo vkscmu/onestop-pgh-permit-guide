@@ -21,3 +21,14 @@ Inspect failed conversation metadata through the integration without
 reading credentials; leave quota and entitlement unverified if account
 read access is denied. Do not replace the agent or loosen privacy/limits
 to work around an unexplained initialization failure.
+
+The user switched the ElevenLabs integration to another account and
+explicitly approved creating a dedicated permit interviewer there,
+preserving the prior interview and privacy configuration.
+
+**Why:** The new account could not access the original permit agent.
+Its unrelated existing agents must not be repurposed.
+
+**How to apply:** Keep permit interviewing separate from the account's
+other agents. Account changes require checking access to the dedicated
+agent, not assuming a valid integration key migrates agent resources.
