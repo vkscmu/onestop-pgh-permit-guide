@@ -113,9 +113,10 @@
   --chart-4: 6 62% 46%;
   --chart-5: 200 30% 50%;
 
-  --app-font-sans: 'Public Sans', system-ui, sans-serif;
-  --app-font-serif: 'Fraunces', Georgia, serif;
-  --app-font-mono: 'IBM Plex Mono', Menlo, monospace;
+  /* --font-* are set on <html> by next/font in app/layout.tsx. */
+  --app-font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --app-font-serif: var(--font-fraunces), Georgia, serif;
+  --app-font-mono: var(--font-plex-mono), Menlo, monospace;
   --radius: 0.75rem; /* 8px */
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */

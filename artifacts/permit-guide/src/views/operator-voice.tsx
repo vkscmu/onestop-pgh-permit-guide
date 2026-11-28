@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import Link from "next/link";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { getGetVoiceCapacityQueryKey, useGetVoiceCapacity, type VoiceOperationCapacity } from "@workspace/api-client-react";

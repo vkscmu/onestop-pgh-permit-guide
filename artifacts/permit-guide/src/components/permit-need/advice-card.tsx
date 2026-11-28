@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import Link from "next/link";
 import { ArrowRight, ExternalLink, Scale } from "lucide-react";
 import type { PermitNeedAdvice } from "@workspace/api-client-react";
 import { PERMIT_NEED_URL } from "@/components/permit-need-link";

@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import Link from "next/link";
 import { HelpCircle, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 

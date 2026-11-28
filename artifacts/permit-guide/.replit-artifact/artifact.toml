@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "OneStopPGH · Permit Guide"
-description = "An AI-assisted Pittsburgh right-of-way permit intake proof of concept with field-level guidance, side-by-side examples, and an accessible help agent."
+description = "A Next.js resident app for practicing Pittsburgh permit applications, with field-level guidance, saved projects and an accessible help agent."
 version = "1.0.0"
 id = "artifacts/permit-guide"
 router = "path"
@@ -15,13 +15,24 @@ localPort = 24634
 run = "pnpm --filter @workspace/permit-guide run dev"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/permit-guide", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/permit-guide/dist/public"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+[services.production.build]
+args = [ "pnpm", "--filter", "@workspace/permit-guide", "run", "build" ]
+
+[services.production.build.env]
+BASE_PATH = "/"
+
+[services.production.run]
+# Next.js server. Pages render in the browser; next start serves them and the static assets.
+args = [ "pnpm", "--filter", "@workspace/permit-guide", "run", "start" ]
+
+[services.production.run.env]
+PORT = "24634"
+BASE_PATH = "/"
+NODE_ENV = "production"
+
+[services.production.health.startup]
+path = "/"
 
 [services.env]
 PORT = "24634"

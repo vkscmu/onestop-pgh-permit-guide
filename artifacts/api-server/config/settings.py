@@ -292,11 +292,13 @@ HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("browser",)
 HEADLESS_SERVE_SPECIFICATION = True
 HEADLESS_FRONTEND_URLS = {
-    "account_confirm_email": f"{FRONTEND_URL}/sign-in?verify={{key}}",
-    "account_reset_password": f"{FRONTEND_URL}/sign-in",
-    "account_reset_password_from_key": f"{FRONTEND_URL}/sign-in?reset={{key}}",
-    "account_signup": f"{FRONTEND_URL}/sign-in",
-    "socialaccount_login_error": f"{FRONTEND_URL}/sign-in?error=social",
+    # The Next.js app's auth pages. Verification and reset links have no page
+    # yet (email flows are off); /auth/login keeps the key in the URL for later.
+    "account_confirm_email": f"{FRONTEND_URL}/auth/login?verify={{key}}",
+    "account_reset_password": f"{FRONTEND_URL}/auth/login",
+    "account_reset_password_from_key": f"{FRONTEND_URL}/auth/login?reset={{key}}",
+    "account_signup": f"{FRONTEND_URL}/auth/signup",
+    "socialaccount_login_error": f"{FRONTEND_URL}/auth/callback",
 }
 
 USERSESSIONS_TRACK_ACTIVITY = True

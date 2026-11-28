@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Router } from "wouter";
 const { assess, session, startCall, endCall, mute, probeStop, auth } = vi.hoisted(() => ({
   assess: vi.fn(), session: vi.fn(), startCall: vi.fn(), endCall: vi.fn(), mute: vi.fn(), probeStop: vi.fn(),
   auth: { isLoading: false, user: null as null | { id: string }, login: vi.fn() },
@@ -12,7 +11,7 @@ vi.mock("@workspace/api-client-react", () => ({
 vi.mock("@/lib/auth", () => ({ useAuth: () => auth }));
 vi.mock("@elevenlabs/react", () => ({ Conversation: { startSession: startCall } }));
 vi.mock("../src/lib/voice-audio-support", () => ({ checkVoiceAudioSupport: vi.fn().mockResolvedValue(undefined) }));
-import PermitNeedPage from "../src/pages/permit-need";
+import PermitNeedPage from "../src/views/permit-need";
 import { HANDOFF_KEY } from "../src/lib/permit-need";
 
 const result = {
@@ -20,7 +19,7 @@ const result = {
   outcome: "review_needed", recommendations: [{ simulator: "building", reason: "Practice building and zoning questions." }],
   projectSummary: "Six-foot fence.",
 };
-const mount = () => render(<Router><PermitNeedPage /></Router>);
+const mount = () => render(<PermitNeedPage />);
 const send = (text: string) => {
   fireEvent.change(screen.getByTestId("input-need"), { target: { value: text } });
   fireEvent.click(screen.getByTestId("button-send"));

@@ -100,7 +100,7 @@ export function stepOf(key: FieldKey) {
 export const STORAGE_KEY = "onestoppgh-permit-guide-draft-v1";
 export const PORTAL_URL = "https://onestoppgh.pittsburghpa.gov/pghprod/pub/lms/Login.aspx";
 export const SUPPORT_MAIL = "mailto:DOMIpermits@pittsburghpa.gov";
-export const GUIDE_PDF = `${import.meta.env.BASE_URL}permit-guide.pdf`;
+export const GUIDE_PDF = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/permit-guide.pdf`;
 
 export const DOC_CHECKLIST = [
   "Site sketch or plan showing where the work happens",

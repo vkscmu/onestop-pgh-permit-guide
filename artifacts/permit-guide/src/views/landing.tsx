@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import Link from "next/link";
 import { ArrowRight, ExternalLink, FileText, Building2, Cog, Route as RouteIcon, ShieldCheck, Zap } from "lucide-react";
 import { PORTAL_URL } from "@/lib/intake";
 import { WORKFLOWS } from "@workspace/permit-workflows";

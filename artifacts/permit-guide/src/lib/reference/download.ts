@@ -1,5 +1,7 @@
-import fontUrl from "dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url";
-import fontLicenseUrl from "dejavu-fonts-ttf/LICENSE?url";
+// Copied into public/fonts from the dejavu-fonts-ttf package by scripts/copy-assets.mjs.
+const fonts = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/fonts`;
+const fontUrl = `${fonts}/DejaVuSans.ttf`;
+const fontLicenseUrl = `${fonts}/DejaVu-LICENSE.txt`;
 import type { ReferencePacket } from "./types";
 
 export const referenceFontLicenseUrl = fontLicenseUrl;

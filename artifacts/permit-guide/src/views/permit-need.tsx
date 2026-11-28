@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
+import Link from "next/link";
 import { ArrowLeft, ArrowUp, RotateCcw, Sparkles, ExternalLink } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { SessionScope } from "@/lib/use-session-state";

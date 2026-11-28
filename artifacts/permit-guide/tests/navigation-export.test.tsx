@@ -1,7 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Router } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
 
 const { packets } = vi.hoisted(() => ({ packets: [] as unknown[] }));
 vi.mock("@/components/reference-downloads", () => ({
@@ -18,11 +16,12 @@ vi.mock("@/lib/reference-export", () => ({
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ isLoading: false, user: null }) }));
 vi.mock("@workspace/api-client-react", () => ({ askEzGuide: vi.fn(), askFenceGuide: vi.fn(), useLookupLocation: () => ({ mutateAsync: vi.fn() }) }));
 
-import Landing from "../src/pages/landing";
+import Landing from "../src/views/landing";
 import { SimulatorSwitcher } from "../src/components/simulator-switcher";
-import EzPage from "../src/pages/ez";
+import EzPage from "../src/views/ez";
 
-const at = (path: string, ui: React.ReactNode) => render(<Router hook={memoryLocation({ path }).hook}>{ui}</Router>);
+// Links are next/link anchors; the route itself does not change what these components render.
+const at = (_path: string, ui: React.ReactNode) => render(<>{ui}</>);
 
 describe("landing and navigation", () => {
   it("offers generic EZ Building alongside the other simulator choices", () => {

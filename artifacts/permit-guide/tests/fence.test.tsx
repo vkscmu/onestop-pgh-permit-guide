@@ -20,7 +20,7 @@ const { manager, ask } = vi.hoisted(() => ({
 vi.mock("../src/hooks/use-documents", () => ({ useDocuments: () => manager }));
 vi.mock("@workspace/api-client-react", () => ({ askFenceGuide: ask, useLookupLocation: () => ({ mutateAsync: vi.fn() }) }));
 
-import FencePage from "../src/pages/fence";
+import FencePage from "../src/views/fence";
 import { StepProject } from "../src/components/fence/step-project";
 import { StepStart } from "../src/components/fence/step-start";
 import { StepLocation } from "../src/components/fence/step-location";

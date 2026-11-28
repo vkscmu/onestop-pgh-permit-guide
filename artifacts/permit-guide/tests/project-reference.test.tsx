@@ -35,7 +35,7 @@ vi.mock("@/components/help-panel", () => ({ HelpPanel: () => null }));
 vi.mock("@/lib/reference/download", () => ({
   downloadReferencePdf: mocks.pdf, downloadReferenceJson: mocks.json, referenceFontLicenseUrl: "/license",
 }));
-import Home from "../src/pages/home";
+import Home from "../src/views/home";
 
 it("exports the selected project's name, answers and files after switching and renaming", async () => {
   const view = render(<QueryClientProvider client={new QueryClient()}><Home /></QueryClientProvider>);

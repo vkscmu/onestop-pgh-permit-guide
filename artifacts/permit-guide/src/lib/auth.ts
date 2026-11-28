@@ -1,32 +1,37 @@
-import { useCallback, useEffect, useState } from "react";
-import type { AuthUser } from "@workspace/api-client-react";
-import { readCsrfToken } from "@workspace/api-client-react";
+"use client";
 
-export type { AuthUser };
+import { useCallback } from "react";
+import { basePath } from "./config";
+import { useAuthContext } from "./auth-context";
+import type { User } from "./types";
 
-/** allauth's headless browser API, served by the Django backend. */
-export const ALLAUTH = "/api/_allauth/browser/v1";
+export type AuthUser = User;
 
-function base() {
-  return import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+function root() {
+  return basePath() || "/";
 }
 
 /**
- * A same-origin path inside this artifact, or the artifact root. Used both to
- * build the sign-in link and, again, before redirecting after sign-in, so a
- * crafted ?returnTo= cannot send a resident to another site.
+ * A same-origin path inside this app, or the app root. Used both to build the
+ * sign-in link and, again, before redirecting after sign-in, so a crafted
+ * ?returnTo= cannot send a resident to another site.
  */
 export function safeReturnPath(path: string | null | undefined): string {
-  const root = base();
-  if (!path || !path.startsWith("/") || path.startsWith("//") || /[\\\r\n]/.test(path)) return root;
+  const base = root();
+  if (!path || !path.startsWith("/") || path.startsWith("//") || /[\\\r\n]/.test(path)) return base;
   try {
     const url = new URL(path, "https://permit-guide.invalid");
-    if (url.origin !== "https://permit-guide.invalid") return root;
-    if (root !== "/" && url.pathname !== root && !url.pathname.startsWith(`${root}/`)) return root;
+    if (url.origin !== "https://permit-guide.invalid") return base;
+    if (base !== "/" && url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return base;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
-    return root;
+    return base;
   }
+}
+
+/** The ?returnTo= value on the current URL, made safe. */
+export function returnToFromLocation(): string {
+  return safeReturnPath(new URLSearchParams(window.location.search).get("returnTo"));
 }
 
 function currentPath() {
@@ -34,32 +39,9 @@ function currentPath() {
   return safeReturnPath(`${pathname}${search}${hash}`);
 }
 
-/** The sign-in page link that returns to ``returnTo`` (default: the current page). */
-export function signInHref(returnTo?: string) {
-  const root = base();
-  return `${root === "/" ? "" : root}/sign-in?returnTo=${encodeURIComponent(returnTo ?? currentPath())}`;
-}
-
-/** Calls allauth with the session cookie and Django's CSRF token. */
-export async function allauth(method: string, path: string, body?: unknown) {
-  const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-  const token = readCsrfToken();
-  if (token && method !== "GET") headers["X-CSRFToken"] = token;
-  const response = await fetch(`${ALLAUTH}${path}`, {
-    method, headers, credentials: "include", body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const data = await response.json().catch(() => null) as
-    | { status?: number; errors?: { message: string; param?: string }[]; data?: unknown; meta?: unknown }
-    | null;
-  return { status: response.status, data };
-}
-
-/** Fetching the user also sets the csrftoken cookie that writes echo back. */
-export async function fetchCurrentUser(): Promise<AuthUser | null> {
-  const res = await fetch("/api/auth/user", { credentials: "include" });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return ((await res.json()) as { user: AuthUser | null }).user ?? null;
+/** An auth page link (login by default) that returns to ``returnTo`` (default: the current page). */
+export function signInHref(returnTo?: string, page: "login" | "signup" = "login") {
+  return `${basePath()}/auth/${page}?returnTo=${encodeURIComponent(returnTo ?? currentPath())}`;
 }
 
 interface AuthState {
@@ -70,17 +52,9 @@ interface AuthState {
   logout: () => void;
 }
 
+/** The resident's session for pages and components (wraps the template's AuthProvider). */
 export function useAuth(): AuthState {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchCurrentUser()
-      .then(found => { if (!cancelled) { setUser(found); setIsLoading(false); } })
-      .catch(() => { if (!cancelled) { setUser(null); setIsLoading(false); } });
-    return () => { cancelled = true; };
-  }, []);
+  const { user, loading, logout: endSession } = useAuthContext();
 
   // Read the route when clicked, not when mounted.
   const login = useCallback(() => {
@@ -89,12 +63,11 @@ export function useAuth(): AuthState {
 
   const logout = useCallback(() => {
     const returnTo = currentPath();
-    // allauth answers a successful sign-out with 401 (no session). Reload either way
-    // so every page re-reads who is signed in.
-    void allauth("DELETE", "/auth/session").catch(() => undefined).finally(() => {
+    // Reload either way so every page re-reads who is signed in.
+    void endSession().catch(() => undefined).finally(() => {
       window.location.href = returnTo;
     });
-  }, []);
+  }, [endSession]);
 
-  return { user, isLoading, isAuthenticated: !!user, login, logout };
+  return { user, isLoading: loading, isAuthenticated: !!user, login, logout };
 }

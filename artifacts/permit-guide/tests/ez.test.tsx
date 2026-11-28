@@ -15,7 +15,7 @@ const { auth, ezAsk, lookup } = vi.hoisted(() => ({
 vi.mock("@/lib/auth", () => ({ useAuth: () => auth }));
 vi.mock("@workspace/api-client-react", () => ({ askEzGuide: ezAsk, askFenceGuide: vi.fn(), useLookupLocation: () => ({ mutateAsync: lookup }) }));
 
-import EzPage from "../src/pages/ez";
+import EzPage from "../src/views/ez";
 import { PropertySearch } from "../src/components/ez/property-search";
 import { LicenseStep } from "../src/components/ez/license-step";
 import { ResetApplication } from "../src/components/reset-application";

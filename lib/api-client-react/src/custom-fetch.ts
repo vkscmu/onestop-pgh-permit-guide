@@ -90,6 +90,15 @@ export function readCsrfToken(): string | null {
   return null;
 }
 
+function isBaseUrlOrigin(url: string): boolean {
+  if (!_baseUrl) return false;
+  try {
+    return new URL(url).origin === new URL(_baseUrl).origin;
+  } catch {
+    return false;
+  }
+}
+
 function isSameOrigin(url: string): boolean {
   if (url.startsWith("/") && !url.startsWith("//")) return true;
   if (typeof window === "undefined" || !window.location) return false;
@@ -381,15 +390,19 @@ export async function customFetch<T = unknown>(
   }
 
   // Django checks a CSRF token on signed-in writes. Echo the csrftoken cookie
-  // (set by GET /api/auth/user) for same-origin unsafe requests only.
-  if (!SAFE_METHODS.has(method) && !headers.has("x-csrftoken") && isSameOrigin(resolveUrl(input))) {
+  // (set by GET /api/auth/user) only to this origin or the configured API.
+  const url = resolveUrl(input);
+  const toApi = isSameOrigin(url) || isBaseUrlOrigin(url);
+  if (!SAFE_METHODS.has(method) && !headers.has("x-csrftoken") && toApi) {
     const token = readCsrfToken();
     if (token) headers.set("x-csrftoken", token);
   }
 
-  const requestInfo = { method, url: resolveUrl(input) };
+  const requestInfo = { method, url };
 
-  const response = await fetch(input, { ...init, method, headers });
+  // A separately hosted API (base URL set) still needs the session cookie.
+  const credentials = init.credentials ?? (_baseUrl && toApi ? "include" : undefined);
+  const response = await fetch(input, { ...init, method, headers, ...(credentials ? { credentials } : {}) });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

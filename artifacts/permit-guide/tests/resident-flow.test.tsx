@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import Home from "../src/pages/home";
+import Home from "../src/views/home";
 import { SAMPLE, STORAGE_KEY } from "../src/lib/intake";
 import { HelpPanel } from "../src/components/help-panel";
 
