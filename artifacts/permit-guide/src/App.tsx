@@ -10,6 +10,7 @@ import EzPage from '@/pages/ez';
 import Landing from '@/pages/landing';
 import OperatorVoicePage from '@/pages/operator-voice';
 import PermitNeedPage from '@/pages/permit-need';
+import SignInPage from '@/pages/sign-in';
 import WorkflowPage from '@/pages/workflow';
 import { WORKFLOWS, WORKFLOW_IDS } from '@workspace/permit-workflows';
 import {
@@ -37,6 +38,7 @@ function Router() {
         {WORKFLOW_IDS.map(id => <Route key={id} path={WORKFLOWS[id].path}>{() => <WorkflowPage key={id} id={id} />}</Route>)}
         <Route path="/do-i-need-a-permit" component={PermitNeedPage} />
         <Route path="/operator/voice" component={OperatorVoicePage} />
+        <Route path="/sign-in" component={SignInPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
@@ -50,6 +52,7 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   "/right-of-way": { title: "OneStopPGH Right-of-Way Guide · Proof of concept", description: "Draft a Pittsburgh right-of-way request with contextual guidance. Not an official City application." },
   "/ez-mechanical": { title: "OneStopPGH EZ Mechanical Simulator · Proof of concept", description: "Practice the captured EZ Mechanical permit questions: eligibility, work scope and license selection. Never filed or paid." },
   "/do-i-need-a-permit": { title: "OneStopPGH · Do I need a permit? Practice guide", description: "Describe your planned work, typed or by voice, and get practice guidance on which simulator fits. Not a City determination or official eligibility decision." },
+  "/sign-in": { title: "OneStopPGH Permit Practice · Sign in", description: "Sign in to keep practice permit drafts and files private to you across devices. Not a City of Pittsburgh account." },
   "/operator/voice": { title: "OneStopPGH · Pilot voice capacity (operators)", description: "Operator-only aggregate voice capacity for the permit practice pilot." },
   "/ez-electrical": { title: "OneStopPGH EZ Electrical Simulator · Proof of concept", description: "Practice the captured EZ Electrical permit questions, including SPID and self-performance. Never filed or paid." },
   ...Object.fromEntries(WORKFLOW_IDS.map(id => [WORKFLOWS[id].path, {

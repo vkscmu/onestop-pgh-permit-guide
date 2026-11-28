@@ -1,0 +1,35 @@
+ELECTRICAL, not mechanical.
+Eligibility includes editable "Duquesne Light Look Up Number (SPID #)".
+No SPID was entered in the demo and no utility lookup is connected here.
+City License Number format: EL-XXXX-XXXXXX or EL0XXXX.
+Exactly four recorded single-family work-scope buttons:
+1. REPLACEMENT OF DEVICES/FIXTURES:
+   Work Scope: = "Replacement of devices (in kind), Replacement of fixtures (in kind)".
+   Job Location = "EZ Permit".
+   Work Description = "EZ Permit - Replacement of Devices/Fixtures In Kind".
+   Description = "(Residential - Single Family - MINOR ALTERATION)".
+2. POWER AND LIGHTING:
+   Work Scope: = "Power and lighting".
+   Job Location = "EZ Permit - See Provided Address".
+   Work Description = "EZ Permit - Power and lighting".
+3. ROOF MOUNTED SOLAR:
+   Work Scope: = "Roof Mounted Solar PV Array".
+   Job Location = "EZ Permit".
+   Work Description = "EZ Permit - Roof Mounted Solar".
+4. SERVICE RECONNECT:
+   Work Scope: = "SERVICE RECONNECT IN-KIND".
+   Job Location = "EZ Permit".
+   Work Description = "EZ Permit - Service Reconnect".
+Scopes 2-4 Description = "(Residential - Single Family - ADDITION / ALTERATION)".
+All generated descriptions are observed portal defaults, not user/project facts.
+
+ONLY replacement of devices/fixtures (MINOR ALTERATION) showed
+"Enter Non-Contractor Applicant". Do not extend it to the other three scopes or
+unobserved structure-type branches. Enabling it shows "Self Performance Attestation"
+and hides City License Number. Exact wording:
+"I confirm that: I own this property, it is my primary residence, and I will personally perform all work covered by this permit without using subcontractors."
+The capture left this attestation UNCHECKED. It requires genuine ownership,
+primary residence and personally doing all covered work without subcontractors;
+none may be assumed from a search or demo. The simulator's checkbox is local
+practice only, never an accepted real attestation or proof of eligibility.
+Do not advise anyone to falsely attest or imply checking it unlocks uncaptured Finish.

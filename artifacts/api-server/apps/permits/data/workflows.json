@@ -1,0 +1,2797 @@
+{
+ "note": "Generated from lib/permit-workflows. Do not edit by hand.",
+ "ids": [
+  "occupancy-only",
+  "pre-application",
+  "demolition-entire",
+  "demolition-interior",
+  "standard-electrical",
+  "standard-mechanical"
+ ],
+ "workflows": {
+  "occupancy-only": {
+   "hasCoApplicants": true,
+   "hasLessee": true,
+   "finishCaptured": true,
+   "id": "occupancy-only",
+   "path": "/occupancy-only",
+   "title": "Occupancy Only",
+   "summary": "Prepare the Building & Development use/occupancy branch without a construction application assumption.",
+   "sourceKey": "occupancy-only",
+   "sourcePages": "2–41",
+   "portalSteps": [
+    {
+     "id": "start",
+     "title": "Getting Started",
+     "fields": [
+      {
+       "id": "structureType",
+       "label": "Structure Type",
+       "kind": "select",
+       "options": [
+        "Commercial/Mixed Use/Other",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ],
+       "required": true
+      },
+      {
+       "id": "workType",
+       "label": "Work Type",
+       "kind": "select",
+       "options": [
+        "Existing (alteration/addition)",
+        "New Construction"
+       ],
+       "required": true
+      },
+      {
+       "id": "description",
+       "label": "Describe the Proposed Work",
+       "kind": "textarea"
+      },
+      {
+       "id": "value",
+       "label": "What is the Value of the Construction?",
+       "kind": "number"
+      },
+      {
+       "id": "bdaParent",
+       "label": "Building and Development Application Parent Number",
+       "kind": "text"
+      }
+     ]
+    },
+    {
+     "id": "scope",
+     "title": "Project Information",
+     "fields": [
+      {
+       "id": "scopes",
+       "label": "Scope of Work",
+       "kind": "multi",
+       "options": [
+        "Approve Use/Occupancy",
+        "House Addition",
+        "House Exterior",
+        "House Interior",
+        "Site Work",
+        "Other Alteration"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        }
+       ]
+      },
+      {
+       "id": "useTypes",
+       "label": "What are the permanent use types?",
+       "kind": "multi",
+       "options": [
+        "Certificate of Occupancy Change of Lessee",
+        "Certificate of Occupancy Correction",
+        "New Use"
+       ],
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "Approve Use/Occupancy"
+        }
+       ]
+      },
+      {
+       "id": "proposedUse",
+       "label": "Describe the Proposed Use",
+       "kind": "textarea",
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "Approve Use/Occupancy"
+        }
+       ]
+      },
+      {
+       "id": "curbCut",
+       "label": "Curb Cut Needed?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "Approve Use/Occupancy"
+        }
+       ]
+      },
+      {
+       "id": "loadingDelivery",
+       "label": "Loading Or Delivery?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "Approve Use/Occupancy"
+        }
+       ]
+      },
+      {
+       "id": "dwellingChange",
+       "label": "New or Modified Dwelling Units",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "Approve Use/Occupancy"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "Application Information",
+     "fields": [
+      {
+       "id": "hasLessee",
+       "label": "Click to add lessee to application",
+       "kind": "toggle",
+       "note": "The toggle was captured, but expanded lessee fields were not recorded for this branch. Complete those details in the official portal; do not infer them from another application."
+      }
+     ]
+    },
+    {
+     "id": "location",
+     "title": "Location",
+     "fields": [
+      {
+       "id": "parcelSearch",
+       "label": "Search Parcels/Addresses",
+       "kind": "text",
+       "note": "Prepare the address or parcel number you will search in the official portal. This practice entry does not select a City parcel or verify jurisdiction."
+      },
+      {
+       "id": "parcelNumber",
+       "label": "Parcel Number — resident reference",
+       "kind": "text",
+       "note": "An unverified number you know, not a selected portal record. The portal displays the selected parcel as a read-only result."
+      },
+      {
+       "id": "displayAddress",
+       "label": "Display Address",
+       "kind": "text",
+       "required": true
+      },
+      {
+       "id": "specificLocation",
+       "label": "Applicant Specific Location",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "documents",
+     "title": "Documents",
+     "fields": []
+    },
+    {
+     "id": "review",
+     "title": "Finish / Draft Review",
+     "fields": []
+    }
+   ],
+   "documentTypes": {
+    "Application Documents": [
+     "Certificate of Occupancy",
+     "Supplemental/Amended Doc/Dwg"
+    ],
+    "Construction Drawings": [
+     "Plans / Entire Set",
+     "General / Index",
+     "Site",
+     "Elevations / Sections",
+     "Details",
+     "Schedules"
+    ],
+    "DOMI Intake Form": [
+     "Scoping Form"
+    ],
+    "Exterior Building Renderings with elevations": [
+     "Base flood elevation"
+    ],
+    "Pre-Application Site Plan": [
+     "Pre-Application Site Plan"
+    ],
+    "Preliminary or Design Development Drawings": [
+     "Code Summary",
+     "Basic floor plans and elevations",
+     "Life safety plans"
+    ],
+    "Project Narrative": [
+     "Project Narrative"
+    ],
+    "Scaled Site Plan": [
+     "Scaled Site Plan"
+    ],
+    "Stamped Site Plan": [
+     "Stamped Site Plan",
+     "Other"
+    ],
+    "Transportation Demand Management (TDM) Plan": [
+     "TDM Plan"
+    ],
+    "Zoning Map": [
+     "Zoning Map"
+    ]
+   },
+   "requiredDocuments": [
+    "Construction Drawings / Plans / Entire Set"
+   ],
+   "feeSnapshot": "$102.00 in the captured example, not a quote for your project.",
+   "limitation": "Captured: single-family, existing, Approve Use/Occupancy > New Use, with curb cut, loading/delivery and dwelling changes answered No. Other branches are not fully documented. The captured final description was a dash; your entered description remains in this reference."
+  },
+  "pre-application": {
+   "hasCoApplicants": true,
+   "hasLessee": false,
+   "finishCaptured": true,
+   "id": "pre-application",
+   "path": "/pre-application-meeting",
+   "title": "Optional Pre-Application Meeting",
+   "summary": "Organize questions for City staff before applying. This is not a meeting booking service.",
+   "sourceKey": "pre-application",
+   "sourcePages": "42–105",
+   "portalSteps": [
+    {
+     "id": "start",
+     "title": "Getting Started",
+     "fields": [
+      {
+       "id": "structureType",
+       "label": "Structure Type",
+       "kind": "select",
+       "options": [
+        "Commercial/Mixed Use/Other",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ],
+       "required": true
+      },
+      {
+       "id": "workType",
+       "label": "Work Type",
+       "kind": "select",
+       "options": [
+        "Existing (alteration/addition)",
+        "New Construction"
+       ],
+       "required": true
+      },
+      {
+       "id": "description",
+       "label": "Project Narrative",
+       "kind": "textarea"
+      },
+      {
+       "id": "value",
+       "label": "Value of Construction",
+       "kind": "number"
+      }
+     ]
+    },
+    {
+     "id": "scope",
+     "title": "Meeting Questionnaire",
+     "fields": [
+      {
+       "id": "phase",
+       "label": "Is your project in progress, ready to start, or in the conceptual phase?",
+       "kind": "select",
+       "options": [
+        "In-Progress",
+        "Ready to Start",
+        "Conceptual"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        }
+       ]
+      },
+      {
+       "id": "relatedBda",
+       "label": "Related BDA Application",
+       "kind": "text",
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "In-Progress"
+        }
+       ],
+       "note": "In-progress projects must link the related BDA; no City record is verified here."
+      },
+      {
+       "id": "scopes",
+       "label": "Scope of Work",
+       "kind": "multi",
+       "options": [
+        "Approve Use/Occupancy",
+        "House Addition",
+        "House Exterior",
+        "House Interior",
+        "Site Work",
+        "Other Alteration"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Ready to Start"
+        }
+       ]
+      },
+      {
+       "id": "conceptualScopes",
+       "label": "Scope of Work",
+       "kind": "multi",
+       "options": [
+        "Approve Use/Occupancy",
+        "House Addition",
+        "House Exterior",
+        "House Interior",
+        "Site Work",
+        "Other Alteration"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Conceptual"
+        }
+       ]
+      },
+      {
+       "id": "attendees",
+       "label": "Number of Meeting Attendees",
+       "kind": "number",
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        }
+       ]
+      },
+      {
+       "id": "meetingFormat",
+       "label": "Would you like to meet in-person or virtually?",
+       "kind": "select",
+       "options": [
+        "Virtual",
+        "In-Person (City offices)",
+        "Hybrid"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        }
+       ]
+      },
+      {
+       "id": "questions",
+       "label": "Questions or Concerns",
+       "kind": "textarea",
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        }
+       ]
+      },
+      {
+       "id": "dwellingUnits",
+       "label": "Includes Dwell Units?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": false,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Conceptual"
+        },
+        {
+         "field": "conceptualScopes",
+         "includes": "House Interior"
+        }
+       ]
+      },
+      {
+       "id": "subdivision",
+       "label": "Will the project subdivide any parcels?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": false,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Conceptual"
+        },
+        {
+         "field": "conceptualScopes",
+         "includes": "House Interior"
+        }
+       ]
+      },
+      {
+       "id": "consolidation",
+       "label": "Will the project consolidate any parcels?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": false,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Conceptual"
+        },
+        {
+         "field": "conceptualScopes",
+         "includes": "House Interior"
+        }
+       ]
+      },
+      {
+       "id": "addressChange",
+       "label": "Will the project add or change any addresses?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": false,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Conceptual"
+        },
+        {
+         "field": "conceptualScopes",
+         "includes": "House Interior"
+        }
+       ]
+      },
+      {
+       "id": "masterPlan",
+       "label": "Does your project involve a Master Plan Application?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No",
+        "Unsure"
+       ],
+       "required": false,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Conceptual"
+        },
+        {
+         "field": "conceptualScopes",
+         "includes": "House Interior"
+        }
+       ]
+      },
+      {
+       "id": "curbCut",
+       "label": "Curb Cut Needed?",
+       "kind": "select",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "required": false,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "phase",
+         "equals": "Conceptual"
+        },
+        {
+         "field": "conceptualScopes",
+         "includes": "House Interior"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "Co-Applicants",
+     "fields": []
+    },
+    {
+     "id": "location",
+     "title": "Location",
+     "fields": [
+      {
+       "id": "parcelSearch",
+       "label": "Search Parcels/Addresses",
+       "kind": "text",
+       "note": "Prepare the address or parcel number you will search in the official portal. This practice entry does not select a City parcel or verify jurisdiction."
+      },
+      {
+       "id": "parcelNumber",
+       "label": "Parcel Number — resident reference",
+       "kind": "text",
+       "note": "An unverified number you know, not a selected portal record. The portal displays the selected parcel as a read-only result."
+      },
+      {
+       "id": "displayAddress",
+       "label": "Primary Address",
+       "kind": "text",
+       "required": true
+      },
+      {
+       "id": "specificLocation",
+       "label": "Applicant Specific Location",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "documents",
+     "title": "Documents",
+     "fields": []
+    },
+    {
+     "id": "review",
+     "title": "Finish / Draft Review",
+     "fields": []
+    }
+   ],
+   "documentTypes": {
+    "Application Documents": [
+     "Certificate of Occupancy",
+     "Supplemental/Amended Doc/Dwg"
+    ],
+    "Construction Drawings": [
+     "Plans / Entire Set",
+     "General / Index",
+     "Site",
+     "Elevations / Sections",
+     "Details",
+     "Schedules"
+    ],
+    "DOMI Intake Form": [
+     "Scoping Form"
+    ],
+    "Exterior Building Renderings with elevations": [
+     "Base flood elevation"
+    ],
+    "Pre-Application Site Plan": [
+     "Pre-Application Site Plan"
+    ],
+    "Preliminary or Design Development Drawings": [
+     "Code Summary",
+     "Basic floor plans and elevations",
+     "Life safety plans"
+    ],
+    "Project Narrative": [
+     "Project Narrative"
+    ],
+    "Scaled Site Plan": [
+     "Scaled Site Plan"
+    ],
+    "Stamped Site Plan": [
+     "Stamped Site Plan",
+     "Other"
+    ],
+    "Transportation Demand Management (TDM) Plan": [
+     "TDM Plan"
+    ],
+    "Zoning Map": [
+     "Zoning Map"
+    ]
+   },
+   "requiredDocuments": [
+    "Pre-Application Site Plan / Pre-Application Site Plan",
+    "Project Narrative / Project Narrative"
+   ],
+   "feeSnapshot": "$250.00 DCP Meeting Fee in the captured example, not a quote.",
+   "limitation": "Captured: single-family, existing, Conceptual > House Interior; virtual, one attendee. Other conditional paths are not exhaustive. November 2026 meeting dates are historical availability only and cannot be booked here. No meeting is requested, scheduled or confirmed."
+  },
+  "demolition-entire": {
+   "hasCoApplicants": false,
+   "hasLessee": false,
+   "finishCaptured": true,
+   "id": "demolition-entire",
+   "path": "/demolition-entire",
+   "title": "Demolition — Entire Structure",
+   "summary": "Prepare the separate demolition-permit questions for removal of an entire structure.",
+   "sourceKey": "demolition-entire",
+   "sourcePages": "106–127",
+   "portalSteps": [
+    {
+     "id": "start",
+     "title": "Getting Started",
+     "fields": [
+      {
+       "id": "structureType",
+       "label": "Permit Type Structure",
+       "kind": "select",
+       "options": [
+        "Commercial - All other uses",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ],
+       "required": true
+      },
+      {
+       "id": "workType",
+       "label": "Work Type",
+       "kind": "select",
+       "options": [
+        "CITY FUNDED DEMOLITION",
+        "COMPLETE DEMOLITION",
+        "PARTIAL DEMOLITION"
+       ],
+       "required": true
+      },
+      {
+       "id": "description",
+       "label": "Applicant Description",
+       "kind": "textarea"
+      },
+      {
+       "id": "proposedUse",
+       "label": "Applicant Proposed Use",
+       "kind": "textarea"
+      },
+      {
+       "id": "buildingParent",
+       "label": "Building Parent Permit Number",
+       "kind": "text"
+      },
+      {
+       "id": "bdaParent",
+       "label": "Building and Development Application Parent Number",
+       "kind": "text"
+      }
+     ]
+    },
+    {
+     "id": "scope",
+     "title": "Scope of Work",
+     "fields": [
+      {
+       "id": "value",
+       "label": "The value of materials and labor for this permit.",
+       "kind": "number",
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "COMPLETE DEMOLITION"
+        }
+       ]
+      },
+      {
+       "id": "scopes",
+       "label": "Work Scope",
+       "kind": "multi",
+       "required": true,
+       "options": [
+        "ADJACENT STRUCTURE REPAIR",
+        "Emergency Demolition",
+        "PRIMARY STRUCTURE DEMOLITION",
+        "SITE WORK",
+        "UTILITY DISCONNECT"
+       ],
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "COMPLETE DEMOLITION"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "location",
+     "title": "Location",
+     "fields": [
+      {
+       "id": "parcelSearch",
+       "label": "Search Parcels/Addresses",
+       "kind": "text",
+       "note": "Prepare the address or parcel number you will search in the official portal. This practice entry does not select a City parcel or verify jurisdiction."
+      },
+      {
+       "id": "parcelNumber",
+       "label": "Parcel Number — resident reference",
+       "kind": "text",
+       "note": "An unverified number you know, not a selected portal record. The portal displays the selected parcel as a read-only result."
+      },
+      {
+       "id": "displayAddress",
+       "label": "Display Address",
+       "kind": "text",
+       "required": true
+      },
+      {
+       "id": "specificLocation",
+       "label": "Applicant Specific Location",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "documents",
+     "title": "Documents",
+     "fields": []
+    },
+    {
+     "id": "review",
+     "title": "Finish / Draft Review",
+     "fields": []
+    }
+   ],
+   "documentTypes": {
+    "Application Documents": [
+     "PLI Forms",
+     "PLI Reports/Specs/Product Info",
+     "Supplemental/Amended Doc/Dwg"
+    ],
+    "Construction Drawings": [
+     "Plans / Entire Set",
+     "General / Index",
+     "Site",
+     "Elevations / Sections",
+     "Details",
+     "Schedules"
+    ],
+    "FEMA Documentation": [
+     "FEMA Documentation"
+    ]
+   },
+   "requiredDocuments": [
+    "Construction Drawings / Plans / Entire Set"
+   ],
+   "feeSnapshot": "$52.00 in the captured example, not a quote.",
+   "limitation": "Captured: single-family > COMPLETE DEMOLITION > PRIMARY STRUCTURE DEMOLITION. Partial/city-funded demolition and other scopes have unvisited follow-up requirements."
+  },
+  "demolition-interior": {
+   "hasCoApplicants": true,
+   "hasLessee": true,
+   "finishCaptured": false,
+   "id": "demolition-interior",
+   "path": "/demolition-interior",
+   "title": "Demolition — Interior Only",
+   "summary": "Practice the BDA non-bearing interior-wall branch, not the entire-structure demolition permit.",
+   "sourceKey": "demolition-interior",
+   "sourcePages": "128–155",
+   "portalSteps": [
+    {
+     "id": "start",
+     "title": "Getting Started",
+     "fields": [
+      {
+       "id": "structureType",
+       "label": "Structure Type",
+       "kind": "select",
+       "options": [
+        "Commercial/Mixed Use/Other",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ],
+       "required": true
+      },
+      {
+       "id": "workType",
+       "label": "Work Type",
+       "kind": "select",
+       "options": [
+        "Existing (alteration/addition)",
+        "New Construction"
+       ],
+       "required": true
+      },
+      {
+       "id": "description",
+       "label": "Describe the Proposed Work",
+       "kind": "textarea"
+      },
+      {
+       "id": "value",
+       "label": "What is the Value of the Construction?",
+       "kind": "number"
+      },
+      {
+       "id": "bdaParent",
+       "label": "Building and Development Application Parent Number",
+       "kind": "text"
+      }
+     ]
+    },
+    {
+     "id": "scope",
+     "title": "Project Information",
+     "fields": [
+      {
+       "id": "scopes",
+       "label": "Scope of Work",
+       "kind": "multi",
+       "options": [
+        "Approve Use/Occupancy",
+        "House Addition",
+        "House Exterior",
+        "House Interior",
+        "Site Work",
+        "Other Alteration"
+       ],
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        }
+       ]
+      },
+      {
+       "id": "proposedUse",
+       "label": "Describe the Proposed Use",
+       "kind": "textarea",
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "House Interior"
+        }
+       ]
+      },
+      {
+       "id": "interiorTypes",
+       "label": "Select the Interior Work Type",
+       "kind": "multi",
+       "options": [
+        "Emergency Stabilization",
+        "Finish Work (Paint, Wallpaper, Carpet, Tile, Cabinets, Counters, Etc.)",
+        "Gut Remodel",
+        "Remove/Install Bearing Wall",
+        "Remove/Install Non-Bearing Wall",
+        "Structural Work",
+        "All Other Interior Work"
+       ],
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "House Interior"
+        }
+       ]
+      },
+      {
+       "id": "renovationAreas",
+       "label": "Where is the Renovation Occurring?",
+       "kind": "multi",
+       "options": [
+        "Kitchen",
+        "Bath",
+        "Bedroom",
+        "Basement",
+        "Bathroom",
+        "N/A"
+       ],
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "Existing (alteration/addition)"
+        },
+        {
+         "field": "scopes",
+         "includes": "House Interior"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "title": "Application Information",
+     "fields": [
+      {
+       "id": "hasLessee",
+       "label": "Click to add lessee to application",
+       "kind": "toggle",
+       "note": "The toggle was captured, but expanded lessee fields were not recorded for this branch. Complete those details in the official portal; do not infer them from another application."
+      }
+     ]
+    },
+    {
+     "id": "location",
+     "title": "Location",
+     "fields": [
+      {
+       "id": "parcelSearch",
+       "label": "Search Parcels/Addresses",
+       "kind": "text",
+       "note": "Prepare the address or parcel number you will search in the official portal. This practice entry does not select a City parcel or verify jurisdiction."
+      },
+      {
+       "id": "parcelNumber",
+       "label": "Parcel Number — resident reference",
+       "kind": "text",
+       "note": "An unverified number you know, not a selected portal record. The portal displays the selected parcel as a read-only result."
+      },
+      {
+       "id": "displayAddress",
+       "label": "Display Address",
+       "kind": "text",
+       "required": true
+      },
+      {
+       "id": "specificLocation",
+       "label": "Applicant Specific Location",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "license",
+     "title": "License Selection",
+     "fields": [
+      {
+       "id": "permitHolder",
+       "label": "Applicant is Permit-Holder",
+       "kind": "toggle"
+      },
+      {
+       "id": "cityLicense",
+       "label": "City License Number",
+       "kind": "text"
+      },
+      {
+       "id": "stateContractor",
+       "label": "State Contractor Number",
+       "kind": "text"
+      }
+     ]
+    }
+   ],
+   "documentTypes": {},
+   "requiredDocuments": [],
+   "feeSnapshot": "Not captured. No final fee or final review is available.",
+   "limitation": "Captured BDA > single-family > Existing > House Interior > Remove/Install Non-Bearing Wall > N/A. Step 5 was License Selection, not Documents. Final review was blocked by contractor-license or eligible homeowner requirements. Typed numbers and practice declarations cannot unlock it or verify eligibility."
+  },
+  "standard-electrical": {
+   "hasCoApplicants": false,
+   "hasLessee": false,
+   "finishCaptured": true,
+   "id": "standard-electrical",
+   "path": "/standard-electrical",
+   "title": "Standard Electrical",
+   "summary": "Prepare a standard Electrical application, separate from the limited EZ workflow.",
+   "sourceKey": "electrical",
+   "sourcePages": "207–232",
+   "portalSteps": [
+    {
+     "id": "start",
+     "title": "Getting Started",
+     "fields": [
+      {
+       "id": "structureType",
+       "label": "Permit Type Structure",
+       "kind": "select",
+       "options": [
+        "Commercial - All other uses",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ],
+       "required": true
+      },
+      {
+       "id": "workType",
+       "label": "Work Type",
+       "kind": "select",
+       "options": [
+        "ADDITION / ALTERATION",
+        "MINOR ALTERATION",
+        "NEW CONSTRUCTION"
+       ],
+       "required": true
+      },
+      {
+       "id": "description",
+       "label": "Applicant Description of Work",
+       "kind": "textarea"
+      },
+      {
+       "id": "buildingParent",
+       "label": "Building Parent Permit Number",
+       "kind": "text"
+      },
+      {
+       "id": "bdaParent",
+       "label": "Building and Development Application Parent Number",
+       "kind": "text"
+      },
+      {
+       "id": "proposedUse",
+       "label": "Applicant's proposed use",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "scope",
+     "title": "Scope of Work",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Total Project Value",
+       "kind": "number",
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "ADDITION / ALTERATION"
+        }
+       ]
+      },
+      {
+       "id": "spid",
+       "label": "Duquesne Light Look Up Number (SPID #)",
+       "kind": "text",
+       "note": "Observed on the standard Electrical scope page. No utility lookup is connected.",
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "ADDITION / ALTERATION"
+        }
+       ]
+      },
+      {
+       "id": "scopes",
+       "label": "Work Scope",
+       "kind": "multi",
+       "required": true,
+       "options": [
+        "GENERATOR - EXTERIOR",
+        "Ground Mounted Solar PV Array",
+        "Power and lighting",
+        "Roof Mounted Solar PV Array",
+        "Service - 400A or less",
+        "Service - over 400A",
+        "SERVICE RECONNECT IN-KIND",
+        "SWIMMING POOL",
+        "Temporary Utility Service/Generator"
+       ],
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "ADDITION / ALTERATION"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "location",
+     "title": "Location",
+     "fields": [
+      {
+       "id": "parcelSearch",
+       "label": "Search Parcels/Addresses",
+       "kind": "text",
+       "note": "Prepare the address or parcel number you will search in the official portal. This practice entry does not select a City parcel or verify jurisdiction."
+      },
+      {
+       "id": "parcelNumber",
+       "label": "Parcel Number — resident reference",
+       "kind": "text",
+       "note": "An unverified number you know, not a selected portal record. The portal displays the selected parcel as a read-only result."
+      },
+      {
+       "id": "displayAddress",
+       "label": "Display Address",
+       "kind": "text",
+       "required": true
+      },
+      {
+       "id": "specificLocation",
+       "label": "Applicant's Specific Location",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "documents",
+     "title": "Documents",
+     "fields": []
+    },
+    {
+     "id": "review",
+     "title": "Finish / Draft Review",
+     "fields": []
+    }
+   ],
+   "documentTypes": {
+    "Application Documents": [
+     "PLI Forms",
+     "PLI Reports/Specs/Product Info",
+     "Supplemental/Amended Doc/Dwg",
+     "TPA Application"
+    ],
+    "Construction Drawings": [
+     "Plans / Entire Set",
+     "General / Index",
+     "Site",
+     "Elevations / Sections",
+     "Details",
+     "Schedules"
+    ],
+    "PLI Residential Electrical Riser": [
+     "PLI Residential Electrical Riser"
+    ],
+    "Scaled Site Plan": [
+     "Scaled Site Plan"
+    ],
+    "Stamped Site Plan": [
+     "Stamped Site Plan",
+     "Other"
+    ]
+   },
+   "requiredDocuments": [],
+   "feeSnapshot": "$63.50 in the captured example ($52 filing, $5 records, $4.50 SETF, $2 technology). Historical, not a quote.",
+   "limitation": "Captured: standard (not EZ), single-family > ADDITION / ALTERATION > Power and lighting. No license-selection step was presented on that path; this does not waive other paths' licensing requirements. Document requirements depend on scope. Over-400A residential service has specific riser instructions; confirm outside the captured path."
+  },
+  "standard-mechanical": {
+   "hasCoApplicants": false,
+   "hasLessee": false,
+   "finishCaptured": true,
+   "id": "standard-mechanical",
+   "path": "/standard-mechanical",
+   "title": "Standard Mechanical",
+   "summary": "Prepare a standard Mechanical application with broader observed scopes than EZ Mechanical.",
+   "sourceKey": "mechanical",
+   "sourcePages": "233–258",
+   "portalSteps": [
+    {
+     "id": "start",
+     "title": "Getting Started",
+     "fields": [
+      {
+       "id": "structureType",
+       "label": "Permit Type Structure",
+       "kind": "select",
+       "options": [
+        "Commercial - All other uses",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ],
+       "required": true
+      },
+      {
+       "id": "workType",
+       "label": "Work Type",
+       "kind": "select",
+       "options": [
+        "ADDITION / ALTERATION",
+        "MINOR ALTERATION",
+        "NEW CONSTRUCTION"
+       ],
+       "required": true
+      },
+      {
+       "id": "description",
+       "label": "Applicant Description of Work",
+       "kind": "textarea"
+      },
+      {
+       "id": "buildingParent",
+       "label": "Building Parent Permit Number",
+       "kind": "text"
+      },
+      {
+       "id": "bdaParent",
+       "label": "Building and Development Application Parent Number",
+       "kind": "text"
+      },
+      {
+       "id": "proposedUse",
+       "label": "Applicant Proposed Use",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "scope",
+     "title": "Scope of Work",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Total Project Value",
+       "kind": "number",
+       "required": true,
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "ADDITION / ALTERATION"
+        }
+       ]
+      },
+      {
+       "id": "scopes",
+       "label": "Work Scope",
+       "kind": "multi",
+       "required": true,
+       "options": [
+        "Emergency replacement of exterior equipment",
+        "Emergency replacement of interior equipment",
+        "EXHAUST SYSTEM",
+        "Fuel Gas System",
+        "Heating/Ventilation System (excludes exterior equipment)",
+        "HYDRONIC SYSTEM",
+        "MECHANICAL EQUIPMENT - EXTERIOR",
+        "REFRIGERATION SYSTEM"
+       ],
+       "when": [
+        {
+         "field": "structureType",
+         "equals": "Residential - Single Family"
+        },
+        {
+         "field": "workType",
+         "equals": "ADDITION / ALTERATION"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "location",
+     "title": "Location",
+     "fields": [
+      {
+       "id": "parcelSearch",
+       "label": "Search Parcels/Addresses",
+       "kind": "text",
+       "note": "Prepare the address or parcel number you will search in the official portal. This practice entry does not select a City parcel or verify jurisdiction."
+      },
+      {
+       "id": "parcelNumber",
+       "label": "Parcel Number — resident reference",
+       "kind": "text",
+       "note": "An unverified number you know, not a selected portal record. The portal displays the selected parcel as a read-only result."
+      },
+      {
+       "id": "displayAddress",
+       "label": "Display Address",
+       "kind": "text",
+       "required": true
+      },
+      {
+       "id": "specificLocation",
+       "label": "Applicant Specific Location",
+       "kind": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "documents",
+     "title": "Documents",
+     "fields": []
+    },
+    {
+     "id": "review",
+     "title": "Finish / Draft Review",
+     "fields": []
+    }
+   ],
+   "documentTypes": {
+    "Application Documents": [
+     "PLI Forms",
+     "PLI Reports/Specs/Product Info",
+     "Supplemental/Amended Doc/Dwg"
+    ],
+    "Construction Drawings": [
+     "Plans / Entire Set",
+     "General / Index",
+     "Site",
+     "Elevations / Sections",
+     "Details",
+     "Schedules"
+    ],
+    "Scaled Site Plan": [
+     "Scaled Site Plan"
+    ],
+    "Stamped Site Plan": [
+     "Stamped Site Plan",
+     "Other"
+    ]
+   },
+   "requiredDocuments": [],
+   "feeSnapshot": "$63.50 in the captured example ($52 filing, $5 records, $4.50 SETF, $2 technology). Historical, not a quote.",
+   "limitation": "Captured: standard (not EZ), single-family > ADDITION / ALTERATION > Heating/Ventilation System (excludes exterior equipment). No license selection appeared on that path; other paths may require licensing. Different scopes can expose unobserved questions and document requirements."
+  }
+ },
+ "inventories": {
+  "occupancy-only": {
+   "entryPoint": "Occupancy Only",
+   "captured": "2026-11-27 to 2026-11-28",
+   "coverage": "Only observed questions, dropdowns and branches are documented. Unvisited paths are not exhaustive. A missing required marker does not establish that a field is optional.",
+   "pages": [
+    {
+     "capture": "01-getting-started",
+     "fields": [
+      "text field Permit Number",
+      "text field Description (Structure type - work type)",
+      "text field Permit Location",
+      "combo box (collapsed) Structure Type: *",
+      "combo box (collapsed) Work Type: *",
+      "text entry area (settable) Describe the Proposed Work",
+      "text field (settable) What is the Value of the Construction?",
+      "text field (settable) Building and Development Application Parent Number"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "01a-structure-options",
+     "fields": [
+      "combo box (expanded) Structure Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Structure Type: *",
+       "options": [
+        "Commercial/Mixed Use/Other",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "01b-work-type-options",
+     "fields": [
+      "combo box (expanded) Work Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Type: *",
+       "options": [
+        "Existing (alteration/addition)",
+        "New Construction"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02-project-information",
+     "fields": [],
+     "optionLists": [
+      {
+       "label": "Scope of Work:",
+       "options": [
+        "Approve Use/Occupancy",
+        "House Addition",
+        "House Exterior",
+        "House Interior",
+        "Site Work",
+        "Other Alteration"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02a-occupancy-questions",
+     "fields": [
+      "combo box (collapsed) Curb Cut Needed? *",
+      "combo box (collapsed) Loading Or Delivery? *",
+      "text entry area (settable) Describe the Proposed Use",
+      "combo box (collapsed) New or Modified Dwelling Units *"
+     ],
+     "optionLists": [
+      {
+       "label": "What are the permanent use types?",
+       "options": [
+        "Certificate of Occupancy Change of Lessee",
+        "Certificate of Occupancy Correction",
+        "New Use"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02b-curb-cut-options",
+     "fields": [
+      "combo box (expanded) Curb Cut Needed? *"
+     ],
+     "optionLists": [
+      {
+       "label": "Curb Cut Needed? *",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02c-loading-delivery-options",
+     "fields": [
+      "combo box (expanded) Loading Or Delivery? *"
+     ],
+     "optionLists": [
+      {
+       "label": "Loading Or Delivery? *",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02d-dwelling-options",
+     "fields": [
+      "combo box (expanded) New or Modified Dwelling Units *"
+     ],
+     "optionLists": [
+      {
+       "label": "New or Modified Dwelling Units *",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "03-application-information",
+     "fields": [
+      "checkbox (settable, integer) Description: Click to add lessee to application"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04-location",
+     "fields": [
+      "text field (settable) Search Parcels/Addresses",
+      "combo box (collapsed) Display Address: *",
+      "text entry area (settable) Applicant Specific Location",
+      "checkbox (settable, integer) Description: Sequential Zoning Review"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04a-display-address-options",
+     "fields": [
+      "combo box (expanded) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "05-documents",
+     "fields": [
+      "text field (settable) Construction Drawings",
+      "text field (settable) Scaled Site Plan",
+      "text field (settable) Stamped Site Plan",
+      "text field (settable) DOMI Intake Form",
+      "text field (settable) Exterior Building Renderings with elevations",
+      "text field (settable) Pre-Application Site Plan",
+      "text field (settable) Preliminary or Design Development Drawings",
+      "text field (settable) Project Narrative",
+      "text field (settable) Transportation Demand Management (TDM) Plan",
+      "text field (settable) A site specific plan demonstrating how a project will mitigate local traffic impact by selecting programmatic and infrastructure related mitigation measures.",
+      "text field (settable) Zoning Map",
+      "text field (settable) Include a zoning map with potential map boundary changes and the intention of proposed development post rezoning.",
+      "text field (settable) Certificate of Occupancy",
+      "text field (settable) Supplemental/Amended Doc/Dwg"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "05a-upload-document-type-options",
+     "fields": [
+      "text field"
+     ],
+     "optionLists": [
+      {
+       "label": "Upload document type: Application Documents",
+       "options": [
+        "Certificate of Occupancy",
+        "Supplemental/Amended Doc/Dwg"
+       ]
+      },
+      {
+       "label": "Upload document type: Construction Drawings (required)",
+       "options": [
+        "Plans / Entire Set (required)",
+        "General / Index",
+        "Site",
+        "Elevations / Sections",
+        "Details",
+        "Schedules"
+       ]
+      },
+      {
+       "label": "Upload document type: DOMI Intake Form",
+       "options": [
+        "Scoping Form"
+       ]
+      },
+      {
+       "label": "Upload document type: Exterior Building Renderings with elevations",
+       "options": [
+        "Base flood elevation"
+       ]
+      },
+      {
+       "label": "Upload document type: Pre-Application Site Plan",
+       "options": [
+        "Pre-Application Site Plan"
+       ]
+      },
+      {
+       "label": "Upload document type: Preliminary or Design Development Drawings",
+       "options": [
+        "Code Summary",
+        "Basic floor plans and elevations",
+        "Life safety plans"
+       ]
+      },
+      {
+       "label": "Upload document type: Project Narrative",
+       "options": [
+        "Project Narrative"
+       ]
+      },
+      {
+       "label": "Upload document type: Scaled Site Plan",
+       "options": [
+        "Scaled Site Plan"
+       ]
+      },
+      {
+       "label": "Upload document type: Stamped Site Plan",
+       "options": [
+        "Stamped Site Plan",
+        "Other"
+       ]
+      },
+      {
+       "label": "Upload document type: Transportation Demand Management (TDM) Plan",
+       "options": [
+        "TDM Plan"
+       ]
+      },
+      {
+       "label": "Upload document type: Zoning Map",
+       "options": [
+        "Zoning Map"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "06-finish",
+     "fields": [
+      "text field Application Number",
+      "text field Applicant Customer Name",
+      "text field Parcel Numbers",
+      "text field Structure Type:",
+      "text field Work Type:",
+      "text field Applicant Description of Work",
+      "text field (settable) Application Filing Fee - Residential Building",
+      "text field (settable) 52.00",
+      "text field (settable) Residential Zoning Review Fee",
+      "text field (settable) 50.00",
+      "checkbox (settable, integer) Description: Applicant Attestation",
+      "checkbox (settable, integer) Description: Applicant Lead Attestation"
+     ],
+     "optionLists": []
+    }
+   ]
+  },
+  "pre-application": {
+   "entryPoint": "Optional Pre-Application Meeting",
+   "captured": "2026-11-27 to 2026-11-28",
+   "coverage": "Only observed questions, dropdowns and branches are documented. Unvisited paths are not exhaustive. A missing required marker does not establish that a field is optional.",
+   "pages": [
+    {
+     "capture": "01-getting-started",
+     "fields": [
+      "text field Permit Number",
+      "text field Description (Structure type - work type)",
+      "text field Permit Location",
+      "text field Status",
+      "combo box (collapsed) Structure Type: *",
+      "combo box (collapsed) Work Type: *",
+      "text entry area (settable) Project Narrative",
+      "text field (settable) Value of Construction"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "01a-structure-options",
+     "fields": [
+      "combo box (expanded) Structure Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Structure Type: *",
+       "options": [
+        "Commercial/Mixed Use/Other",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "01b-work-type-options",
+     "fields": [
+      "combo box (expanded) Work Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Type: *",
+       "options": [
+        "Existing (alteration/addition)",
+        "New Construction"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02-meeting-questionnaire",
+     "fields": [
+      "combo box (collapsed) Is your project in progress, ready to start, or in the conceptual phase? *",
+      "text field (settable) Number of Meeting Attendees",
+      "combo box (collapsed) Would you like to meet in-person or virtually? *",
+      "text entry area (settable) Questions or Concerns"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "02a-project-phase-options",
+     "fields": [
+      "combo box (expanded) Is your project in progress, ready to start, or in the conceptual phase? *"
+     ],
+     "optionLists": [
+      {
+       "label": "Is your project in progress, ready to start, or in the conceptual phase? *",
+       "options": [
+        "In-Progress",
+        "Ready to Start",
+        "Conceptual"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02b-meeting-format-options",
+     "fields": [
+      "combo box (expanded) Would you like to meet in-person or virtually? *",
+      "combo box (collapsed) Includes Dwell Units?",
+      "combo box (collapsed) Will the project subdivide any parcels?",
+      "combo box (collapsed) Will the project consolidate any parcels?",
+      "combo box (collapsed) Will the project add or change any addresses?"
+     ],
+     "optionLists": [
+      {
+       "label": "Scope of Work:",
+       "options": [
+        "Approve Use/Occupancy",
+        "House Addition",
+        "House Exterior",
+        "House Interior",
+        "Site Work",
+        "Other Alteration"
+       ]
+      },
+      {
+       "label": "Would you like to meet in-person or virtually? *",
+       "options": [
+        "Virtual",
+        "In-Person (City offices)",
+        "Hybrid"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02d-dwelling-options",
+     "fields": [
+      "combo box (expanded) Includes Dwell Units?"
+     ],
+     "optionLists": [
+      {
+       "label": "Includes Dwell Units?",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02e-subdivision-options",
+     "fields": [
+      "combo box (expanded) Will the project subdivide any parcels?"
+     ],
+     "optionLists": [
+      {
+       "label": "Will the project subdivide any parcels?",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02f-consolidation-options",
+     "fields": [
+      "combo box (expanded) Will the project consolidate any parcels?"
+     ],
+     "optionLists": [
+      {
+       "label": "Will the project consolidate any parcels?",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02g-address-change-options",
+     "fields": [
+      "combo box (expanded) Will the project add or change any addresses?"
+     ],
+     "optionLists": [
+      {
+       "label": "Will the project add or change any addresses?",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02h-master-plan-options",
+     "fields": [
+      "combo box (expanded) Does your project involve a Master Plan Application?",
+      "combo box (collapsed) Curb Cut Needed?"
+     ],
+     "optionLists": [
+      {
+       "label": "Does your project involve a Master Plan Application?",
+       "options": [
+        "Yes",
+        "No",
+        "Unsure"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02i-curb-cut-options",
+     "fields": [
+      "combo box (collapsed) Does your project involve a Master Plan Application?",
+      "combo box (expanded) Curb Cut Needed?"
+     ],
+     "optionLists": [
+      {
+       "label": "Curb Cut Needed?",
+       "options": [
+        "Yes",
+        "No"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "04-location",
+     "fields": [
+      "text field (settable) Search Parcels/Addresses",
+      "text entry area (settable) Applicant Specific Location",
+      "combo box (collapsed) Primary Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04a-primary-address-options",
+     "fields": [
+      "combo box (expanded) Primary Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "05-documents",
+     "fields": [
+      "text field (settable) Pre-Application Site Plan",
+      "text field (settable) Project Narrative",
+      "text field (settable) Construction Drawings",
+      "text field (settable) Scaled Site Plan",
+      "text field (settable) Stamped Site Plan",
+      "text field (settable) DOMI Intake Form",
+      "text field (settable) Exterior Building Renderings with elevations",
+      "text field (settable) Preliminary or Design Development Drawings",
+      "text field (settable) Transportation Demand Management (TDM) Plan",
+      "text field (settable) A site specific plan demonstrating how a project will mitigate local traffic impact by selecting programmatic and infrastructure related mitigation measures.",
+      "text field (settable) Zoning Map",
+      "text field (settable) Include a zoning map with potential map boundary changes and the intention of proposed development post rezoning.",
+      "text field (settable) Certificate of Occupancy",
+      "text field (settable) Supplemental/Amended Doc/Dwg"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "05a-upload-document-type-options",
+     "fields": [
+      "text field"
+     ],
+     "optionLists": [
+      {
+       "label": "Upload document type: Application Documents",
+       "options": [
+        "Certificate of Occupancy",
+        "Supplemental/Amended Doc/Dwg"
+       ]
+      },
+      {
+       "label": "Upload document type: Construction Drawings",
+       "options": [
+        "Plans / Entire Set",
+        "General / Index",
+        "Site",
+        "Elevations / Sections",
+        "Details",
+        "Schedules"
+       ]
+      },
+      {
+       "label": "Upload document type: DOMI Intake Form",
+       "options": [
+        "Scoping Form"
+       ]
+      },
+      {
+       "label": "Upload document type: Exterior Building Renderings with elevations",
+       "options": [
+        "Base flood elevation"
+       ]
+      },
+      {
+       "label": "Upload document type: Pre-Application Site Plan (required)",
+       "options": [
+        "Pre-Application Site Plan (required)"
+       ]
+      },
+      {
+       "label": "Upload document type: Preliminary or Design Development Drawings",
+       "options": [
+        "Code Summary",
+        "Basic floor plans and elevations",
+        "Life safety plans"
+       ]
+      },
+      {
+       "label": "Upload document type: Project Narrative (required)",
+       "options": [
+        "Project Narrative (required)"
+       ]
+      },
+      {
+       "label": "Upload document type: Scaled Site Plan",
+       "options": [
+        "Scaled Site Plan"
+       ]
+      },
+      {
+       "label": "Upload document type: Stamped Site Plan",
+       "options": [
+        "Stamped Site Plan",
+        "Other"
+       ]
+      },
+      {
+       "label": "Upload document type: Transportation Demand Management (TDM) Plan",
+       "options": [
+        "TDM Plan"
+       ]
+      },
+      {
+       "label": "Upload document type: Zoning Map",
+       "options": [
+        "Zoning Map"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "06-finish",
+     "fields": [
+      "text field Structure Type:",
+      "text field Work Type:",
+      "text field Is your project in progress, ready to start, or in the conceptual phase?",
+      "text field Project Narrative",
+      "text field Applicant Name",
+      "text field Parcel Numbers",
+      "text field Value of Construction",
+      "text field (settable) DCP Meeting Fee",
+      "text field (settable) 250.00",
+      "checkbox (settable, integer) Description: Applicant Attestation",
+      "checkbox (settable, integer) Description: Lead Attestation"
+     ],
+     "optionLists": []
+    }
+   ]
+  },
+  "demolition-entire": {
+   "entryPoint": "Demolition - Entire Structure",
+   "captured": "2026-11-27 to 2026-11-28",
+   "coverage": "Only observed questions, dropdowns and branches are documented. Unvisited paths are not exhaustive. A missing required marker does not establish that a field is optional.",
+   "pages": [
+    {
+     "capture": "01-getting-started",
+     "fields": [
+      "text field Permit Number",
+      "text field Description (Structure type - work type)",
+      "text field Permit Location",
+      "text field Permit Type:",
+      "combo box (collapsed) Permit Type Structure: *",
+      "combo box (collapsed) Work Type *",
+      "text entry area (settable) Applicant Description",
+      "text entry area (settable) Applicant Proposed Use",
+      "text field (settable) Building Parent Permit Number",
+      "text field (settable) Building and Development Application Parent Number"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "01a-structure-options",
+     "fields": [
+      "combo box (expanded) Permit Type Structure: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Permit Type Structure: *",
+       "options": [
+        "Commercial - All other uses",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "01b-work-type-options",
+     "fields": [
+      "combo box (expanded) Work Type *"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Type *",
+       "options": [
+        "CITY FUNDED DEMOLITION",
+        "COMPLETE DEMOLITION",
+        "PARTIAL DEMOLITION"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02-scope-of-work",
+     "fields": [
+      "text field (settable) The value of materials and labor for this permit."
+     ],
+     "optionLists": [
+      {
+       "label": "Work Scope:",
+       "options": [
+        "ADJACENT STRUCTURE REPAIR",
+        "Emergency Demolition",
+        "PRIMARY STRUCTURE DEMOLITION",
+        "SITE WORK",
+        "UTILITY DISCONNECT"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "03-location",
+     "fields": [
+      "text field (settable) Search Parcels/Addresses",
+      "combo box (collapsed) Display Address: *",
+      "text entry area (settable) Applicant Specific Location"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "03a-display-address-options",
+     "fields": [
+      "combo box (expanded) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04-documents",
+     "fields": [
+      "text field (settable) Construction Drawings",
+      "text field (settable) FEMA Documentation",
+      "text field (settable) Elevation, No-Rise, and Floodproofing (Residential & Commercial) Certificates",
+      "text field (settable) PLI Forms",
+      "text field (settable) PLI Reports/Specs/Product Info",
+      "text field (settable) Supplemental/Amended Doc/Dwg"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04a-upload-document-type-options",
+     "fields": [],
+     "optionLists": [
+      {
+       "label": "Upload document type: Application Documents",
+       "options": [
+        "PLI Forms",
+        "PLI Reports/Specs/Product Info",
+        "Supplemental/Amended Doc/Dwg"
+       ]
+      },
+      {
+       "label": "Upload document type: Construction Drawings (required)",
+       "options": [
+        "Plans / Entire Set (required)",
+        "General / Index",
+        "Site",
+        "Elevations / Sections",
+        "Details",
+        "Schedules"
+       ]
+      },
+      {
+       "label": "Upload document type: FEMA Documentation",
+       "options": [
+        "FEMA Documentation"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "05-finish",
+     "fields": [
+      "text field Application Number",
+      "text field Applicant Customer Name",
+      "text field Parcel Numbers",
+      "text field Work Type",
+      "text field Permit Type Structure:",
+      "text field Applicant Description",
+      "text field (settable) Application Filing Fee - Demolition",
+      "text field (settable) 52.00",
+      "checkbox (settable, integer) Description: Applicant Attestation",
+      "checkbox (settable, integer) Description: Applicant Lead Attestation"
+     ],
+     "optionLists": []
+    }
+   ]
+  },
+  "demolition-interior": {
+   "entryPoint": "Demolition - Interior Only",
+   "captured": "2026-11-27 to 2026-11-28",
+   "coverage": "Only observed questions, dropdowns and branches are documented. Unvisited paths are not exhaustive. A missing required marker does not establish that a field is optional.",
+   "pages": [
+    {
+     "capture": "01-getting-started",
+     "fields": [
+      "text field Permit Number",
+      "text field Description (Structure type - work type)",
+      "text field Permit Location",
+      "combo box (collapsed) Structure Type: *",
+      "combo box (collapsed) Work Type: *",
+      "text entry area (settable) Describe the Proposed Work",
+      "text field (settable) What is the Value of the Construction?",
+      "text field (settable) Building and Development Application Parent Number"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "01a-structure-options",
+     "fields": [
+      "combo box (expanded) Structure Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Structure Type: *",
+       "options": [
+        "Commercial/Mixed Use/Other",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "01b-work-type-options",
+     "fields": [
+      "combo box (expanded) Work Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Type: *",
+       "options": [
+        "Existing (alteration/addition)",
+        "New Construction"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02-project-information",
+     "fields": [],
+     "optionLists": [
+      {
+       "label": "Scope of Work:",
+       "options": [
+        "Approve Use/Occupancy",
+        "House Addition",
+        "House Exterior",
+        "House Interior",
+        "Site Work",
+        "Other Alteration"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02a-interior-work-choices",
+     "fields": [
+      "text entry area (settable) Describe the Proposed Use"
+     ],
+     "optionLists": [
+      {
+       "label": "Select the Interior Work Type",
+       "options": [
+        "Emergency Stabilization",
+        "Finish Work (Paint, Wallpaper, Carpet, Tile, Cabinets, Counters, Etc.)",
+        "Gut Remodel",
+        "Remove/Install Bearing Wall",
+        "Remove/Install Non-Bearing Wall",
+        "Structural Work",
+        "All Other Interior Work"
+       ]
+      },
+      {
+       "label": "Where is the Renovation Occurring?",
+       "options": [
+        "Kitchen",
+        "Bath",
+        "Bedroom",
+        "Basement",
+        "Bathroom",
+        "N/A"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "03-application-information",
+     "fields": [
+      "checkbox (settable, integer) Description: Click to add lessee to application"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04-location-empty",
+     "fields": [
+      "text field (settable) Search Parcels/Addresses",
+      "text entry area (settable) Applicant Specific Location"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04a-display-address-options",
+     "fields": [
+      "combo box (expanded) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04b-location",
+     "fields": [
+      "combo box (collapsed) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "05-license-selection",
+     "fields": [
+      "checkbox (settable, integer) Description: Applicant is Permit-Holder",
+      "text field (settable) City License Number",
+      "text field (settable) State Contractor Number"
+     ],
+     "optionLists": []
+    }
+   ]
+  },
+  "standard-electrical": {
+   "entryPoint": "Standard Electrical",
+   "captured": "2026-11-27 to 2026-11-28",
+   "coverage": "Only observed questions, dropdowns and branches are documented. Unvisited paths are not exhaustive. A missing required marker does not establish that a field is optional.",
+   "pages": [
+    {
+     "capture": "01-getting-started",
+     "fields": [
+      "text field Permit Number",
+      "text field Description (Structure type - work type)",
+      "text field Permit Location",
+      "combo box (collapsed) Permit Type Structure: *",
+      "combo box (collapsed) Work Type: *",
+      "text entry area (settable) Applicant Description of Work",
+      "text field (settable) Building Parent Permit Number",
+      "text field (settable) Building and Development Application Parent Number",
+      "text entry area (settable) Applicant's proposed use"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "01a-structure-options",
+     "fields": [
+      "combo box (expanded) Permit Type Structure: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Permit Type Structure: *",
+       "options": [
+        "Commercial - All other uses",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "01b-work-type-options",
+     "fields": [
+      "combo box (expanded) Work Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Type: *",
+       "options": [
+        "ADDITION / ALTERATION",
+        "MINOR ALTERATION",
+        "NEW CONSTRUCTION"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02-scope-of-work",
+     "fields": [
+      "text field (settable) Total Project Value",
+      "text field (settable) Duquesne Light Look Up Number (SPID #)"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Scope:",
+       "options": [
+        "GENERATOR - EXTERIOR",
+        "Ground Mounted Solar PV Array",
+        "Power and lighting",
+        "Roof Mounted Solar PV Array",
+        "Service - 400A or less",
+        "Service - over 400A",
+        "SERVICE RECONNECT IN-KIND",
+        "SWIMMING POOL",
+        "Temporary Utility Service/Generator"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "03-location-empty",
+     "fields": [
+      "text field (settable) Search Parcels/Addresses",
+      "text entry area (settable) Applicant's Specific Location"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "03-location",
+     "fields": [
+      "combo box (collapsed) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "03a-display-address-options",
+     "fields": [
+      "combo box (expanded) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04-documents",
+     "fields": [
+      "text field (settable) Construction Drawings",
+      "text field (settable) PLI Residential Electrical Riser",
+      "text field (settable) Scaled Site Plan",
+      "text field (settable) Stamped Site Plan",
+      "text field (settable) TPA Application",
+      "text field (settable) Application for Third Party Agency Inspections. This application is required to submit prior to permit issuance.",
+      "text field (settable) PLI Forms",
+      "text field (settable) PLI Reports/Specs/Product Info",
+      "text field (settable) Supplemental/Amended Doc/Dwg"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04a-upload-document-type-options",
+     "fields": [],
+     "optionLists": [
+      {
+       "label": "Upload document type: Application Documents",
+       "options": [
+        "PLI Forms",
+        "PLI Reports/Specs/Product Info",
+        "Supplemental/Amended Doc/Dwg",
+        "TPA Application"
+       ]
+      },
+      {
+       "label": "Upload document type: Construction Drawings",
+       "options": [
+        "Plans / Entire Set",
+        "General / Index",
+        "Site",
+        "Elevations / Sections",
+        "Details",
+        "Schedules"
+       ]
+      },
+      {
+       "label": "Upload document type: PLI Residential Electrical Riser",
+       "options": [
+        "PLI Residential Electrical Riser"
+       ]
+      },
+      {
+       "label": "Upload document type: Scaled Site Plan",
+       "options": [
+        "Scaled Site Plan"
+       ]
+      },
+      {
+       "label": "Upload document type: Stamped Site Plan",
+       "options": [
+        "Stamped Site Plan",
+        "Other"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "05-finish",
+     "fields": [
+      "text field Application Number",
+      "text field Applicant Customer Name",
+      "text field Parcel Numbers",
+      "text field Work Type:",
+      "text field Permit Type Structure:",
+      "text field Applicant Description of Work",
+      "text field (settable) Application Filing Fee - Residential Electrical",
+      "text field (settable) 52.00",
+      "text field (settable) Digital Record Retention Fee",
+      "text field (settable) 5.00",
+      "text field (settable) SETF Fee",
+      "text field (settable) 4.50",
+      "text field (settable) Technology Fee",
+      "text field (settable) 2.00",
+      "checkbox (settable, integer) Description: Applicant Attestation",
+      "checkbox (settable, integer) Description: Applicant Lead Attestation"
+     ],
+     "optionLists": []
+    }
+   ]
+  },
+  "standard-mechanical": {
+   "entryPoint": "Standard Mechanical",
+   "captured": "2026-11-27 to 2026-11-28",
+   "coverage": "Only observed questions, dropdowns and branches are documented. Unvisited paths are not exhaustive. A missing required marker does not establish that a field is optional.",
+   "pages": [
+    {
+     "capture": "01-getting-started",
+     "fields": [
+      "text field Permit Number",
+      "text field Description (Structure type - work type)",
+      "text field Permit Location",
+      "combo box (collapsed) Permit Type Structure: *",
+      "combo box (collapsed) Work Type: *",
+      "text entry area (settable) Applicant Description of Work",
+      "text field (settable) Building Parent Permit Number",
+      "text field (settable) Building and Development Application Parent Number",
+      "text entry area (settable) Applicant Proposed Use"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "01a-structure-options",
+     "fields": [
+      "combo box (expanded) Permit Type Structure: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Permit Type Structure: *",
+       "options": [
+        "Commercial - All other uses",
+        "Residential - Single Family",
+        "Residential - Two-Family"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "01b-work-type-options",
+     "fields": [
+      "combo box (expanded) Work Type: *"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Type: *",
+       "options": [
+        "ADDITION / ALTERATION",
+        "MINOR ALTERATION",
+        "NEW CONSTRUCTION"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "02-scope-of-work",
+     "fields": [
+      "text field (settable) Total Project Value"
+     ],
+     "optionLists": [
+      {
+       "label": "Work Scope:",
+       "options": [
+        "Emergency replacement of exterior equipment",
+        "Emergency replacement of interior equipment",
+        "EXHAUST SYSTEM",
+        "Fuel Gas System",
+        "Heating/Ventilation System (excludes exterior equipment)",
+        "HYDRONIC SYSTEM",
+        "MECHANICAL EQUIPMENT - EXTERIOR",
+        "REFRIGERATION SYSTEM"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "03-location-empty",
+     "fields": [
+      "text field (settable) Search Parcels/Addresses",
+      "text entry area (settable) Applicant Specific Location"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "03-location",
+     "fields": [
+      "combo box (collapsed) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "03a-display-address-options",
+     "fields": [
+      "combo box (expanded) Display Address: *"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04-documents",
+     "fields": [
+      "text field (settable) Construction Drawings",
+      "text field (settable) Scaled Site Plan",
+      "text field (settable) Stamped Site Plan",
+      "text field (settable) PLI Forms",
+      "text field (settable) PLI Reports/Specs/Product Info",
+      "text field (settable) Supplemental/Amended Doc/Dwg"
+     ],
+     "optionLists": []
+    },
+    {
+     "capture": "04a-upload-document-type-options",
+     "fields": [],
+     "optionLists": [
+      {
+       "label": "Upload document type: Application Documents",
+       "options": [
+        "PLI Forms",
+        "PLI Reports/Specs/Product Info",
+        "Supplemental/Amended Doc/Dwg"
+       ]
+      },
+      {
+       "label": "Upload document type: Construction Drawings",
+       "options": [
+        "Plans / Entire Set",
+        "General / Index",
+        "Site",
+        "Elevations / Sections",
+        "Details",
+        "Schedules"
+       ]
+      },
+      {
+       "label": "Upload document type: Scaled Site Plan",
+       "options": [
+        "Scaled Site Plan"
+       ]
+      },
+      {
+       "label": "Upload document type: Stamped Site Plan",
+       "options": [
+        "Stamped Site Plan",
+        "Other"
+       ]
+      }
+     ]
+    },
+    {
+     "capture": "05-finish",
+     "fields": [
+      "text field Application Number",
+      "text field Applicant Customer Name",
+      "text field Parcel Numbers",
+      "text field Work Type:",
+      "text field Permit Type Structure:",
+      "text field Applicant Description of Work",
+      "text field (settable) Application Filing Fee - Residential Mechanical",
+      "text field (settable) 52.00",
+      "text field (settable) Digital Record Retention Fee",
+      "text field (settable) 5.00",
+      "text field (settable) SETF Fee",
+      "text field (settable) 4.50",
+      "text field (settable) Technology Fee",
+      "text field (settable) 2.00",
+      "checkbox (settable, integer) Description: Applicant Attestation",
+      "checkbox (settable, integer) Description: Applicant Lead Attestation"
+     ],
+     "optionLists": []
+    }
+   ]
+  }
+ }
+}

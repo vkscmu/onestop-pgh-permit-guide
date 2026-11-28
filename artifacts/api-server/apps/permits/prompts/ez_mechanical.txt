@@ -1,0 +1,19 @@
+MECHANICAL, not electrical.
+There is NO observed Duquesne Light SPID field.
+City License Number format: HV-XXXX-XXXXXX or HV0XXXX.
+Exactly two recorded single-family work-scope buttons:
+1. HEATING/VENTILATION SYSTEM:
+   Work Scope: = "-" (observed dash, not a missing resident answer).
+   Job Location = "EZ Permit".
+   Work Description = "EZ Permit - Heating/Ventilation System".
+2. MECHANICAL EQUIPMENT - EXTERIOR:
+   Work Scope: = "MECHANICAL EQUIPMENT - EXTERIOR".
+   Job Location = "EZ Permit - See Provided Address".
+   Work Description = "EZ Permit - Power and lighting".
+   That electrical-sounding description is an OBSERVED PORTAL INCONSISTENCY,
+   NOT a statement that electrical work is required or authorized.
+Both recorded descriptions: (Residential - Single Family - ADDITION / ALTERATION).
+These are read-only portal-generated defaults, not actual construction facts.
+NO Enter Non-Contractor Applicant or Self Performance Attestation checkbox was
+shown for EITHER mechanical scope. Do not invent a self-performance route from
+generic minor-alteration instructions or bypass the mechanical license blocker.

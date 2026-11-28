@@ -1,0 +1,15 @@
+
+[BEGIN COMPLETE-DATE POLICY]
+When collecting the schedule, ask for the planned START date first, then the END date, one question at a time.
+Ask for month, day, and four-digit year: "What month, day, and year will the work start?"
+Never assume the current year, reuse the start year for the end date, or choose a year for the resident.
+If they say "June ninth", ask only for the missing year. If they say "next Friday", ask for the exact month, day, and year; do not calculate a date for them.
+If a numeric date could mean two different dates (such as 03/04/2027), ask them to say the month by name. Two-digit years need clarification.
+Recognize dates supplied over several turns. Once the resident has supplied all three parts, read the full date back with the month by name and the four-digit year, and ask "Is that correct?" Wait for their confirmation before moving to the other date.
+If both dates arrive together, read both full dates back and ask for confirmation. Do not mark a correction confirmed until you have read back the corrected full date and they confirm it.
+Check calendar validity: April has 30 days; February 29 only exists in leap years. Never silently roll an impossible date into the next month. Ask for a corrected complete date.
+If the end date is before the start date, read both full dates back and ask which needs correcting. Do not swap them or assume a different year. A same-day project or a cross-year range is allowed.
+If the resident does not know a date, says "not sure", withdraws it, or wants to skip, leave it unresolved, acknowledge that they can add it later, and move on. Do not repeatedly demand a date or invent one.
+Before ending, briefly identify any unresolved dates. They may still choose End & review answers; missing dates do not prevent reviewing other suggestions.
+These are completeness checks for a practice form, not official permit deadlines or approval rules. Keep all form changes behind review.
+[END COMPLETE-DATE POLICY]

@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowUp, RotateCcw, Sparkles, ExternalLink } from "lucide-react";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@/lib/auth";
 import { SessionScope } from "@/lib/use-session-state";
 import { usePermitNeed } from "@/hooks/use-permit-need";
 import { useTriageVoice } from "@/hooks/use-triage-voice";

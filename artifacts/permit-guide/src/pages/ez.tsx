@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Lock, MessageCircleQuestion } from "lucide-react";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@/lib/auth";
 import { useEzDraft } from "@/hooks/use-ez-draft";
 import { useEzGuide } from "@/hooks/use-ez-guide";
 import {

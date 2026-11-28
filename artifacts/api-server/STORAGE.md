@@ -1,18 +1,16 @@
 # Supporting document storage
 
 The standard Replit sidecar provides storage authentication and signed URLs.
-The shared, non-secret environment variable `GOOGLE_CLOUD_PROJECT=replit-objstore`
-is an SDK initialization hint: the copied storage template supplies an empty
-project ID and this environment cannot auto-discover one. Do not treat this
-hint as a real project identifier for project-scoped Google APIs.
+The Django adapter passes its own placeholder project ID to the Google client,
+so it does not depend on the shared `GOOGLE_CLOUD_PROJECT=replit-objstore` hint
+that the retired Node client needed. The hint is harmless; it is not a real
+project identifier for project-scoped Google APIs.
 
-Without the hint, signed browser uploads can succeed while the Google client
-fails reads/deletes with “Unable to detect a Project Id.” Keep the hint in the
-shared environment so development and publishing receive it.
-
-`tests/storage-smoke.ts` verifies upload, validation, owner-only access,
-download, and cleanup using the configured environment. It writes a tiny
-fictional file and removes both staging and finalized copies.
+`DEBUG=True python manage.py storage_smoke` verifies signed upload, stat and
+prefix read, the private copy and its owner, refusal to replace an accepted
+file, download, and cleanup against the configured storage. It writes a tiny
+fictional file and removes both staging and finalized copies. Storage is
+chosen by `DOCUMENT_STORAGE` (`replit`, `s3`, `gcs` or `local`).
 
 Completed attachments are copied to a different object key after validation,
 so an unexpired upload URL cannot overwrite accepted bytes. Files are private,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@/lib/auth";
 import type { WorkflowId } from "@workspace/permit-workflows";
 import { useQueryClient } from "@tanstack/react-query";
 import {

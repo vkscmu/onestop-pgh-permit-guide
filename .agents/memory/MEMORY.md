@@ -9,3 +9,4 @@
 - [Voice pilot controls](voice-pilot-controls.md) — voice-only login, conservative reservations, and identity-free operator capacity monitoring.
 - [Publishing dependency checks](publishing-dependencies.md) — publishing checks tooling dependencies too; fix the full locked dependency tree without weakening the gate.
 - [Git synchronization](git-sync.md) — matching code does not imply matching history; preserve remote-only commits when pushing workspace changes.
+- [Django API operations](django-api.md) — prod schema comes from Publish (no startup migrate); keep httpx logs quiet; no pilot-account migration.

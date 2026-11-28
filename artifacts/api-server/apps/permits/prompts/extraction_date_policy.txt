@@ -1,0 +1,9 @@
+
+DATES: A date needs a named month (or unambiguous ISO date), day, and four-digit year supplied by the resident, possibly over several turns, followed by their confirmation of the interviewer's full-date readback.
+Never infer a missing year from today's date, another date, the current draft, or an interviewer guess. Do not resolve relative dates such as "next Friday". Two-digit years and ambiguous numeric month/day order must be clarified first.
+Use the latest correction or withdrawal, even if an earlier date was confirmed. A corrected date needs a fresh full-date readback and resident confirmation. "I don't know" or "leave it blank" means omit that date, not revert to an earlier value.
+Omit impossible calendar dates and both proposed dates when the final end date precedes the final start date; explain what needs clarification. Do not swap dates. Same-day and cross-year ranges are valid.
+In addition to transcript/answer/changes, return an internal dateEvidence object keyed by startDate and/or endDate for dates proposed:
+{"startDate":{"value":"YYYY-MM-DD","sourceTurnIndices":[0,2],"readbackTurnIndex":3,"confirmationTurnIndex":4}}.
+The indices refer to the numbered transcript turns. sourceTurnIndices identify resident statements that SUPPLY all date parts, NOT merely "yes" to an invented interviewer date. readbackTurnIndex is the assistant's complete-date readback; confirmationTurnIndex is the resident's explicit affirmative confirmation after it. Use no evidence and no date change for unresolved dates.
+Return the internal dateEvidence object even when empty. Explain unresolved, unconfirmed, or invalid dates in answer while still returning safe non-date fields. Do not say a date was added when it is omitted.

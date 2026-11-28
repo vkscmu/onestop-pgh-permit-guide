@@ -9,7 +9,7 @@ vi.mock("@workspace/api-client-react", () => ({
   useAssessPermitNeed: () => ({ mutateAsync: assess }),
   useStartTriageVoiceSession: () => ({ mutateAsync: session }),
 }));
-vi.mock("@workspace/replit-auth-web", () => ({ useAuth: () => auth }));
+vi.mock("@/lib/auth", () => ({ useAuth: () => auth }));
 vi.mock("@elevenlabs/react", () => ({ Conversation: { startSession: startCall } }));
 vi.mock("../src/lib/voice-audio-support", () => ({ checkVoiceAudioSupport: vi.fn().mockResolvedValue(undefined) }));
 import PermitNeedPage from "../src/pages/permit-need";

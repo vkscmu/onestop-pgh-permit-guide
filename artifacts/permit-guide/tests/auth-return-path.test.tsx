@@ -1,12 +1,16 @@
 import { renderHook, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useAuth } from "../../../lib/replit-auth-web/src/use-auth";
+import { safeReturnPath, signInHref, useAuth } from "../src/lib/auth";
 
 const origin = "https://permit.example";
+let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   vi.stubEnv("BASE_URL", "/");
-  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+  fetchMock = vi.fn((url: string) => url.includes("/_allauth/")
+    ? Promise.resolve(new Response(JSON.stringify({ status: 401 }), { status: 401 }))
+    : new Promise(() => {}));
+  vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => {
@@ -21,13 +25,13 @@ function locationAt(pathname: string, search = "", hash = "") {
   return location;
 }
 
-describe.each(["login", "logout"] as const)("%s return path", (action) => {
+describe("sign-in return path", () => {
   it.each(["/right-of-way", "/fence", "/"])("returns to %s", (pathname) => {
     const location = locationAt(pathname, "?view=project%20draft", "#answers");
     const { result } = renderHook(() => useAuth());
-    result.current[action]();
+    result.current.login();
     const target = new URL(location.href, origin);
-    expect(target.pathname).toBe(`/api/${action}`);
+    expect(target.pathname).toBe("/sign-in");
     expect(target.searchParams.get("returnTo")).toBe(`${pathname}?view=project%20draft#answers`);
   });
 
@@ -35,17 +39,15 @@ describe.each(["login", "logout"] as const)("%s return path", (action) => {
     const location = locationAt("/");
     const { result } = renderHook(() => useAuth());
     location.pathname = "/right-of-way";
-    result.current[action]();
+    result.current.login();
     expect(new URL(location.href, origin).searchParams.get("returnTo")).toBe("/right-of-way");
   });
 
-  it.each(["//evil.example/route", "/\\evil.example", "/right-of-way\r\nLocation: bad", "https://evil.example"])(
+  it.each(["//evil.example/route", "/\\evil.example", "/right-of-way\r\nLocation: bad", "https://evil.example", "", null])(
     "falls back for an unsafe path %j",
-    (pathname) => {
-      const location = locationAt(pathname);
-      const { result } = renderHook(() => useAuth());
-      result.current[action]();
-      expect(new URL(location.href, origin).searchParams.get("returnTo")).toBe("/");
+    (path) => {
+      locationAt("/");
+      expect(safeReturnPath(path)).toBe("/");
     },
   );
 
@@ -57,9 +59,25 @@ describe.each(["login", "logout"] as const)("%s return path", (action) => {
     ["/fence", "/permits"],
   ])("keeps artifact boundaries for %s", (pathname, expected) => {
     vi.stubEnv("BASE_URL", "/permits/");
-    const location = locationAt(pathname);
+    locationAt(pathname);
+    expect(safeReturnPath(pathname)).toBe(expected);
+    expect(new URL(signInHref(), origin).searchParams.get("returnTo")).toBe(expected);
+    expect(new URL(signInHref(), origin).pathname).toBe("/permits/sign-in");
+  });
+});
+
+describe("sign-out", () => {
+  it("ends the allauth session with the CSRF token, then reloads the same page", async () => {
+    const location = locationAt("/right-of-way", "?view=draft");
+    document.cookie = "other=1";
+    document.cookie = "csrftoken=token-123";
     const { result } = renderHook(() => useAuth());
-    result.current[action]();
-    expect(new URL(location.href, origin).searchParams.get("returnTo")).toBe(expected);
+    result.current.logout();
+    await vi.waitFor(() => expect(location.href).toBe("/right-of-way?view=draft"));
+    const [url, init] = fetchMock.mock.calls.find(([u]) => String(u).includes("/_allauth/"))!;
+    expect(url).toBe("/api/_allauth/browser/v1/auth/session");
+    expect(init.method).toBe("DELETE");
+    expect(init.headers["X-CSRFToken"]).toBe("token-123");
+    expect(init.credentials).toBe("include");
   });
 });

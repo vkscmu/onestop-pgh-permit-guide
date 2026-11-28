@@ -16,7 +16,6 @@
   },
   "references": [
     { "path": "../../lib/permit-workflows" },
-    { "path": "../../lib/replit-auth-web" },
     {
       "path": "../../lib/api-client-react"
     }

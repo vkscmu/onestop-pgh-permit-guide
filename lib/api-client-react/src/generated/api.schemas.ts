@@ -257,25 +257,6 @@ export interface AuthUserEnvelope {
   user: AuthUser | null;
 }
 
-export interface MobileTokenExchangeRequest {
-  /** @minLength 1 */
-  code: string;
-  /** @minLength 1 */
-  code_verifier: string;
-  redirect_uri: string;
-  /** @minLength 1 */
-  state: string;
-  nonce?: string;
-}
-
-export interface MobileTokenExchangeSuccess {
-  token: string;
-}
-
-export interface LogoutSuccess {
-  success: boolean;
-}
-
 export type DocumentInputContentType = typeof DocumentInputContentType[keyof typeof DocumentInputContentType];
 
 
@@ -620,14 +601,6 @@ export type GetPermitDraftParams = {
 
 export type SavePermitDraftParams = {
   draftId?: string;
-};
-
-export type BeginBrowserLoginParams = {
-  returnTo?: string;
-};
-
-export type LogoutBrowserSessionParams = {
-  returnTo?: string;
 };
 
 export type ListDocumentsParams = {

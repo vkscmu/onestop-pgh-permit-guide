@@ -24,7 +24,7 @@ import { buildRowReference } from "@/lib/reference-export";
 import { ReferenceDownloads } from "@/components/reference-downloads";
 
 import { LocationLookup, LocationStatus, type LocationSelection } from "@/components/location-lookup";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@/lib/auth";
 import { useProjectDrafts } from "@/hooks/use-project-drafts";
 import { ProjectPicker } from "@/components/project-picker";
 import { SessionScope } from "@/lib/use-session-state";

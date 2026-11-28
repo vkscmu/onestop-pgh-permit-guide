@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@/lib/auth";
 import { getGetVoiceCapacityQueryKey, useGetVoiceCapacity, type VoiceOperationCapacity } from "@workspace/api-client-react";
 
 const LABEL: Record<string, string> = { session: "Voice connections", extract: "Answer reviews" };
@@ -142,7 +142,7 @@ export default function OperatorVoicePage() {
   else if (!auth.isAuthenticated) body = (
     <div className="rounded-2xl border border-card-border bg-card p-6">
       <p>Log in with an operator account to see pilot voice capacity.</p>
-      <button type="button" onClick={() => { window.location.href = `/api/login?returnTo=${encodeURIComponent(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/operator/voice`)}`; }} className="mt-3 rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-primary-foreground" data-testid="button-operator-login">Log in</button>
+      <button type="button" onClick={auth.login} className="mt-3 rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-primary-foreground" data-testid="button-operator-login">Log in</button>
     </div>
   );
   else if (error?.status === 403) body = (

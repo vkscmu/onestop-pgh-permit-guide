@@ -5,14 +5,16 @@ const allowed = new Set([
   `${LIVE_ORIGIN}/api/intake/voice/extract`,
 ]);
 
-/** Credentials stay in memory and are only sent to fixed local API endpoints.
+/** The session cookie stays in memory and is only sent to fixed local API endpoints.
  * Never accept a caller-selected origin or follow redirects with the credential.
+ * ``credential`` is ``{ cookie, csrf }`` from ``manage.py voice_fixture_session create``.
  */
-export function authenticatedFetch(token, fetchImpl = fetch) {
+export function authenticatedFetch(credential, fetchImpl = fetch) {
   return async (url, options = {}) => {
     if (!allowed.has(url)) throw new Error("Refusing to send a test credential outside the local voice API");
     const headers = new Headers(options.headers);
-    headers.set("Authorization", `Bearer ${token}`);
+    headers.set("Cookie", credential.cookie);
+    headers.set("X-CSRFToken", credential.csrf);
     headers.set("Content-Type", "application/json");
     const response = await fetchImpl(url, { ...options, headers, redirect: "error" });
     if ([401, 403, 429].includes(response.status)) {

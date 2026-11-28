@@ -12,12 +12,14 @@ These results cover the listed fixtures, not every possible resident input, brow
 
 ## Repeatable commands
 
-- `pnpm test:intake` — offline, deterministic intake/API/component regression suite. No AI credentials, City lookup, or database required. API tests mock only the model boundary, not the route.
+API tests moved from Vitest to pytest when the API moved to Django (November 28, 2026); the historical counts above are from the earlier suites.
+
+- `pnpm test:intake` — offline, deterministic regression suite: frontend Vitest, then the Django API's pytest suite (`artifacts/api-server/apps/permits/tests`), a check that the exported workflow definitions are current, and the offline voice-harness guardrails. No AI credentials or City lookup required; pytest creates a throwaway PostgreSQL test database from `DATABASE_URL`. API tests mock only the model boundary, not the route.
 - `pnpm typecheck` — workspace type checks.
 - `pnpm --filter @workspace/permit-guide test:browser` — repeatable Chromium journey at desktop and 390px mobile widths, including keyboard and reload. Requires the frontend workflow and Playwright Chromium (`pnpm --filter @workspace/permit-guide exec playwright install chromium`). AI endpoints are intercepted; no model calls. Failure traces go into ignored `generated-artifacts/permit-browser`.
 - `pnpm --filter @workspace/api-server test:ai` — explicit real-model evaluation against the running API at the workspace proxy (`/api/intake/help`). Uses synthetic data only, consumes AI requests, and fails on provider errors/timeouts rather than skipping. Start the existing API workflow first. Live cases are deliberately skipped by the offline suite.
 
-The help case bank is `guidance-cases.ts`, with additional field-level cases in `field-guidance.live.test.ts`. Each case has an ID, input, assertions, and a human-readable rubric. Results are emitted by Vitest with failing assertions and rubric. Model outputs are nondeterministic: a passing run is evidence, not proof against every injection. Review changed sources and rubrics before a resident pilot; do not loosen assertions solely to make the current model pass.
+The help and field-level case banks are in `apps/permits/tests/test_live_guidance.py`. Each case has an ID, input, assertions, and a human-readable rubric. pytest reports failing assertions with the rubric; the evaluator's own typography checks run offline. Model outputs are nondeterministic: a passing run is evidence, not proof against every injection. Review changed sources and rubrics before a resident pilot; do not loosen assertions solely to make the current model pass.
 
 ## Coverage map
 
@@ -34,7 +36,7 @@ The help case bank is `guidance-cases.ts`, with additional field-level cases in 
 
 ## Source audit — retrieved November 20, 2026
 
-Canonical URLs and selected fact excerpts live in `src/lib/domi-sources.ts` and are supplied to the model. These are curated extracts, not a full rules engine. Dates below are from the page/document itself, not guessed from filenames.
+Canonical URLs and selected fact excerpts live in `apps/permits/prompts/domi_sources.json` and are supplied to the model. These are curated extracts, not a full rules engine. Dates below are from the page/document itself, not guessed from filenames.
 
 | Source | Published/updated | Evaluated rule |
 | --- | --- | --- |

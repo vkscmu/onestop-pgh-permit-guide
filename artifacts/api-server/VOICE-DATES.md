@@ -1,17 +1,21 @@
 # Complete dates in the voice interview
 
-`src/lib/voice-date-policy.ts` contains the hosted interviewer date policy and
-the separate extraction instructions.
+`apps/permits/prompts/interview_date_policy.txt` is the hosted interviewer date
+policy; `extraction_date_policy.txt` holds the separate extraction instructions.
 
-Run `pnpm --filter @workspace/api-server run voice:sync-dates` explicitly after
-changing the interviewer policy. It reads only the dedicated agent identified
-in `voice-agent.ts`, replaces a marked policy section idempotently, and verifies
-the other conversation and platform settings are preserved. Do not run it at
+Run `pnpm --filter @workspace/api-server run voice:sync-dates`
+(`python manage.py sync_voice_agents dates`) explicitly after changing the
+interviewer policy. It reads only the dedicated agent identified in
+`apps/permits/services/elevenlabs.py`, replaces a marked policy section
+idempotently, and verifies the other conversation and platform settings are
+preserved. Add `--check` for a read-only comparison. Do not run it at
 startup or automatically when publishing.
 
 Checks:
-- `pnpm --filter @workspace/api-server run test:voice-dates` — deterministic
-  calendar, confirmation-index, range, prompt-update, and offline live-runner checks.
+- `pytest apps/permits/tests/test_voice.py` — deterministic calendar,
+  confirmation-index, range and prompt-update checks.
+- `node --test tests/voice-agent-date-smoke.test.mjs` — offline live-runner
+  guardrails. Both run in `pnpm --filter @workspace/api-server test`.
 - `pnpm --filter @workspace/api-server run eval:voice-dates` — paid extraction
   evaluation using ten fictional conversations.
 - `RUN_LIVE_VOICE_DATES=1 RUN_LOCAL_VOICE_FIXTURE=1 pnpm --filter @workspace/api-server run test:voice-dates:live corrected-confirmed-date`
@@ -21,20 +25,21 @@ Checks:
 
 ## Bounded hosted date scenarios
 
-Requires Node 24 (native TypeScript imports for the shared policy), the existing
-ElevenLabs integration, development database access with the current schema,
-and the running API Server workflow. **Exactly one scenario ID is required per
+Requires Node 24, the Python environment, the existing ElevenLabs
+integration, development database access with the current schema, and the
+running API Server workflow. **Exactly one scenario ID is required per
 invocation.** There is no default multi-session suite.
 
 The explicit `RUN_LOCAL_VOICE_FIXTURE=1` flag authorizes a short-lived local
-development session for the stable fictional resident `local-voice-date-verifier`.
-The CLI uses the app's existing session creation/authentication code, checks
-`/api/auth/user`, then sends the in-memory bearer credential and
-`Content-Type: application/json` on both session and extraction requests.
-It refuses production mode and only sends credentials to a fixed allowlist at
-`http://localhost:80`, with redirects disabled. It is not a login bypass endpoint
-and does not change the app's authentication middleware. This verifies session
-authentication, not the external OIDC sign-in flow.
+development session for the stable fictional resident
+`local-voice-date-verifier@example.invalid`. The CLI runs
+`python manage.py voice_fixture_session create` (which refuses unless both
+flags are set and `DEBUG` is on), checks `/api/auth/user`, then sends the
+in-memory session cookie, its CSRF token and `Content-Type: application/json`
+on both session and extraction requests. It refuses production mode and only
+sends credentials to a fixed allowlist at `http://localhost:80`, with redirects
+disabled. It is not a login bypass endpoint and does not change the app's
+authentication. This verifies session authentication, not the sign-in form.
 
 The credential is never requested from a resident, printed, put in command-line
 arguments, persisted in reports, or sent to ElevenLabs. Its database session
@@ -44,8 +49,8 @@ by rerunning the CLI. Only its temporary login session is deleted; its usage
 rows and reservations are never cleared, shortened, or given higher limits.
 
 Before opening a paid socket the runner also reads the dedicated hosted agent
-and verifies that its prompt contains the exact
-`interviewDatePolicy` from `src/lib/voice-date-policy.ts`. It never updates the
+and verifies (`sync_voice_agents dates --check`) that its prompt contains the
+exact policy from `interview_date_policy.txt`. It never updates the
 agent or injects a test-only prompt. Policy drift is a failure; use the explicit
 maintenance command above only when an intentional policy update is needed.
 

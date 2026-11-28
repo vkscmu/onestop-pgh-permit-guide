@@ -15,7 +15,7 @@ vi.mock("@/lib/reference-export", () => ({
   buildEzReference: (t: string, d: unknown) => ({ kind: "ez", t, d }),
   buildRowReference: (d: unknown, _docs: unknown, o: unknown) => ({ kind: "row", d, o }),
 }));
-vi.mock("@workspace/replit-auth-web", () => ({ useAuth: () => ({ isLoading: false, user: null }) }));
+vi.mock("@/lib/auth", () => ({ useAuth: () => ({ isLoading: false, user: null }) }));
 vi.mock("@workspace/api-client-react", () => ({ askEzGuide: vi.fn(), askFenceGuide: vi.fn(), useLookupLocation: () => ({ mutateAsync: vi.fn() }) }));
 
 import Landing from "../src/pages/landing";

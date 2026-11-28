@@ -123,19 +123,15 @@ export async function checkExtraction(turns, expected, fetchImpl = fetch) {
 
 async function verifyHostedPolicy() {
   // Read-only: verify the real configured agent, never override the prompt in the test.
-  const [{ ReplitConnectors }, { PERMIT_AGENT_ID }, { interviewDatePolicy }] = await Promise.all([
-    import("@replit/connectors-sdk"),
-    import("../src/lib/voice-agent.ts"),
-    import("../src/lib/voice-date-policy.ts"),
-  ]);
-  const response = await new ReplitConnectors().proxy("elevenlabs",
-    `/v1/convai/agents/${encodeURIComponent(PERMIT_AGENT_ID)}`, {
-      method: "GET", signal: AbortSignal.timeout(15_000),
+  const { execFileSync } = await import("node:child_process");
+  try {
+    execFileSync("python", ["manage.py", "sync_voice_agents", "dates", "--check"], {
+      cwd: fileURLToPath(new URL("../", import.meta.url)), env: { ...process.env, DEBUG: "True" },
+      stdio: ["ignore", "ignore", "ignore"], timeout: 30_000,
     });
-  assert.equal(response.status, 200, "Cannot verify the dedicated hosted interviewer policy");
-  const agent = await response.json();
-  assert.ok(agent.conversation_config?.agent?.prompt?.prompt?.includes(interviewDatePolicy.trim()),
-    "Hosted date policy differs from voice-date-policy.ts; explicitly sync and rerun");
+  } catch {
+    assert.fail("Hosted date policy differs from apps/permits/prompts/interview_date_policy.txt, or could not be read; explicitly sync and rerun");
+  }
 }
 
 export function selectScenario(ids) {
@@ -158,7 +154,7 @@ export async function main() {
   let fixture;
   try {
     report.stage = "development-authentication";
-    const { default: { localVoiceFixture } } = await import("../dist/voice-date-live-auth.cjs");
+    const { localVoiceFixture } = await import("./voice-date-live-auth.mjs");
     fixture = await localVoiceFixture();
     report.stage = "hosted-policy";
     await verifyHostedPolicy();

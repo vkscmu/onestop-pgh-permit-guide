@@ -4,7 +4,7 @@ import { useStartVoiceSession, useExtractVoiceFields, type VoiceAnswer } from "@
 import { FIELDS, localError, type Draft, type FieldKey } from "@/lib/intake";
 import { checkVoiceAudioSupport } from "@/lib/voice-audio-support";
 import { useSessionState } from "@/lib/use-session-state";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@/lib/auth";
 
 function voiceFailure(error: unknown, fallback: string) {
   const failure = error as { status?: number; data?: { error?: unknown }; headers?: Headers };

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ExternalLink, Lock, MessageCircleQuestion, ShieldAlert } from "lucide-react";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@/lib/auth";
 import { WORKFLOWS, orderedSections, visibleField, type WorkflowField, type WorkflowId } from "@workspace/permit-workflows";
 import { useProjectDrafts } from "@/hooks/use-project-drafts";
 import { useWorkflowDraft } from "@/hooks/use-workflow-draft";

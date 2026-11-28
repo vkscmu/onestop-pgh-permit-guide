@@ -4,14 +4,15 @@ Each account has one current practice draft, using the same owner-scoped record
 as supporting files. Form answers and current step now save to PostgreSQL.
 Helper transcripts remain in browser session storage.
 
-The existing database push adds nullable JSON snapshot/update time and a default
-revision of zero to existing draft records, without removing files. Standard
-post-merge setup already applies this schema change.
+Django migrations own the draft and document tables. Drafts saved by the
+retired Express API were not carried over to Django accounts; a one-time
+reference copy can be written with `python manage.py export_legacy_drafts`
+(to the gitignored `legacy-exports/`).
 
 GET `/api/permit-draft` reads the authenticated account only, without caching.
-PUT requires a valid session, the same custom write header as documents, and
-the revision read earlier. An atomic revision comparison returns 409 for stale
-writes. There is no client-supplied owner or draft ID.
+PUT requires a valid session, Django's CSRF token, the same custom write
+header as documents, and the revision read earlier. An atomic revision
+comparison returns 409 for stale writes. There is no client-supplied owner or draft ID.
 
 The frontend debounces saves, preserves an owner-scoped browser recovery copy,
 warns on leaving with pending account changes, and offers explicit choices for
@@ -23,9 +24,8 @@ to the contact-first order; new snapshots use stable step IDs.
 
 Verification:
 - `pnpm --filter @workspace/permit-guide test`
-- `pnpm --filter @workspace/api-server exec vitest run --config vitest.config.ts tests/permit-draft.test.ts`
+- `pytest apps/permits/tests/test_drafts.py` (from `artifacts/api-server`)
 - `pnpm run typecheck`
 
-The API test uses isolated fictional accounts in the development database and
-cleans up only its own records. It does not install test authentication in the
-running application.
+The API tests use fictional accounts in a throwaway test database and do not
+install test authentication in the running application.

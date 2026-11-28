@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
     { id: "private-b", name: "River driveway", isDefault: false, revision: 0 },
   ],
 }));
-vi.mock("@workspace/replit-auth-web", () => ({
+vi.mock("@/lib/auth", () => ({
   useAuth: () => ({ user: { id: "private-owner" }, isLoading: false }),
 }));
 vi.mock("@workspace/api-client-react", () => ({

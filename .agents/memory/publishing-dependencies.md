@@ -18,5 +18,5 @@ production builds before asking the user to retry publishing.
 
 Root `pnpm run build` fails in the shell because the Vite configs require
 `PORT` and `BASE_PATH`. Publishing builds each artifact with those set, so
-verify the web app with `PORT=5000 BASE_PATH=/` and the API build separately
+verify the web app with `PORT=5000 BASE_PATH=/` and the API build (`collectstatic`) separately
 rather than treating the root failure as a publishing blocker.

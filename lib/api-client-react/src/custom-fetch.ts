@@ -78,6 +78,28 @@ function resolveUrl(input: RequestInfo | URL): string {
   return input.url;
 }
 
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
+
+/** The value of Django's csrftoken cookie, or null outside a browser. */
+export function readCsrfToken(): string | null {
+  if (typeof document === "undefined" || !document.cookie) return null;
+  for (const part of document.cookie.split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === "csrftoken") return decodeURIComponent(rest.join("="));
+  }
+  return null;
+}
+
+function isSameOrigin(url: string): boolean {
+  if (url.startsWith("/") && !url.startsWith("//")) return true;
+  if (typeof window === "undefined" || !window.location) return false;
+  try {
+    return new URL(url).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 function mergeHeaders(...sources: Array<HeadersInit | undefined>): Headers {
   const headers = new Headers();
 
@@ -356,6 +378,13 @@ export async function customFetch<T = unknown>(
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
     }
+  }
+
+  // Django checks a CSRF token on signed-in writes. Echo the csrftoken cookie
+  // (set by GET /api/auth/user) for same-origin unsafe requests only.
+  if (!SAFE_METHODS.has(method) && !headers.has("x-csrftoken") && isSameOrigin(resolveUrl(input))) {
+    const token = readCsrfToken();
+    if (token) headers.set("x-csrftoken", token);
   }
 
   const requestInfo = { method, url: resolveUrl(input) };

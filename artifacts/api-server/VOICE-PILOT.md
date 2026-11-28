@@ -14,8 +14,8 @@ Limits count attempts, including failed or cancelled upstream calls. This is
 intentional: a lost response does not prove that the provider did no work.
 Requests denied before reservation do not consume quota. PostgreSQL serializes
 admission across all API processes; unavailable storage fails closed for voice.
-Apply the schema with `pnpm --filter @workspace/db run push` before starting the
-changed server. The existing post-merge script already runs this command.
+Django migrations own these tables; the dev server and the post-merge script
+run `python manage.py migrate`.
 
 The browser connects directly to ElevenLabs. A signed connection URL can remain
 usable for 15 minutes and the hosted agent limits calls to 10 minutes. We reserve
@@ -67,5 +67,6 @@ and time (no account ID, transcript, audio, or signed URL), kept for 7 days:
   timed out (`provider_timeout`). Resident disconnects and storage outages are
   not counted as provider failures. These attempts still consume quota.
 
-Verification: `pnpm --filter @workspace/api-server run test:voice-budget`.
-These tests use an isolated temporary PostgreSQL schema and no paid provider calls.
+Verification: `pytest apps/permits/tests/test_voice.py` (from `artifacts/api-server`).
+The concurrency checks run real simultaneous requests against the PostgreSQL
+test database and make no paid provider calls.

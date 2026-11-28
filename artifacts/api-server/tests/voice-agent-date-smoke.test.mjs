@@ -60,9 +60,10 @@ test("one scenario per run respects persistent resident reservations and daily q
 
 test("authenticated requests use JSON, fixed local endpoints, and never follow redirects", async () => {
   const calls = [];
-  const secured = authenticatedFetch("fictional-not-a-secret", async (url, options) => {
+  const secured = authenticatedFetch({ cookie: "permitguide_sessionid=fictional-not-a-secret; csrftoken=fictional-csrf", csrf: "fictional-csrf" }, async (url, options) => {
     calls.push({ url, options });
-    assert.equal(options.headers.get("Authorization"), "Bearer fictional-not-a-secret");
+    assert.equal(options.headers.get("Cookie"), "permitguide_sessionid=fictional-not-a-secret; csrftoken=fictional-csrf");
+    assert.equal(options.headers.get("X-CSRFToken"), "fictional-csrf");
     assert.equal(options.headers.get("Content-Type"), "application/json");
     assert.equal(options.redirect, "error");
     return new Response("{}", { status: 200 });
@@ -76,7 +77,7 @@ test("authenticated requests use JSON, fixed local endpoints, and never follow r
 for (const status of [401, 403, 429]) {
   test(`HTTP ${status} blocks without a retry, credential leak, or quota reset`, async () => {
     let calls = 0;
-    const secured = authenticatedFetch("fictional-not-a-secret", async () => {
+    const secured = authenticatedFetch({ cookie: "permitguide_sessionid=fictional-not-a-secret; csrftoken=fictional-csrf", csrf: "fictional-csrf" }, async () => {
       calls++;
       return new Response("never log the response body", { status, headers: { "Retry-After": "1560" } });
     });

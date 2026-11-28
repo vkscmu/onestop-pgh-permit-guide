@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   metadata: vi.fn(),
   rows: [] as { id: string; workflow?: string; draftId?: string }[],
 }));
-vi.mock("@workspace/replit-auth-web", () => ({ useAuth: () => mocks.auth }));
+vi.mock("@/lib/auth", () => ({ useAuth: () => mocks.auth }));
 vi.mock("@workspace/api-client-react", () => ({
   useListDocuments: () => ({ data: mocks.rows, isSuccess: true }),
   requestDocumentUpload: mocks.requestUpload,

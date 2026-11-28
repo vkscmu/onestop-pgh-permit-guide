@@ -143,54 +143,13 @@ paths:
   /auth/user:
     get:
       operationId: getCurrentAuthUser
+      description: Who is signed in. Also sets the csrftoken cookie that signed-in writes echo in X-CSRFToken. Sign-in and sign-out use allauth's headless browser API under /api/_allauth/browser/v1.
       responses:
         "200":
           description: Current session
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
-  /login:
-    get:
-      operationId: beginBrowserLogin
-      parameters:
-        - { name: returnTo, in: query, schema: { type: string } }
-      responses:
-        "302": { description: Redirect to login }
-  /callback:
-    get:
-      operationId: handleBrowserLoginCallback
-      responses:
-        "302": { description: Redirect back to application }
-  /logout:
-    get:
-      operationId: logoutBrowserSession
-      parameters:
-        - { name: returnTo, in: query, schema: { type: string } }
-      responses:
-        "302": { description: End session }
-  /mobile-auth/token-exchange:
-    post:
-      operationId: exchangeMobileAuthorizationCode
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/MobileTokenExchangeRequest" }
-      responses:
-        "200":
-          description: Session
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/MobileTokenExchangeSuccess" }
-  /mobile-auth/logout:
-    post:
-      operationId: logoutMobileSession
-      responses:
-        "200":
-          description: Logged out
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/LogoutSuccess" }
   /documents:
     get:
       operationId: listDocuments
@@ -639,25 +598,6 @@ components:
           oneOf:
             - { $ref: "#/components/schemas/AuthUser" }
             - { type: "null" }
-    MobileTokenExchangeRequest:
-      type: object
-      required: [code, code_verifier, redirect_uri, state]
-      properties:
-        code: { type: string, minLength: 1 }
-        code_verifier: { type: string, minLength: 1 }
-        redirect_uri: { type: string, format: uri }
-        state: { type: string, minLength: 1 }
-        nonce: { type: string }
-    MobileTokenExchangeSuccess:
-      type: object
-      required: [token]
-      properties:
-        token: { type: string }
-    LogoutSuccess:
-      type: object
-      required: [success]
-      properties:
-        success: { type: boolean }
     DocumentInput:
       type: object
       required: [name, size, contentType, category]

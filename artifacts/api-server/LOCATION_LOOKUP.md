@@ -14,12 +14,11 @@ Requests time out after eight seconds. Network errors, non-OK HTTP responses, Ar
 
 ## Repeatable checks
 
-From the workspace root:
+From `artifacts/api-server`:
 
 ```sh
-pnpm --filter @workspace/api-server exec esbuild src/lib/location-lookup.test.ts --bundle --platform=node --format=esm --outfile=/tmp/location-lookup.test.mjs
-node --test /tmp/location-lookup.test.mjs
-TEST_LIVE_GIS=1 node --test /tmp/location-lookup.test.mjs
+pytest apps/permits/tests/test_location.py
+TEST_LIVE_GIS=1 pytest apps/permits/tests/test_location.py
 ```
 
 Live examples: 414 Grant Street (Pittsburgh City-County Building), parcel 0002J00002000000, and a deliberately nonexistent address. Deterministic tests cover no matches, service/network/timeout failures, malformed data, query escaping, normalization, and bounded requests. Live checks intentionally fail if the upstream service is unavailable; they are opt-in so county outages do not make routine checks flaky.
