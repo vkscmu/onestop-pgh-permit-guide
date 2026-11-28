@@ -7,3 +7,4 @@
 - [Reference handoff](reference-handoff.md) — PDF/JSON help residents copy answers into the official portal; they are not a confirmed City import or submission.
 - [Voice pilot controls](voice-pilot-controls.md) — voice-only login and conservative reservations protect credits without gating form access.
 - [Publishing dependency checks](publishing-dependencies.md) — publishing checks tooling dependencies too; fix the full locked dependency tree without weakening the gate.
+- [Git synchronization](git-sync.md) — matching code does not imply matching history; preserve remote-only commits when pushing workspace changes.
