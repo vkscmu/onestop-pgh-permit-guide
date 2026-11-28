@@ -11,8 +11,25 @@ interface AuthState {
   logout: () => void;
 }
 
-function getBasePath() {
-  return import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
+function getReturnPath() {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
+  const { pathname, search, hash, origin } = window.location;
+  const path = `${pathname}${search}${hash}`;
+  // Keep the current page within this artifact; the server validates returnTo
+  // again before storing it and before redirecting after login or logout.
+  if (
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    /[\\\r\n]/.test(path) ||
+    (base !== '/' && pathname !== base && !pathname.startsWith(`${base}/`))
+  ) {
+    return base;
+  }
+  try {
+    return new URL(path, origin).origin === origin ? path : base;
+  } catch {
+    return base;
+  }
 }
 
 export function useAuth(): AuthState {
@@ -46,13 +63,11 @@ export function useAuth(): AuthState {
   }, []);
 
   const login = useCallback(() => {
-    const base = getBasePath();
-    window.location.href = `/api/login?returnTo=${encodeURIComponent(base)}`;
+    window.location.href = `/api/login?returnTo=${encodeURIComponent(getReturnPath())}`;
   }, []);
 
   const logout = useCallback(() => {
-    const base = getBasePath();
-    window.location.href = `/api/logout?returnTo=${encodeURIComponent(base)}`;
+    window.location.href = `/api/logout?returnTo=${encodeURIComponent(getReturnPath())}`;
   }, []);
 
   return {
