@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PermitNeedLink } from "@/components/permit-need-link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Loader2, MessageCircleQuestion, RotateCw, X } from "lucide-react";
 import { useAskGuide } from "@workspace/api-client-react";
@@ -82,6 +83,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
             </div>
             <button onClick={onClose} className="rounded-full p-1.5 hover:bg-sidebar-accent" aria-label="Close help" data-testid="button-close-help"><X className="h-4 w-4" /></button>
           </header>
+          <PermitNeedLink />
 
           <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 text-[14px] leading-relaxed">
             {(turnsStorageFailed || textStorageFailed || failedStorageFailed) && <p role="alert">Chat could not be saved in this tab’s session. Keep this page open to avoid losing it.</p>}

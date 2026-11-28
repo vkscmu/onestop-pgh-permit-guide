@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PermitNeedLink } from "@/components/permit-need-link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Send, X } from "lucide-react";
 import type { FenceGuide } from "@/hooks/use-fence-guide";
@@ -30,6 +31,7 @@ export function FenceGuidePanel({ open, onClose, guide, context, seed, onSeedUse
             </div>
             <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-sidebar-accent" aria-label="Close guide" data-testid="button-close-guide"><X className="h-4 w-4" /></button>
           </header>
+          <PermitNeedLink />
           <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 text-[14px]" aria-live="polite">
             {!guide.turns.length && !guide.pending && <p className="text-sidebar-foreground/70">Ask about any field, what a Scaled Site Plan should show, or why Finish is locked. Use "Ask about this" next to a field to start with context.</p>}
             {guide.turns.map((t, i) => (

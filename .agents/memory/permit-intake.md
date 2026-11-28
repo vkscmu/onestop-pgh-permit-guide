@@ -8,6 +8,12 @@ The user wants a proof of concept because residents struggle with the existing o
 
 **How to apply:** Preserve short steps, contextual examples, and field-specific help as the product develops.
 
+Help residents avoid starting an unnecessary permit application, not just complete whichever simulator they opened.
+
+**Why:** The user asked the agents to direct residents whose work might not need a permit to the City's “Work Not Requiring a Permit” page.
+
+**How to apply:** Screen early using relevant project details and refer potential exemptions to the official page. Do not turn advisory screening into an official exemption decision or assume no building review means no zoning or right-of-way approval.
+
 Spoken answers must be reviewed before filling form fields.
 
 **Why:** The user selected review-before-filling rather than automatic updates.

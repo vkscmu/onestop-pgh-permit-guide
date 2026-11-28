@@ -1,5 +1,4 @@
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { ExtractVoiceFieldsBody, ExtractVoiceFieldsResponse } from "@workspace/api-zod";
 import { ExtractVoiceFieldsResponse, type VoiceExtractionInput } from "@workspace/api-zod";
 import { permitContext } from "./permit-context";
 import { extractionDatePolicy } from "./voice-date-policy";

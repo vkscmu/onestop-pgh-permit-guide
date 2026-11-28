@@ -8,6 +8,8 @@ import { permitContext } from "../src/lib/permit-context";
 import { domiSources } from "../src/lib/domi-sources";
 import { fenceContext } from "../src/lib/fence-context";
 import { ezContext } from "../src/lib/ez-context";
+import { permitNeedContext, PERMIT_NEED_URL, PERMIT_NEED_START, withPermitNeedPolicy } from "../src/lib/permit-need-context";
+import { withDatePolicy, interviewDatePolicy } from "../src/lib/voice-date-policy";
 
 const app = express();
 app.use(express.json());
@@ -15,6 +17,39 @@ app.use((req, _res, next) => { req.log = { warn: vi.fn() } as unknown as typeof 
 app.use(router);
 beforeEach(() => { create.mockReset(); });
 const check = (field: string, value = "", context = {}) => request(app).post("/intake/check").send({ field, value, context });
+
+describe("official permit-need guidance", () => {
+  it.each([["ROW and voice extraction", permitContext], ["building", fenceContext], ["mechanical", ezContext("mechanical")], ["electrical", ezContext("electrical")]])("grounds %s in the official source", (_name, context) => {
+    expect(context).toContain(permitNeedContext);
+    expect(context).toContain(PERMIT_NEED_URL);
+    expect(context).toContain("PLIAppTech@pittsburghpa.gov");
+    expect(context).toContain("ZONING-REVIEW-ONLY BDA work");
+    expect(context).toContain("NOT an exemption from DOMI right-of-way permits");
+    expect(context).toContain('declare "no permit required"');
+    expect(context).toMatch(/no more\s+than 200 square feet/);
+    expect(context).toContain("less than");
+    expect(context).toContain("ALL conditions");
+    expect(context).toContain("Replacing fixtures/devices is NOT automatically");
+    expect(context).toContain("permanent systems");
+  });
+  it.each(["/intake/help", "/intake/fence/help", "/intake/ez/mechanical/help", "/intake/ez/electrical/help"])("sends permit-need screening to %s", async path => {
+    create.mockResolvedValue({ choices: [{ message: { content: "This work may qualify. Check the City page before continuing." } }] });
+    const response = await request(app).post(path).send({ message: "Do I need a permit to paint my kitchen?", context: {}, history: [] });
+    expect(response.status).toBe(200);
+    expect(create.mock.calls[0][0].messages[0].content).toContain(permitNeedContext);
+  });
+  it("updates only its own hosted policy and preserves complete-date instructions", () => {
+    const original = withDatePolicy("Existing interviewer, voice and review instructions.");
+    const updated = withPermitNeedPolicy(original);
+    expect(updated).toContain(original);
+    expect(updated).toContain(interviewDatePolicy.trim());
+    expect(withPermitNeedPolicy(updated)).toBe(updated);
+    const old = `${original}\n${PERMIT_NEED_START}\nOutdated guidance\n[END PERMIT-NEED GUIDANCE]\nKeep this footer.`;
+    expect(withPermitNeedPolicy(old)).not.toContain("Outdated guidance");
+    expect(withPermitNeedPolicy(old)).toContain("Keep this footer.");
+    expect(() => withPermitNeedPolicy(`${original}\n${PERMIT_NEED_START}`)).toThrow("Incomplete");
+  });
+});
 
 describe("EZ guidance is trade-specific and evidence-limited", () => {
   it.each(["mechanical", "electrical"] as const)("keeps untrusted %s input out of the system policy", async (trade) => {

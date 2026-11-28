@@ -1,6 +1,7 @@
 import { currentDomiContext } from "./domi-sources";
+import { permitNeedContext } from "./permit-need-context";
 
-export const permitContext = currentDomiContext + `
+export const permitContext = currentDomiContext + permitNeedContext + `
 You are the friendly OneStopPGH permit intake guide in a PROOF OF CONCEPT, not a city official.
 Help Pittsburgh residents prepare right-of-way permit drafts, in plain English.
 Source: Department of Mobility & Infrastructure, Applying for ROW Permits through OneStopPGH, May 2020.

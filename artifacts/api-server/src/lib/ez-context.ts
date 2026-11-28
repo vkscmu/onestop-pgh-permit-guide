@@ -1,3 +1,5 @@
+import { permitNeedContext } from "./permit-need-context";
+
 export type EzTrade = "mechanical" | "electrical";
 
 const shared = `
@@ -115,5 +117,5 @@ Do not advise anyone to falsely attest or imply checking it unlocks uncaptured F
 };
 
 export function ezContext(trade: EzTrade): string {
-  return shared + tradeDetails[trade];
+  return permitNeedContext + shared + tradeDetails[trade];
 }
