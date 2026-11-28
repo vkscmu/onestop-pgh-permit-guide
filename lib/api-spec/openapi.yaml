@@ -238,6 +238,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceSession"
+  /intake/voice/triage-session:
+    post:
+      operationId: startTriageVoiceSession
+      description: Dedicated permit-need voice agent. Same resident login, JSON/cross-site checks and shared session quotas as intake voice. Does not fill applications.
+      responses:
+        "401": { description: Login required; typed screening remains public }
+        "403": { description: Cross-site or non-JSON request rejected }
+        "429":
+          description: Shared pilot voice quota reached
+          headers:
+            Retry-After:
+              schema: { type: integer }
+        "503": { description: Voice unavailable }
+        "200":
+          description: Short-lived authenticated connection to the permit-need interviewer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceSession"
+  /intake/permit-need:
+    post:
+      operationId: assessPermitNeed
+      description: Advisory permit screening from untrusted typed or voice conversation. Never writes drafts or declares official eligibility.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PermitNeedInput"
+      responses:
+        "400": { description: Invalid or empty conversation }
+        "429": { description: Public guide capacity reached }
+        "503": { description: Advice unavailable; conversation should be preserved for retry }
+        "200":
+          description: Follow-up question or advisory next steps with allowlisted simulator identifiers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermitNeedAdvice"
   /intake/voice/extract:
     post:
       operationId: extractVoiceFields
@@ -383,6 +422,40 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    PermitNeedTurn:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, minLength: 1, maxLength: 3000 }
+    PermitNeedInput:
+      type: object
+      required: [turns]
+      properties:
+        turns:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/PermitNeedTurn"
+    PermitNeedRecommendation:
+      type: object
+      required: [simulator, reason]
+      properties:
+        simulator: { type: string, enum: [building, row, mechanical, electrical] }
+        reason: { type: string, minLength: 1, maxLength: 600 }
+    PermitNeedAdvice:
+      type: object
+      required: [answer, outcome, recommendations, projectSummary]
+      properties:
+        answer: { type: string, minLength: 1, maxLength: 2400 }
+        outcome: { type: string, enum: [needs_details, may_be_exempt, review_needed, confirm_with_city] }
+        recommendations:
+          type: array
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/PermitNeedRecommendation"
+        projectSummary: { type: string, maxLength: 1200 }
     ProjectDraft:
       type: object
       required: [id, name, isDefault, revision, updatedAt]

@@ -6,6 +6,7 @@ import { LookupLocationBody } from "@workspace/api-zod";
 import { lookupLocation } from "../lib/location-lookup";
 import { fenceContext } from "../lib/fence-context";
 import { ezContext } from "../lib/ez-context";
+import permitNeedRouter from "./permit-need";
 
 const router: IRouter = Router();
 // Bounded per-process concurrency and request window protect the public demo's AI budget.
@@ -20,9 +21,17 @@ router.use("/intake", (_req, res, next) => {
   }
   windowCount++;
   active++;
-  res.once("finish", () => { active--; });
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true; active--;
+    res.off("finish", release); res.off("close", release);
+  };
+  res.once("finish", release);
+  res.once("close", release);
   next();
 });
+router.use(permitNeedRouter);
 
 router.post("/intake/location", async (req, res): Promise<void> => {
   const input = LookupLocationBody.safeParse(req.body);

@@ -356,6 +356,55 @@ export const StartVoiceSessionResponse = zod.object({
 
 
 /**
+ * Dedicated permit-need voice agent. Same resident login, JSON/cross-site checks and shared session quotas as intake voice. Does not fill applications.
+ */
+export const StartTriageVoiceSessionResponse = zod.object({
+  "signedUrl": zod.string()
+})
+
+
+/**
+ * Advisory permit screening from untrusted typed or voice conversation. Never writes drafts or declares official eligibility.
+ */
+export const assessPermitNeedBodyTurnsItemContentMin = 1;
+export const assessPermitNeedBodyTurnsItemContentMax = 3000;
+
+export const assessPermitNeedBodyTurnsMin = 1;
+export const assessPermitNeedBodyTurnsMax = 30;
+
+
+
+export const AssessPermitNeedBody = zod.object({
+  "turns": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().min(assessPermitNeedBodyTurnsItemContentMin).max(assessPermitNeedBodyTurnsItemContentMax)
+})).min(assessPermitNeedBodyTurnsMin).max(assessPermitNeedBodyTurnsMax)
+})
+
+export const assessPermitNeedResponseAnswerMin = 1;
+export const assessPermitNeedResponseAnswerMax = 2400;
+
+export const assessPermitNeedResponseRecommendationsItemReasonMin = 1;
+export const assessPermitNeedResponseRecommendationsItemReasonMax = 600;
+
+export const assessPermitNeedResponseRecommendationsMax = 4;
+
+export const assessPermitNeedResponseProjectSummaryMax = 1200;
+
+
+
+export const AssessPermitNeedResponse = zod.object({
+  "answer": zod.string().min(assessPermitNeedResponseAnswerMin).max(assessPermitNeedResponseAnswerMax),
+  "outcome": zod.enum(['needs_details', 'may_be_exempt', 'review_needed', 'confirm_with_city']),
+  "recommendations": zod.array(zod.object({
+  "simulator": zod.enum(['building', 'row', 'mechanical', 'electrical']),
+  "reason": zod.string().min(assessPermitNeedResponseRecommendationsItemReasonMin).max(assessPermitNeedResponseRecommendationsItemReasonMax)
+})).max(assessPermitNeedResponseRecommendationsMax),
+  "projectSummary": zod.string().max(assessPermitNeedResponseProjectSummaryMax)
+})
+
+
+/**
  * Requires resident login. Persistent daily quotas and expiring request leases protect review usage.
  */
 export const extractVoiceFieldsBodyTurnsItemContentMax = 4000;

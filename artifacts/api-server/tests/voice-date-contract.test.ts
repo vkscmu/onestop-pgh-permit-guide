@@ -17,6 +17,7 @@ vi.mock("@replit/connectors-sdk", () => ({
 }));
 import router from "../src/routes/voice";
 import { VoiceLimitError } from "../src/lib/voice-budget";
+import { PERMIT_AGENT_ID, PERMIT_TRIAGE_AGENT_ID } from "../src/lib/voice-agent";
 
 const app = express();
 app.use((req, _res, next) => {
@@ -48,6 +49,30 @@ it("real voice router rejects anonymous and non-JSON session issuance", async ()
   expect((await request(app).post("/api/intake/voice/session")
     .set("Authorization", "Bearer offline-fixture").send("not-json")).status).toBe(403);
   expect(reserve).not.toHaveBeenCalled();
+});
+
+it("screening voice requires login and uses its dedicated agent with shared quotas", async () => {
+  expect((await request(app).post("/api/intake/voice/triage-session").send({})).status).toBe(401);
+  expect(reserve).not.toHaveBeenCalled();
+  expect((await request(app).post("/api/intake/voice/triage-session")
+    .set("Authorization", "Bearer offline-fixture").send({})).status).toBe(200);
+  expect(reserve).toHaveBeenCalledWith("local-voice-date-verifier", "session");
+  expect(PERMIT_TRIAGE_AGENT_ID).toBeTruthy();
+  expect(PERMIT_TRIAGE_AGENT_ID).not.toBe(PERMIT_AGENT_ID);
+  expect(proxy.mock.calls[0][1]).toContain(`agent_id=${PERMIT_TRIAGE_AGENT_ID}`);
+});
+
+it("screening voice cannot bypass cross-site or JSON checks or pilot capacity", async () => {
+  const invalid = await request(app).post("/api/intake/voice/triage-session")
+    .set("Authorization", "Bearer offline-fixture").set("sec-fetch-site", "cross-site").send({});
+  expect(invalid.status).toBe(403);
+  expect(reserve).not.toHaveBeenCalled();
+  reserve.mockRejectedValue(new VoiceLimitError(1560));
+  const limited = await request(app).post("/api/intake/voice/triage-session")
+    .set("Authorization", "Bearer offline-fixture").send({});
+  expect(limited.status).toBe(429);
+  expect(limited.headers["retry-after"]).toBe("1560");
+  expect(proxy).not.toHaveBeenCalled();
 });
 
 it("live runner's authenticated session and extraction requests satisfy the actual router", async () => {

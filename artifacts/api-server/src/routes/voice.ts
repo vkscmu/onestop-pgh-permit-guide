@@ -2,7 +2,7 @@ import { Router, json, type IRouter } from "express";
 import { ReplitConnectors } from "@replit/connectors-sdk";
 import { ExtractVoiceFieldsBody, ExtractVoiceFieldsResponse, StartVoiceSessionResponse } from "@workspace/api-zod";
 import { extractPermitFields } from "../lib/voice-extraction";
-import { PERMIT_AGENT_ID } from "../lib/voice-agent";
+import { PERMIT_AGENT_ID, PERMIT_TRIAGE_AGENT_ID } from "../lib/voice-agent";
 import { reserveVoice, releaseVoiceRequest, VoiceLimitError, providerFailureReason, recordProviderFailure, type VoiceOperation } from "../lib/voice-budget";
 import { watchVoiceRequest } from "../lib/voice-request";
 
@@ -35,7 +35,11 @@ function noteProviderFailure(req: import("express").Request, kind: VoiceOperatio
   });
 }
 
-router.post("/intake/voice/session", async (req, res): Promise<void> => {
+function issueSession(agentId: string | null): import("express").RequestHandler {
+  return async (req, res): Promise<void> => {
+  if (!agentId) {
+    res.status(503).json({ error: "This voice guide is not configured. Typed permit screening is available." }); return;
+  }
   let reserved = false;
   let disconnected: AbortSignal | undefined;
   let providerStatus: number | undefined;
@@ -46,7 +50,7 @@ router.post("/intake/voice/session", async (req, res): Promise<void> => {
     disconnected = watchVoiceRequest(res, async () => {});
     const connectors = new ReplitConnectors();
     const response = await connectors.proxy("elevenlabs",
-      `/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(PERMIT_AGENT_ID)}`,
+      `/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agentId)}`,
       { method: "GET", signal: AbortSignal.any([disconnected, AbortSignal.timeout(15_000)]) });
     if (!response.ok) { providerStatus = response.status; throw new Error("Session authorization failed"); }
     const data = await response.json() as { signed_url?: string };
@@ -57,7 +61,10 @@ router.post("/intake/voice/session", async (req, res): Promise<void> => {
     req.log.warn("ElevenLabs session unavailable");
     unavailable(res, error, "Voice could not connect. Wait at least a minute before retrying; an issued connection may reserve your slot for up to 26 minutes. Typed help is available and your form is unchanged.");
   }
-});
+  };
+}
+router.post("/intake/voice/session", issueSession(PERMIT_AGENT_ID));
+router.post("/intake/voice/triage-session", issueSession(PERMIT_TRIAGE_AGENT_ID));
 
 router.post("/intake/voice/extract", async (req, res): Promise<void> => {
   const parsed = ExtractVoiceFieldsBody.safeParse(req.body);

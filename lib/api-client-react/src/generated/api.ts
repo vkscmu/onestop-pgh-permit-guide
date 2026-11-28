@@ -41,6 +41,8 @@ import type {
   MobileTokenExchangeRequest,
   MobileTokenExchangeSuccess,
   PermitDocument,
+  PermitNeedAdvice,
+  PermitNeedInput,
   ProjectDraft,
   ProjectDraftInput,
   ProjectDraftRename,
@@ -1378,6 +1380,150 @@ export const useStartVoiceSession = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getStartVoiceSessionMutationOptions(options));
+    }
+
+export const getStartTriageVoiceSessionUrl = () => {
+
+
+
+
+  return `/api/intake/voice/triage-session`
+}
+
+/**
+ * Dedicated permit-need voice agent. Same resident login, JSON/cross-site checks and shared session quotas as intake voice. Does not fill applications.
+ */
+export const startTriageVoiceSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<VoiceSession> => {
+
+  return customFetch<VoiceSession>(getStartTriageVoiceSessionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartTriageVoiceSessionMutationKey = () => ['startTriageVoiceSession'] as const;
+
+export const getStartTriageVoiceSessionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTriageVoiceSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startTriageVoiceSession>>, TError,void, TContext> => {
+
+const mutationKey = getStartTriageVoiceSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startTriageVoiceSession>>, void> = () => {
+
+
+          return  startTriageVoiceSession(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartTriageVoiceSessionMutationResult = NonNullable<Awaited<ReturnType<typeof startTriageVoiceSession>>>
+
+    export type StartTriageVoiceSessionMutationError = ErrorType<void>
+
+
+    /** Dedicated permit-need voice agent. Same resident login, JSON/cross-site checks and shared session quotas as intake voice. Does not fill applications. */
+export const useStartTriageVoiceSession = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTriageVoiceSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startTriageVoiceSession>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartTriageVoiceSessionMutationOptions(options));
+    }
+
+export const getAssessPermitNeedUrl = () => {
+
+
+
+
+  return `/api/intake/permit-need`
+}
+
+/**
+ * Advisory permit screening from untrusted typed or voice conversation. Never writes drafts or declares official eligibility.
+ */
+export const assessPermitNeed = async (permitNeedInput: PermitNeedInput, options?: Parameters<typeof customFetch>[1]): Promise<PermitNeedAdvice> => {
+
+  return customFetch<PermitNeedAdvice>(getAssessPermitNeedUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(permitNeedInput)
+  }
+);}
+
+
+
+
+
+export const getAssessPermitNeedMutationKey = () => ['assessPermitNeed'] as const;
+
+export const getAssessPermitNeedMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessPermitNeed>>, TError,AssessPermitNeedMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof assessPermitNeed>>, TError,AssessPermitNeedMutationVariables, TContext> => {
+
+const mutationKey = getAssessPermitNeedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assessPermitNeed>>, AssessPermitNeedMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  assessPermitNeed(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AssessPermitNeedMutationResult = NonNullable<Awaited<ReturnType<typeof assessPermitNeed>>>
+    export type AssessPermitNeedMutationBody = BodyType<PermitNeedInput>
+    export type AssessPermitNeedMutationError = ErrorType<void>
+    export type AssessPermitNeedMutationVariables = {data: BodyType<PermitNeedInput>}
+
+    /** Advisory permit screening from untrusted typed or voice conversation. Never writes drafts or declares official eligibility. */
+export const useAssessPermitNeed = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessPermitNeed>>, TError,AssessPermitNeedMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof assessPermitNeed>>,
+        TError,
+        AssessPermitNeedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAssessPermitNeedMutationOptions(options));
     }
 
 export const getExtractVoiceFieldsUrl = () => {

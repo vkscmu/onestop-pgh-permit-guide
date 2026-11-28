@@ -43,6 +43,15 @@ export default function Landing() {
       </header>
 
       <main className="relative z-10 mx-auto -mt-8 max-w-6xl px-5 pb-20">
+        <Link href="/do-i-need-a-permit" data-testid="link-landing-permit-need"
+          className="group mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent px-6 py-5 text-accent-foreground transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-7">
+          <span>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.18em] opacity-70">Not sure where to start?</span>
+            <span className="font-display block text-[26px] leading-tight">Do I need a permit?</span>
+            <span className="block text-[14px] opacity-80">Describe your project, typed or out loud, and get pointed to the right practice form. Not a City decision.</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold">Ask the guide<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+        </Link>
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2" data-testid="list-simulators">
           {CHOICES.map(({ id, href, icon: Icon, kicker, title, body, when, steps }, i) => (
             <li key={id} className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500" style={{ animationDelay: `${i * 70}ms` }}>

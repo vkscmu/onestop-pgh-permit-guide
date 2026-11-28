@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "voice:sync-dates": "esbuild scripts/sync-voice-dates.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/sync-voice-dates.mjs && node dist/sync-voice-dates.mjs",
     "voice:sync-permit-need": "esbuild scripts/sync-voice-permit-need.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/sync-voice-permit-need.mjs && node dist/sync-voice-permit-need.mjs",
+    "voice:sync-triage": "esbuild scripts/create-triage-agent.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/sync-triage-agent.mjs && node dist/sync-triage-agent.mjs",
     "test:voice-dates": "esbuild tests/voice-dates.test.ts --bundle --platform=node --format=esm --outfile=dist/voice-dates.test.mjs && node --test dist/voice-dates.test.mjs tests/voice-agent-date-smoke.test.mjs",
     "test:voice-dates:live": "esbuild tests/voice-date-live-auth.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=dist/voice-date-live-auth.cjs && node tests/voice-agent-date-smoke.mjs",
     "eval:voice-dates": "node tests/voice-date-eval.mjs",

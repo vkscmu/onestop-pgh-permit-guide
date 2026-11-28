@@ -20,3 +20,14 @@ and confuse these workflows with the separate fence application.
 
 **How to apply:** Preserve the evidence boundary until new capture or
 verified integration evidence supports extending the workflow.
+
+The seven-workflow reference distinguishes Standard Electrical and Standard
+Mechanical from their EZ versions. Its captured standard final reviews do
+not establish what an EZ Finish screen contains.
+
+**Why:** The user supplied separate standard-workflow evidence, explicitly
+labeled “not EZ,” while requesting the remaining simulators.
+
+**How to apply:** Keep standard and EZ source evidence, branch behavior and
+licensing limitations separate; do not remove an EZ capture blocker merely
+because the standard application reached review.

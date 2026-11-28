@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { LayoutGrid } from "lucide-react";
+import { HelpCircle, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const SIMULATORS = [
@@ -30,6 +30,12 @@ export function SimulatorSwitcher({ current }: { current: SimulatorId }) {
             </Link>
           </li>
         ))}
+        <li>
+          <Link href="/do-i-need-a-permit" data-testid="link-sim-permit-need"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-medium text-sidebar-primary transition-colors hover:bg-sidebar-accent">
+            <HelpCircle className="h-3.5 w-3.5" />Do I need a permit?
+          </Link>
+        </li>
       </ul>
     </nav>
   );

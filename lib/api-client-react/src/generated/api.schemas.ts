@@ -5,6 +5,73 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type PermitNeedTurnRole = typeof PermitNeedTurnRole[keyof typeof PermitNeedTurnRole];
+
+
+export const PermitNeedTurnRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface PermitNeedTurn {
+  role: PermitNeedTurnRole;
+  /**
+     * @minLength 1
+     * @maxLength 3000
+     */
+  content: string;
+}
+
+export interface PermitNeedInput {
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  turns: PermitNeedTurn[];
+}
+
+export type PermitNeedRecommendationSimulator = typeof PermitNeedRecommendationSimulator[keyof typeof PermitNeedRecommendationSimulator];
+
+
+export const PermitNeedRecommendationSimulator = {
+  building: 'building',
+  row: 'row',
+  mechanical: 'mechanical',
+  electrical: 'electrical',
+} as const;
+
+export interface PermitNeedRecommendation {
+  simulator: PermitNeedRecommendationSimulator;
+  /**
+     * @minLength 1
+     * @maxLength 600
+     */
+  reason: string;
+}
+
+export type PermitNeedAdviceOutcome = typeof PermitNeedAdviceOutcome[keyof typeof PermitNeedAdviceOutcome];
+
+
+export const PermitNeedAdviceOutcome = {
+  needs_details: 'needs_details',
+  may_be_exempt: 'may_be_exempt',
+  review_needed: 'review_needed',
+  confirm_with_city: 'confirm_with_city',
+} as const;
+
+export interface PermitNeedAdvice {
+  /**
+     * @minLength 1
+     * @maxLength 2400
+     */
+  answer: string;
+  outcome: PermitNeedAdviceOutcome;
+  /** @maxItems 4 */
+  recommendations: PermitNeedRecommendation[];
+  /** @maxLength 1200 */
+  projectSummary: string;
+}
+
 export interface ProjectDraft {
   id: string;
   name: string;

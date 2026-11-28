@@ -14,6 +14,18 @@ Help residents avoid starting an unnecessary permit application, not just comple
 
 **How to apply:** Screen early using relevant project details and refer potential exemptions to the official page. Do not turn advisory screening into an official exemption decision or assume no building review means no zoning or right-of-way approval.
 
+Permit-need screening is a separate typed-and-voice conversation before choosing an application, not another application to complete.
+
+**Why:** The user asked for a “Do I need a permit?” page whose agents refer residents to the right existing simulator.
+
+**How to apply:** Recommend relevant simulators for resident review without changing their saved answers. A mixed project may need more than one review; unsupported work should go to the responsible agency rather than a forced simulator.
+
+Use the resident-supplied residential decision diagram as the screening flow for both typed and voice permit-check agents, subject to current official guidance.
+
+**Why:** The user supplied the diagram and chose “Update the permit-check agents.” It starts with City jurisdiction and residential scope, handles special cases, then repeats and combines results for every work item.
+
+**How to apply:** Keep zoning-only BDA distinct from building review and complete BDA exemption. The diagram is not independent authority for a legal threshold; refer gaps or conflicts to the City instead of silently extending an exemption.
+
 Spoken answers must be reviewed before filling form fields.
 
 **Why:** The user selected review-before-filling rather than automatic updates.
