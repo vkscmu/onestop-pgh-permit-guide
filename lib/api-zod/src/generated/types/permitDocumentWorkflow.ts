@@ -12,4 +12,10 @@ export type PermitDocumentWorkflow = typeof PermitDocumentWorkflow[keyof typeof 
 export const PermitDocumentWorkflow = {
   'right-of-way': 'right-of-way',
   fence: 'fence',
+  'occupancy-only': 'occupancy-only',
+  'pre-application': 'pre-application',
+  'demolition-entire': 'demolition-entire',
+  'demolition-interior': 'demolition-interior',
+  'standard-electrical': 'standard-electrical',
+  'standard-mechanical': 'standard-mechanical',
 } as const;

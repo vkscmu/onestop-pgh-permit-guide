@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@workspace/replit-auth-web";
+import type { WorkflowId } from "@workspace/permit-workflows";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useListDocuments, requestDocumentUpload, completeDocumentUpload, deleteDocument,
@@ -12,7 +13,7 @@ function message(error: unknown) {
   const data = (error as { data?: { error?: string } })?.data;
   return data?.error ?? (error instanceof Error ? error.message : "Please try again.");
 }
-export function useDocuments(workflow: "right-of-way" | "fence" = "right-of-way", draftId?: string) {
+export function useDocuments(workflow: "right-of-way" | "fence" | WorkflowId = "right-of-way", draftId?: string) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const queryKey = ["documents", auth.user?.id, draftId ?? "default"];

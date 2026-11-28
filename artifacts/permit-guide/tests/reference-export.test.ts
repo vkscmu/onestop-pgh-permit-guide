@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { PDFDocument } from "pdf-lib";
-import { buildFenceReference, buildEzReference, buildRowReference, referenceHeading } from "../src/lib/reference-export";
+import { buildFenceReference, buildEzReference, buildRowReference, buildWorkflowReference, referenceHeading } from "../src/lib/reference-export";
+import { WORKFLOW_IDS, emptyWorkflowDraft } from "@workspace/permit-workflows";
 import { referenceFilename, referenceJson } from "../src/lib/reference/download";
 import { displayValue } from "../src/lib/reference/common";
 import { renderReferencePdf, wrapPdfText } from "../src/lib/reference/pdf";
@@ -11,7 +12,7 @@ import { EMPTY_FENCE, CAPTURED_SAMPLE, SITE_PLAN_CATEGORY } from "../src/lib/fen
 
 it("labels generic building reference exports without adding fence-only fields", () => {
   const packet = buildFenceReference({ ...CAPTURED_SAMPLE, accessories: ["Shed"], fenceHeight: "" }, []);
-  expect(packet.simulator.title).toBe("EZ Building / EZ Permit");
+  expect(packet.simulator.title).toBe("EZ Building");
   expect(packet.sections.flatMap(section => section.fields).some(f => f.key === "fenceHeight")).toBe(false);
 });
 import { EMPTY_EZ, RESIDENTIAL_SF } from "../src/lib/ez";
@@ -163,7 +164,7 @@ describe("actual PDF generation", () => {
     expect(lines.join("")).toBe(text);
     expect(lines.every(l => l.length <= 100)).toBe(true);
   });
-  it("creates paginated, readable PDFs and exact matching JSON snapshots for all four simulators", async () => {
+  it("creates paginated, readable PDFs and exact matching JSON snapshots for all ten simulators", async () => {
     const font = new Uint8Array(await readFile(require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans.ttf")));
     const description = "Fictional reference test — José Δοκιμή. ".repeat(80) + "END-OF-LONG-ANSWER";
     const packets = [
@@ -171,6 +172,7 @@ describe("actual PDF generation", () => {
       buildEzReference("mechanical", { ...EMPTY_EZ, structureType: RESIDENTIAL_SF, scope: "mechanical-exterior", licenseNumber: "HV-TEST-000001" }),
       buildEzReference("electrical", { ...EMPTY_EZ, structureType: RESIDENTIAL_SF, scope: "replacement-devices", spid: "SPID-FIXTURE", nonContractor: true, selfAttest: false }),
       buildRowReference({ ...EMPTY_DRAFT, contactName: "José Fictional", description }, []),
+      ...WORKFLOW_IDS.map(id => buildWorkflowReference(id, { ...emptyWorkflowDraft(), answers: { description } }, [], "guest", "Synthetic multi-application project")),
     ];
     const out = new URL("../../../generated-artifacts/reference-check/", import.meta.url);
     await mkdir(out, { recursive: true });

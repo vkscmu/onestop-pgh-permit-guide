@@ -1,14 +1,14 @@
 import { useState } from "react";
 import type { useProjectDrafts } from "@/hooks/use-project-drafts";
 
-export function ProjectPicker({ manager: m, disabled, onRenamed }: {
-  manager: ReturnType<typeof useProjectDrafts>; disabled: boolean; onRenamed: () => void;
+export function ProjectPicker({ manager: m, disabled, onRenamed, title = "Your right-of-way projects" }: {
+  manager: ReturnType<typeof useProjectDrafts>; disabled: boolean; onRenamed: () => void; title?: string;
 }) {
   const [mode, setMode] = useState<"new" | "rename" | null>(null);
   const [name, setName] = useState("");
   const locked = disabled || m.busy || m.loading;
   return <section aria-label="Project drafts" className="no-print rounded-xl border border-border bg-card p-4">
-    <h2 className="font-semibold text-primary">Your right-of-way projects</h2>
+    <h2 className="font-semibold text-primary">{title}</h2>
     <p className="mt-1 text-sm text-muted-foreground">Each named project keeps its own answers and private supporting files. Nothing is submitted to the City.</p>
     <div className="mt-3 flex flex-wrap items-center gap-3">
       <label htmlFor="project-draft" className="text-sm font-medium">Current project</label>

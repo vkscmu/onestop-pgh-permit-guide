@@ -1,3 +1,5 @@
+import type { WorkflowId } from "@workspace/permit-workflows";
+
 export type ReferenceValue = string | number | boolean | string[] | null;
 export type DocumentListStatus = "loaded" | "loading" | "unavailable" | "guest" | "not-applicable";
 export interface ReferenceField {
@@ -12,7 +14,7 @@ export interface AttachmentInput { name: string; size: number; category: string;
 export interface ReferencePacket {
   schemaVersion: "1.0";
   kind: "onestoppgh-practice-reference";
-  simulator: { id: "fence" | "right-of-way" | "ez-mechanical" | "ez-electrical"; title: string };
+  simulator: { id: "fence" | "right-of-way" | "ez-mechanical" | "ez-electrical" | WorkflowId; title: string };
   generatedAt: string;
   projectName?: string;
   officialPortal: string;

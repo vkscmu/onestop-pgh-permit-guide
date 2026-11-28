@@ -28,7 +28,10 @@ describe("landing and navigation", () => {
   it("offers generic EZ Building alongside the other simulator choices", () => {
     at("/", <Landing />);
     expect(screen.getByTestId("link-landing-fence").getAttribute("href")).toBe("/ez-building");
-    expect(screen.getByTestId("link-landing-fence")).toHaveTextContent("EZ Building / EZ Permit");
+    expect(screen.getByTestId("link-landing-fence")).toHaveTextContent("EZ Building");
+    expect(screen.getByTestId("link-landing-fence")).not.toHaveTextContent("EZ Building / EZ Permit");
+    expect(screen.getByTestId("link-landing-mechanical").querySelector(".lucide-cog")).not.toBeNull();
+    expect(screen.getByTestId("link-landing-standard-mechanical").querySelector(".lucide-cog")).not.toBeNull();
     expect(screen.queryByText("Residential fence")).not.toBeInTheDocument();
     expect(screen.getByTestId("link-landing-row").getAttribute("href")).toBe("/right-of-way");
     expect(screen.getByTestId("link-landing-mechanical").getAttribute("href")).toBe("/ez-mechanical");

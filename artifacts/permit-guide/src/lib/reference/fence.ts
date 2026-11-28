@@ -10,7 +10,7 @@ export function buildFenceReference(
   options: { applicantName?: string | null; documentsStatus?: DocumentListStatus } = {},
 ) {
   // Keep the stable internal ID so previous drafts and attachments remain compatible.
-  const p = basePacket("fence", "EZ Building / EZ Permit", documents, options.documentsStatus);
+  const p = basePacket("fence", "EZ Building", documents, options.documentsStatus);
   const project = [
     field("scope", "Scope of Work", d.scope),
     field("proposedUse", "Describe the Proposed Use", d.proposedUse),

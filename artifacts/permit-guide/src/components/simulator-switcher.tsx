@@ -7,14 +7,20 @@ export const SIMULATORS = [
   { id: "row", href: "/right-of-way", label: "Right-of-way" },
   { id: "mechanical", href: "/ez-mechanical", label: "EZ Mechanical" },
   { id: "electrical", href: "/ez-electrical", label: "EZ Electrical" },
+  { id: "occupancy-only", href: "/occupancy-only", label: "Occupancy Only" },
+  { id: "pre-application", href: "/pre-application-meeting", label: "Pre-Application" },
+  { id: "demolition-entire", href: "/demolition-entire", label: "Demolition" },
+  { id: "demolition-interior", href: "/demolition-interior", label: "Interior demo" },
+  { id: "standard-electrical", href: "/standard-electrical", label: "Std. Electrical" },
+  { id: "standard-mechanical", href: "/standard-mechanical", label: "Std. Mechanical" },
 ] as const;
 export type SimulatorId = (typeof SIMULATORS)[number]["id"];
 
-/** Compact switcher between all four practice simulators plus home. Sits on the dark header. */
+/** Compact switcher between all ten practice simulators plus home. Scrolls horizontally on small screens instead of overflowing. */
 export function SimulatorSwitcher({ current }: { current: SimulatorId }) {
   return (
-    <nav aria-label="Practice simulators" className="no-print max-w-full" data-testid="nav-simulators">
-      <ul className="flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-2xl border border-sidebar-border bg-sidebar-accent/50 p-0.5 text-[12.5px]">
+    <nav aria-label="Practice simulators" className="no-print w-full max-w-full overflow-x-auto [scrollbar-width:thin]" data-testid="nav-simulators">
+      <ul className="flex w-max items-center gap-0.5 rounded-2xl border border-sidebar-border bg-sidebar-accent/50 p-0.5 text-[12.5px]">
         <li>
           <Link href="/" data-testid="link-sim-home" aria-label="All simulators"
             className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground">

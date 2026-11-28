@@ -9,10 +9,16 @@ export type NeedTurn = { id: string; role: "user" | "assistant"; content: string
 export type PinnedAdvice = { advice: PermitNeedAdvice; throughId: string; count: number };
 
 export const SIMULATOR_ROUTES: Record<PermitNeedRecommendationSimulator, { href: string; label: string }> = {
-  building: { href: "/ez-building", label: "EZ Building / EZ Permit" },
+  building: { href: "/ez-building", label: "EZ Building" },
   row: { href: "/right-of-way", label: "Right-of-way request" },
   mechanical: { href: "/ez-mechanical", label: "EZ Mechanical" },
   electrical: { href: "/ez-electrical", label: "EZ Electrical" },
+  "occupancy-only": { href: "/occupancy-only", label: "Occupancy Only (Building & Development)" },
+  "pre-application": { href: "/pre-application-meeting", label: "Optional Pre-Application Meeting" },
+  "demolition-entire": { href: "/demolition-entire", label: "Demolition — Entire Structure" },
+  "demolition-interior": { href: "/demolition-interior", label: "Demolition — Interior Only" },
+  "standard-electrical": { href: "/standard-electrical", label: "Standard Electrical (not EZ)" },
+  "standard-mechanical": { href: "/standard-mechanical", label: "Standard Mechanical (not EZ)" },
 };
 
 export const OUTCOME_COPY: Record<PermitNeedAdvice["outcome"], { label: string; tone: string }> = {
@@ -34,7 +40,7 @@ export function isPinned(v: unknown): v is PinnedAdvice | null {
   const p = v as PinnedAdvice;
   const a = p?.advice;
   return !!a && isStr(p.throughId, 200) && typeof p.count === "number" && isStr(a.answer) && isStr(a.projectSummary) &&
-    Object.hasOwn(OUTCOME_COPY, a.outcome) && Array.isArray(a.recommendations) && a.recommendations.length <= 4 &&
+    Object.hasOwn(OUTCOME_COPY, a.outcome) && Array.isArray(a.recommendations) && a.recommendations.length <= 10 &&
     a.recommendations.every(r => r && Object.hasOwn(SIMULATOR_ROUTES, r.simulator) && isStr(r.reason));
 }
 

@@ -5,6 +5,79 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type WorkflowId = typeof WorkflowId[keyof typeof WorkflowId];
+
+
+export const WorkflowId = {
+  'occupancy-only': 'occupancy-only',
+  'pre-application': 'pre-application',
+  'demolition-entire': 'demolition-entire',
+  'demolition-interior': 'demolition-interior',
+  'standard-electrical': 'standard-electrical',
+  'standard-mechanical': 'standard-mechanical',
+} as const;
+
+export type WorkflowDraftAnswers = {[key: string]: string | string[]};
+
+export type WorkflowDraftCoApplicantsItem = {
+  /** @maxLength 200 */
+  name: string;
+  /** @maxLength 254 */
+  email: string;
+};
+
+export interface WorkflowDraft {
+  answers: WorkflowDraftAnswers;
+  /** @maxItems 20 */
+  coApplicants: WorkflowDraftCoApplicantsItem[];
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  step: number;
+}
+
+export interface WorkflowDraftEnvelope {
+  /** @minimum 0 */
+  revision: number;
+  draft: WorkflowDraft | null;
+  /** @nullable */
+  updatedAt: string | null;
+}
+
+export interface WorkflowDraftWrite {
+  /** @minimum 0 */
+  revision: number;
+  draft: WorkflowDraft;
+}
+
+export type WorkflowGuideInputHistoryItemRole = typeof WorkflowGuideInputHistoryItemRole[keyof typeof WorkflowGuideInputHistoryItemRole];
+
+
+export const WorkflowGuideInputHistoryItemRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export type WorkflowGuideInputHistoryItem = {
+  role: WorkflowGuideInputHistoryItemRole;
+  /** @maxLength 3000 */
+  content: string;
+};
+
+export interface WorkflowGuideInput {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  message: string;
+  draft: WorkflowDraft;
+  /** @maxLength 200 */
+  field?: string;
+  /** @maxItems 12 */
+  history?: WorkflowGuideInputHistoryItem[];
+}
+
 export type PermitNeedTurnRole = typeof PermitNeedTurnRole[keyof typeof PermitNeedTurnRole];
 
 
@@ -38,6 +111,12 @@ export const PermitNeedRecommendationSimulator = {
   row: 'row',
   mechanical: 'mechanical',
   electrical: 'electrical',
+  'occupancy-only': 'occupancy-only',
+  'pre-application': 'pre-application',
+  'demolition-entire': 'demolition-entire',
+  'demolition-interior': 'demolition-interior',
+  'standard-electrical': 'standard-electrical',
+  'standard-mechanical': 'standard-mechanical',
 } as const;
 
 export interface PermitNeedRecommendation {
@@ -66,7 +145,7 @@ export interface PermitNeedAdvice {
      */
   answer: string;
   outcome: PermitNeedAdviceOutcome;
-  /** @maxItems 4 */
+  /** @maxItems 10 */
   recommendations: PermitNeedRecommendation[];
   /** @maxLength 1200 */
   projectSummary: string;
@@ -212,6 +291,12 @@ export type DocumentInputWorkflow = typeof DocumentInputWorkflow[keyof typeof Do
 export const DocumentInputWorkflow = {
   'right-of-way': 'right-of-way',
   fence: 'fence',
+  'occupancy-only': 'occupancy-only',
+  'pre-application': 'pre-application',
+  'demolition-entire': 'demolition-entire',
+  'demolition-interior': 'demolition-interior',
+  'standard-electrical': 'standard-electrical',
+  'standard-mechanical': 'standard-mechanical',
 } as const;
 
 export interface DocumentInput {
@@ -255,6 +340,12 @@ export type PermitDocumentWorkflow = typeof PermitDocumentWorkflow[keyof typeof 
 export const PermitDocumentWorkflow = {
   'right-of-way': 'right-of-way',
   fence: 'fence',
+  'occupancy-only': 'occupancy-only',
+  'pre-application': 'pre-application',
+  'demolition-entire': 'demolition-entire',
+  'demolition-interior': 'demolition-interior',
+  'standard-electrical': 'standard-electrical',
+  'standard-mechanical': 'standard-mechanical',
 } as const;
 
 export interface PermitDocument {
@@ -510,6 +601,18 @@ export interface HelpAnswer {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetWorkflowDraftParams = {
+  draftId: string;
+};
+
+export type SaveWorkflowDraftParams = {
+  draftId: string;
+};
+
+export type AskWorkflowGuide200 = {
+  answer: string;
+};
 
 export type GetPermitDraftParams = {
   draftId?: string;

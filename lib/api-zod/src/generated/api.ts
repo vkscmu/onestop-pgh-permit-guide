@@ -8,6 +8,171 @@
 import * as zod from 'zod';
 
 
+export const GetWorkflowDraftParams = zod.object({
+  "workflow": zod.enum(['occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical'])
+})
+
+export const GetWorkflowDraftQueryParams = zod.object({
+  "draftId": zod.uuid()
+})
+
+export const getWorkflowDraftResponseRevisionMin = 0;
+
+export const getWorkflowDraftResponseDraftOneAnswersOneMax = 4000;
+
+export const getWorkflowDraftResponseDraftOneAnswersTwoItemMax = 200;
+
+export const getWorkflowDraftResponseDraftOneAnswersTwoMax = 30;
+
+export const getWorkflowDraftResponseDraftOneCoApplicantsItemNameMax = 200;
+
+export const getWorkflowDraftResponseDraftOneCoApplicantsItemEmailMax = 254;
+
+export const getWorkflowDraftResponseDraftOneCoApplicantsMax = 20;
+
+export const getWorkflowDraftResponseDraftOneStepMin = 0;
+export const getWorkflowDraftResponseDraftOneStepMax = 5;
+
+
+
+export const GetWorkflowDraftResponse = zod.object({
+  "revision": zod.int().min(getWorkflowDraftResponseRevisionMin),
+  "draft": zod.union([zod.object({
+  "answers": zod.record(zod.string(), zod.union([zod.string().max(getWorkflowDraftResponseDraftOneAnswersOneMax),zod.array(zod.string().max(getWorkflowDraftResponseDraftOneAnswersTwoItemMax)).max(getWorkflowDraftResponseDraftOneAnswersTwoMax)])),
+  "coApplicants": zod.array(zod.object({
+  "name": zod.string().max(getWorkflowDraftResponseDraftOneCoApplicantsItemNameMax),
+  "email": zod.string().max(getWorkflowDraftResponseDraftOneCoApplicantsItemEmailMax)
+})).max(getWorkflowDraftResponseDraftOneCoApplicantsMax),
+  "step": zod.int().min(getWorkflowDraftResponseDraftOneStepMin).max(getWorkflowDraftResponseDraftOneStepMax)
+}),zod.null()]),
+  "updatedAt": zod.string().nullable()
+})
+
+
+export const SaveWorkflowDraftParams = zod.object({
+  "workflow": zod.enum(['occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical'])
+})
+
+export const SaveWorkflowDraftQueryParams = zod.object({
+  "draftId": zod.uuid()
+})
+
+export const saveWorkflowDraftBodyRevisionMin = 0;
+
+export const saveWorkflowDraftBodyDraftAnswersOneMax = 4000;
+
+export const saveWorkflowDraftBodyDraftAnswersTwoItemMax = 200;
+
+export const saveWorkflowDraftBodyDraftAnswersTwoMax = 30;
+
+export const saveWorkflowDraftBodyDraftCoApplicantsItemNameMax = 200;
+
+export const saveWorkflowDraftBodyDraftCoApplicantsItemEmailMax = 254;
+
+export const saveWorkflowDraftBodyDraftCoApplicantsMax = 20;
+
+export const saveWorkflowDraftBodyDraftStepMin = 0;
+export const saveWorkflowDraftBodyDraftStepMax = 5;
+
+
+
+export const SaveWorkflowDraftBody = zod.object({
+  "revision": zod.int().min(saveWorkflowDraftBodyRevisionMin),
+  "draft": zod.object({
+  "answers": zod.record(zod.string(), zod.union([zod.string().max(saveWorkflowDraftBodyDraftAnswersOneMax),zod.array(zod.string().max(saveWorkflowDraftBodyDraftAnswersTwoItemMax)).max(saveWorkflowDraftBodyDraftAnswersTwoMax)])),
+  "coApplicants": zod.array(zod.object({
+  "name": zod.string().max(saveWorkflowDraftBodyDraftCoApplicantsItemNameMax),
+  "email": zod.string().max(saveWorkflowDraftBodyDraftCoApplicantsItemEmailMax)
+})).max(saveWorkflowDraftBodyDraftCoApplicantsMax),
+  "step": zod.int().min(saveWorkflowDraftBodyDraftStepMin).max(saveWorkflowDraftBodyDraftStepMax)
+})
+})
+
+export const saveWorkflowDraftResponseRevisionMin = 0;
+
+export const saveWorkflowDraftResponseDraftOneAnswersOneMax = 4000;
+
+export const saveWorkflowDraftResponseDraftOneAnswersTwoItemMax = 200;
+
+export const saveWorkflowDraftResponseDraftOneAnswersTwoMax = 30;
+
+export const saveWorkflowDraftResponseDraftOneCoApplicantsItemNameMax = 200;
+
+export const saveWorkflowDraftResponseDraftOneCoApplicantsItemEmailMax = 254;
+
+export const saveWorkflowDraftResponseDraftOneCoApplicantsMax = 20;
+
+export const saveWorkflowDraftResponseDraftOneStepMin = 0;
+export const saveWorkflowDraftResponseDraftOneStepMax = 5;
+
+
+
+export const SaveWorkflowDraftResponse = zod.object({
+  "revision": zod.int().min(saveWorkflowDraftResponseRevisionMin),
+  "draft": zod.union([zod.object({
+  "answers": zod.record(zod.string(), zod.union([zod.string().max(saveWorkflowDraftResponseDraftOneAnswersOneMax),zod.array(zod.string().max(saveWorkflowDraftResponseDraftOneAnswersTwoItemMax)).max(saveWorkflowDraftResponseDraftOneAnswersTwoMax)])),
+  "coApplicants": zod.array(zod.object({
+  "name": zod.string().max(saveWorkflowDraftResponseDraftOneCoApplicantsItemNameMax),
+  "email": zod.string().max(saveWorkflowDraftResponseDraftOneCoApplicantsItemEmailMax)
+})).max(saveWorkflowDraftResponseDraftOneCoApplicantsMax),
+  "step": zod.int().min(saveWorkflowDraftResponseDraftOneStepMin).max(saveWorkflowDraftResponseDraftOneStepMax)
+}),zod.null()]),
+  "updatedAt": zod.string().nullable()
+})
+
+
+export const AskWorkflowGuideParams = zod.object({
+  "workflow": zod.enum(['occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical'])
+})
+
+export const askWorkflowGuideBodyMessageMin = 1;
+export const askWorkflowGuideBodyMessageMax = 2000;
+
+export const askWorkflowGuideBodyDraftAnswersOneMax = 4000;
+
+export const askWorkflowGuideBodyDraftAnswersTwoItemMax = 200;
+
+export const askWorkflowGuideBodyDraftAnswersTwoMax = 30;
+
+export const askWorkflowGuideBodyDraftCoApplicantsItemNameMax = 200;
+
+export const askWorkflowGuideBodyDraftCoApplicantsItemEmailMax = 254;
+
+export const askWorkflowGuideBodyDraftCoApplicantsMax = 20;
+
+export const askWorkflowGuideBodyDraftStepMin = 0;
+export const askWorkflowGuideBodyDraftStepMax = 5;
+
+export const askWorkflowGuideBodyFieldMax = 200;
+
+export const askWorkflowGuideBodyHistoryItemContentMax = 3000;
+
+export const askWorkflowGuideBodyHistoryMax = 12;
+
+
+
+export const AskWorkflowGuideBody = zod.object({
+  "message": zod.string().min(askWorkflowGuideBodyMessageMin).max(askWorkflowGuideBodyMessageMax),
+  "draft": zod.object({
+  "answers": zod.record(zod.string(), zod.union([zod.string().max(askWorkflowGuideBodyDraftAnswersOneMax),zod.array(zod.string().max(askWorkflowGuideBodyDraftAnswersTwoItemMax)).max(askWorkflowGuideBodyDraftAnswersTwoMax)])),
+  "coApplicants": zod.array(zod.object({
+  "name": zod.string().max(askWorkflowGuideBodyDraftCoApplicantsItemNameMax),
+  "email": zod.string().max(askWorkflowGuideBodyDraftCoApplicantsItemEmailMax)
+})).max(askWorkflowGuideBodyDraftCoApplicantsMax),
+  "step": zod.int().min(askWorkflowGuideBodyDraftStepMin).max(askWorkflowGuideBodyDraftStepMax)
+}),
+  "field": zod.string().max(askWorkflowGuideBodyFieldMax).optional(),
+  "history": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().max(askWorkflowGuideBodyHistoryItemContentMax)
+})).max(askWorkflowGuideBodyHistoryMax).optional()
+})
+
+export const AskWorkflowGuideResponse = zod.object({
+  "answer": zod.string()
+})
+
+
 export const listPermitDraftsResponseRevisionMin = 0;
 
 
@@ -253,7 +418,7 @@ export const ListDocumentsResponseItem = zod.object({
   "contentType": zod.string(),
   "category": zod.string(),
   "comments": zod.string().optional(),
-  "workflow": zod.enum(['right-of-way', 'fence']).optional(),
+  "workflow": zod.enum(['right-of-way', 'fence', 'occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical']).optional(),
   "createdAt": zod.string()
 })
 export const ListDocumentsResponse = zod.array(ListDocumentsResponseItem)
@@ -278,7 +443,7 @@ export const RequestDocumentUploadBody = zod.object({
   "contentType": zod.enum(['application/pdf', 'image/jpeg', 'image/png']),
   "category": zod.string().max(requestDocumentUploadBodyCategoryMax),
   "comments": zod.string().max(requestDocumentUploadBodyCommentsMax).optional(),
-  "workflow": zod.enum(['right-of-way', 'fence']).optional()
+  "workflow": zod.enum(['right-of-way', 'fence', 'occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical']).optional()
 })
 
 export const RequestDocumentUploadResponse = zod.object({
@@ -299,7 +464,7 @@ export const CompleteDocumentUploadResponse = zod.object({
   "contentType": zod.string(),
   "category": zod.string(),
   "comments": zod.string().optional(),
-  "workflow": zod.enum(['right-of-way', 'fence']).optional(),
+  "workflow": zod.enum(['right-of-way', 'fence', 'occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical']).optional(),
   "createdAt": zod.string()
 })
 
@@ -328,7 +493,7 @@ export const UpdateDocumentMetadataResponse = zod.object({
   "contentType": zod.string(),
   "category": zod.string(),
   "comments": zod.string().optional(),
-  "workflow": zod.enum(['right-of-way', 'fence']).optional(),
+  "workflow": zod.enum(['right-of-way', 'fence', 'occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical']).optional(),
   "createdAt": zod.string()
 })
 
@@ -387,7 +552,7 @@ export const assessPermitNeedResponseAnswerMax = 2400;
 export const assessPermitNeedResponseRecommendationsItemReasonMin = 1;
 export const assessPermitNeedResponseRecommendationsItemReasonMax = 600;
 
-export const assessPermitNeedResponseRecommendationsMax = 4;
+export const assessPermitNeedResponseRecommendationsMax = 10;
 
 export const assessPermitNeedResponseProjectSummaryMax = 1200;
 
@@ -397,7 +562,7 @@ export const AssessPermitNeedResponse = zod.object({
   "answer": zod.string().min(assessPermitNeedResponseAnswerMin).max(assessPermitNeedResponseAnswerMax),
   "outcome": zod.enum(['needs_details', 'may_be_exempt', 'review_needed', 'confirm_with_city']),
   "recommendations": zod.array(zod.object({
-  "simulator": zod.enum(['building', 'row', 'mechanical', 'electrical']),
+  "simulator": zod.enum(['building', 'row', 'mechanical', 'electrical', 'occupancy-only', 'pre-application', 'demolition-entire', 'demolition-interior', 'standard-electrical', 'standard-mechanical']),
   "reason": zod.string().min(assessPermitNeedResponseRecommendationsItemReasonMin).max(assessPermitNeedResponseRecommendationsItemReasonMax)
 })).max(assessPermitNeedResponseRecommendationsMax),
   "projectSummary": zod.string().max(assessPermitNeedResponseProjectSummaryMax)

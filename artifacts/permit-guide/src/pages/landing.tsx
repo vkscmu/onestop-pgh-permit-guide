@@ -1,21 +1,32 @@
 import { Link } from "wouter";
-import { ArrowRight, ExternalLink, FileText, Building2, Flame, Route as RouteIcon, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, ExternalLink, FileText, Building2, Cog, Route as RouteIcon, ShieldCheck, Zap } from "lucide-react";
 import { PORTAL_URL } from "@/lib/intake";
+import { WORKFLOWS } from "@workspace/permit-workflows";
+import { WORKFLOW_META } from "@/lib/workflow";
+import { Hammer, Home, CalendarClock, PlugZap, DoorOpen } from "lucide-react";
 
-const CHOICES = [
-  { id: "fence", href: "/ez-building", icon: Building2, kicker: "EZ Permit · Building & Development", title: "EZ Building / EZ Permit",
+const CHOICES: { id: string; href: string; icon: typeof Zap; kicker: string; title: string; body: string; when: string; steps: string }[] = [
+  { id: "fence", href: "/ez-building", icon: Building2, kicker: "EZ Permit · Building & Development", title: "EZ Building",
     body: "Prepare a building project, from structure and work type through project details, location, documents and review.",
     when: "Choose the work that applies to your project. A fence is one example, not the only purpose of this form.", steps: "6 steps" },
   { id: "row", href: "/right-of-way", icon: RouteIcon, kicker: "DOMI · Right-of-way", title: "Right-of-way request",
     body: "Draft a street or sidewalk occupancy request with a helper that reads each answer and a county location lookup.",
     when: "Opening, Barricade or Pole requests. Sidewalk repairs may use a different permit.", steps: "5 steps" },
-  { id: "mechanical", href: "/ez-mechanical", icon: Flame, kicker: "EZ Permit", title: "EZ Mechanical",
+  { id: "mechanical", href: "/ez-mechanical", icon: Cog, kicker: "EZ Permit", title: "EZ Mechanical",
     body: "Preview eligibility, work scope and license selection questions for small HVAC and mechanical jobs.",
     when: "Heating/ventilation systems or exterior mechanical equipment.", steps: "Ends at License Selection" },
   { id: "electrical", href: "/ez-electrical", icon: Zap, kicker: "EZ Permit", title: "EZ Electrical",
     body: "Preview the captured EZ Electrical questions, including SPID and whether you are doing the work yourself.",
     when: "Device/fixture replacement, power and lighting, roof-mounted solar or in-kind service reconnects.", steps: "Ends at License Selection" },
-] as const;
+  ...([
+    ["occupancy-only", DoorOpen, "Changing how a building or unit is used, without assuming construction."],
+    ["pre-application", CalendarClock, "You want to organize questions for City staff before applying. No meeting is booked here."],
+    ["demolition-entire", Hammer, "Removing an entire structure. Separate from interior demolition."],
+    ["demolition-interior", Home, "Removing or installing a non-bearing interior wall. Ends at License Selection."],
+    ["standard-electrical", PlugZap, "Electrical work beyond the EZ options, such as generators, pools or larger services."],
+    ["standard-mechanical", Cog, "Mechanical work beyond EZ, such as exhaust, fuel gas, hydronic or refrigeration systems."],
+  ] as const).map(([id, icon, when]) => ({ id, href: WORKFLOWS[id].path, icon, kicker: WORKFLOW_META[id].kicker, title: WORKFLOWS[id].title, body: WORKFLOWS[id].summary, when, steps: WORKFLOW_META[id].steps })),
+];
 
 export default function Landing() {
   return (

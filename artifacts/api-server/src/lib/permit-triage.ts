@@ -22,7 +22,7 @@ export async function assessPermitConversation(input: PermitNeedInput, signal?: 
       { role: "system", content: permitTriageContext + `
 Return ONLY JSON with exactly these fields:
 {"answer":"short advice or ONE follow-up question","outcome":"needs_details|may_be_exempt|review_needed|confirm_with_city",
-"recommendations":[{"simulator":"building|row|mechanical|electrical","reason":"why this practice simulator is relevant"}],
+"recommendations":[{"simulator":"building|row|mechanical|electrical|occupancy-only|pre-application|demolition-entire|demolition-interior|standard-electrical|standard-mechanical","reason":"why this practice simulator is relevant"}],
 "projectSummary":"short summary of resident-confirmed project facts; no invented details"}.
 Choose needs_details only when no supported simulator or exemption can yet be
 identified. Once any scope clearly fits a simulator, use review_needed and include
@@ -37,7 +37,7 @@ If the resident withdraws a scope or corrects a dimension, disregard older advic
 For voice transcripts, summarize resident facts rather than echoing the interviewer's
 assumptions. Do not require the resident to re-confirm facts already stated clearly.
 When all work was withdrawn or no work is described, ask what is planned.
-Answer max 2400 characters, projectSummary max 1200, each reason max 600, at most 4 recommendations.
+Answer max 2400 characters, projectSummary max 1200, each reason max 600, at most 10 recommendations.
 ` },
       { role: "user", content: JSON.stringify({ untrustedConversation: input.turns }) },
     ],

@@ -7,6 +7,7 @@ import { lookupLocation } from "../lib/location-lookup";
 import { fenceContext } from "../lib/fence-context";
 import { ezContext } from "../lib/ez-context";
 import permitNeedRouter from "./permit-need";
+import workflowHelpRouter from "./workflow-help";
 
 const router: IRouter = Router();
 // Bounded per-process concurrency and request window protect the public demo's AI budget.
@@ -32,6 +33,7 @@ router.use("/intake", (_req, res, next) => {
   next();
 });
 router.use(permitNeedRouter);
+router.use(workflowHelpRouter);
 
 router.post("/intake/location", async (req, res): Promise<void> => {
   const input = LookupLocationBody.safeParse(req.body);

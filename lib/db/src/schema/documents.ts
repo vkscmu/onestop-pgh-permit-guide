@@ -10,6 +10,9 @@ export const permitDraftsTable = pgTable("permit_drafts", {
   name: varchar("name", { length: 100 }).notNull().default("My first project"),
   isDefault: boolean("is_default").notNull().default(false),
   snapshot: jsonb("snapshot"),
+  // Independent workflow revisions prevent new simulators or old ROW clients
+  // from overwriting one another's answers on the same named project.
+  workflowSnapshots: jsonb("workflow_snapshots").notNull().default({}),
   revision: integer("revision").notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }),
 }, t => [

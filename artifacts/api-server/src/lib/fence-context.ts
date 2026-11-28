@@ -1,4 +1,5 @@
 import { permitNeedContext } from "./permit-need-context";
+import { WORKFLOWS, isWorkflowId, documentCategory } from "@workspace/permit-workflows";
 
 // Observed source: user's OneStopPGH fence application capture, November 27, 2026.
 // A captured path is evidence of that demo, not a universal permitting rule.
@@ -20,11 +21,18 @@ const fenceDocumentTypes = new Set(Object.entries(fenceDocumentGroups)
   .flatMap(([group, children]) => children.map(child => `${group} / ${child}`)));
 const rowDocumentTypes = new Set(["", "Site plan", "Traffic plan", "Insurance", "Other"]);
 export function validDocumentType(category: string, workflow: string) {
-  return workflow === "fence" ? fenceDocumentTypes.has(category) : rowDocumentTypes.has(category);
+  if (workflow === "fence") return fenceDocumentTypes.has(category);
+  if (workflow === "right-of-way") return rowDocumentTypes.has(category);
+  if (!isWorkflowId(workflow)) return false;
+  const types = WORKFLOWS[workflow].documentTypes;
+  // Interior demolition has no captured Documents step. A separately labelled
+  // practice file may be retained without claiming it is an observed requirement.
+  if (workflow === "demolition-interior") return category === "Practice supporting file / Other";
+  return Object.entries(types).some(([parent, children]) => children.some(child => category === documentCategory(parent, child)));
 }
 
 export const fenceContext = permitNeedContext + `
-You are the OneStopPGH EZ Building / EZ Permit simulator's typed building guide, not a City official.
+You are the OneStopPGH EZ Building simulator's typed building guide, not a City official.
 Help residents understand a generic practice Building & Development Application, not a fence-only form.
 Fence was merely the example used to expose the portal fields. Follow the resident's selected
 structure type, work type, scopes, and accessory types; never assume they are building a fence.

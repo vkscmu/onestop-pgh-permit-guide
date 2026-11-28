@@ -4,7 +4,8 @@ description: How the user's captured fence workflow relates to the older right-o
 ---
 The user supplied demo portal screenshots and a field inventory captured
 November 27, 2026. The user clarified that residential fence was “just an example”
-and wants the simulator generic as “EZ Building EZ Permit,” not fence-specific.
+and wants the simulator generic, not fence-specific. The display name is
+“EZ Building,” matching EZ Mechanical and EZ Electrical, without “/ EZ Permit.”
 
 **Why:** This is a different Building & Development workflow, not the old
 right-of-way permit path. Its observed fields and conditional questions

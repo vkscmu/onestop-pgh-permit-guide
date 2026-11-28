@@ -23,6 +23,9 @@ properties, use changes, demolition, electrical/mechanical/plumbing work, and RO
 impacts must leave the ordinary residential shortcut for the appropriate review.
 Use-change/occupancy work can need a BDA; explain City review without claiming EZ
 coverage. Demolition needs its own City workflow, not an EZ Building simulation.
+There is now dedicated Entire-Structure Demolition practice for complete removal,
+and a separate Interior-Only Demolition BDA practice branch for interior wall work.
+Use those supported recommendations when the scope fits; neither verifies licenses.
 Use the supported trade/ROW simulators only for their actual scopes; unsupported
 work goes to the responsible agency. A special case is NOT a reason to call every
 other work item exempt, discard it, or withhold a known supported referral.

@@ -22,6 +22,7 @@ import type {
 import type {
   AccountDraft,
   AccountDraftInput,
+  AskWorkflowGuide200,
   AuthUserEnvelope,
   BeginBrowserLoginParams,
   DocumentInput,
@@ -30,6 +31,7 @@ import type {
   FieldFeedback,
   FieldInput,
   GetPermitDraftParams,
+  GetWorkflowDraftParams,
   HealthStatus,
   HelpAnswer,
   HelpInput,
@@ -47,10 +49,15 @@ import type {
   ProjectDraftInput,
   ProjectDraftRename,
   SavePermitDraftParams,
+  SaveWorkflowDraftParams,
   VoiceAnswer,
   VoiceCapacity,
   VoiceExtractionInput,
-  VoiceSession
+  VoiceSession,
+  WorkflowDraftEnvelope,
+  WorkflowDraftWrite,
+  WorkflowGuideInput,
+  WorkflowId
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -99,6 +106,235 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetWorkflowDraftUrl = (workflow: WorkflowId,
+    params: GetWorkflowDraftParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/workflow-drafts/${workflow}?${stringifiedParams}` : `/api/workflow-drafts/${workflow}`
+}
+
+export const getWorkflowDraft = async (workflow: WorkflowId,
+    params: GetWorkflowDraftParams, options?: Parameters<typeof customFetch>[1]): Promise<WorkflowDraftEnvelope> => {
+
+  return customFetch<WorkflowDraftEnvelope>(getGetWorkflowDraftUrl(workflow,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkflowDraftQueryKey = (workflow: WorkflowId,
+    params?: GetWorkflowDraftParams,) => {
+    return [
+    `/api/workflow-drafts/${workflow}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWorkflowDraftQueryOptions = <TData = Awaited<ReturnType<typeof getWorkflowDraft>>, TError = ErrorType<void>>(workflow: WorkflowId,
+    params: GetWorkflowDraftParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkflowDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkflowDraftQueryKey(workflow,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkflowDraft>>> = ({ signal }) => getWorkflowDraft(workflow,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workflow !== null && workflow !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkflowDraft>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkflowDraftQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkflowDraft>>>
+export type GetWorkflowDraftQueryError = ErrorType<void>
+
+
+export function useGetWorkflowDraft<TData = Awaited<ReturnType<typeof getWorkflowDraft>>, TError = ErrorType<void>>(
+ workflow: WorkflowId,
+    params: GetWorkflowDraftParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkflowDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkflowDraftQueryOptions(workflow,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveWorkflowDraftUrl = (workflow: WorkflowId,
+    params: SaveWorkflowDraftParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/workflow-drafts/${workflow}?${stringifiedParams}` : `/api/workflow-drafts/${workflow}`
+}
+
+export const saveWorkflowDraft = async (workflow: WorkflowId,
+    workflowDraftWrite: WorkflowDraftWrite,
+    params: SaveWorkflowDraftParams, options?: Parameters<typeof customFetch>[1]): Promise<WorkflowDraftEnvelope> => {
+
+  return customFetch<WorkflowDraftEnvelope>(getSaveWorkflowDraftUrl(workflow,params),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(workflowDraftWrite)
+  }
+);}
+
+
+
+
+
+export const getSaveWorkflowDraftMutationKey = () => ['saveWorkflowDraft'] as const;
+
+export const getSaveWorkflowDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveWorkflowDraft>>, TError,SaveWorkflowDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveWorkflowDraft>>, TError,SaveWorkflowDraftMutationVariables, TContext> => {
+
+const mutationKey = getSaveWorkflowDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveWorkflowDraft>>, SaveWorkflowDraftMutationVariables> = (props) => {
+          const {workflow,data,params} = props ?? {};
+
+          return  saveWorkflowDraft(workflow,data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveWorkflowDraftMutationResult = NonNullable<Awaited<ReturnType<typeof saveWorkflowDraft>>>
+    export type SaveWorkflowDraftMutationBody = BodyType<WorkflowDraftWrite>
+    export type SaveWorkflowDraftMutationError = ErrorType<void>
+    export type SaveWorkflowDraftMutationVariables = {workflow: WorkflowId;data: BodyType<WorkflowDraftWrite>;params: SaveWorkflowDraftParams}
+
+    export const useSaveWorkflowDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveWorkflowDraft>>, TError,SaveWorkflowDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveWorkflowDraft>>,
+        TError,
+        SaveWorkflowDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveWorkflowDraftMutationOptions(options));
+    }
+
+export const getAskWorkflowGuideUrl = (workflow: WorkflowId,) => {
+
+
+
+
+  return `/api/intake/workflows/${workflow}/help`
+}
+
+export const askWorkflowGuide = async (workflow: WorkflowId,
+    workflowGuideInput: WorkflowGuideInput, options?: Parameters<typeof customFetch>[1]): Promise<AskWorkflowGuide200> => {
+
+  return customFetch<AskWorkflowGuide200>(getAskWorkflowGuideUrl(workflow),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(workflowGuideInput)
+  }
+);}
+
+
+
+
+
+export const getAskWorkflowGuideMutationKey = () => ['askWorkflowGuide'] as const;
+
+export const getAskWorkflowGuideMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askWorkflowGuide>>, TError,AskWorkflowGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askWorkflowGuide>>, TError,AskWorkflowGuideMutationVariables, TContext> => {
+
+const mutationKey = getAskWorkflowGuideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askWorkflowGuide>>, AskWorkflowGuideMutationVariables> = (props) => {
+          const {workflow,data} = props ?? {};
+
+          return  askWorkflowGuide(workflow,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskWorkflowGuideMutationResult = NonNullable<Awaited<ReturnType<typeof askWorkflowGuide>>>
+    export type AskWorkflowGuideMutationBody = BodyType<WorkflowGuideInput>
+    export type AskWorkflowGuideMutationError = ErrorType<void>
+    export type AskWorkflowGuideMutationVariables = {workflow: WorkflowId;data: BodyType<WorkflowGuideInput>}
+
+    export const useAskWorkflowGuide = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askWorkflowGuide>>, TError,AskWorkflowGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof askWorkflowGuide>>,
+        TError,
+        AskWorkflowGuideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskWorkflowGuideMutationOptions(options));
+    }
 
 export const getListPermitDraftsUrl = () => {
 

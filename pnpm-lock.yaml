@@ -191,6 +191,9 @@ importers:
       '@workspace/integrations-openai-ai-server':
         specifier: workspace:*
         version: link:../../lib/integrations-openai-ai-server
+      '@workspace/permit-workflows':
+        specifier: workspace:*
+        version: link:../../lib/permit-workflows
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -573,6 +576,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/permit-workflows':
+        specifier: workspace:*
+        version: link:../../lib/permit-workflows
       '@workspace/replit-auth-web':
         specifier: workspace:*
         version: link:../../lib/replit-auth-web
@@ -719,6 +725,8 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 25.9.9
+
+  lib/permit-workflows: {}
 
   lib/replit-auth-web:
     dependencies:

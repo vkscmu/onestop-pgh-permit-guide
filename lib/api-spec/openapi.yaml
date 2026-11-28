@@ -11,6 +11,60 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /workflow-drafts/{workflow}:
+    parameters:
+      - { name: workflow, in: path, required: true, schema: { $ref: "#/components/schemas/WorkflowId" } }
+      - { name: draftId, in: query, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getWorkflowDraft
+      responses:
+        "200":
+          description: Separate workflow draft in the resident-owned project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowDraftEnvelope" }
+        "401": { description: Sign in required }
+        "404": { description: Project not found }
+    put:
+      operationId: saveWorkflowDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkflowDraftWrite" }
+      responses:
+        "200":
+          description: Saved using a workflow-specific revision check
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowDraftEnvelope" }
+        "400": { description: Invalid workflow answers }
+        "401": { description: Sign in required }
+        "404": { description: Project not found }
+        "409": { description: A newer workflow revision exists; resident choice required }
+  /intake/workflows/{workflow}/help:
+    parameters:
+      - { name: workflow, in: path, required: true, schema: { $ref: "#/components/schemas/WorkflowId" } }
+    post:
+      operationId: askWorkflowGuide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkflowGuideInput" }
+      responses:
+        "200":
+          description: Guidance for this workflow only; no form writes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer]
+                properties:
+                  answer: { type: string }
+        "400": { description: Invalid conversation }
+        "429": { description: Public help capacity is busy }
+        "503": { description: Guidance unavailable; draft unchanged }
   /permit-drafts:
     get:
       operationId: listPermitDrafts
@@ -422,6 +476,61 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    WorkflowId:
+      type: string
+      enum: [occupancy-only, pre-application, demolition-entire, demolition-interior, standard-electrical, standard-mechanical]
+    WorkflowDraft:
+      type: object
+      required: [answers, coApplicants, step]
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            oneOf:
+              - { type: string, maxLength: 4000 }
+              - { type: array, maxItems: 30, items: { type: string, maxLength: 200 } }
+        coApplicants:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [name, email]
+            properties:
+              name: { type: string, maxLength: 200 }
+              email: { type: string, maxLength: 254 }
+        step: { type: integer, minimum: 0, maximum: 5 }
+    WorkflowDraftEnvelope:
+      type: object
+      required: [revision, draft, updatedAt]
+      properties:
+        revision: { type: integer, minimum: 0 }
+        draft:
+          oneOf:
+            - { $ref: "#/components/schemas/WorkflowDraft" }
+            - { type: "null" }
+        updatedAt: { type: [string, "null"] }
+    WorkflowDraftWrite:
+      type: object
+      required: [revision, draft]
+      properties:
+        revision: { type: integer, minimum: 0 }
+        draft: { $ref: "#/components/schemas/WorkflowDraft" }
+    WorkflowGuideInput:
+      type: object
+      required: [message, draft]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 2000 }
+        draft: { $ref: "#/components/schemas/WorkflowDraft" }
+        field: { type: string, maxLength: 200 }
+        history:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role: { type: string, enum: [user, assistant] }
+              content: { type: string, maxLength: 3000 }
     PermitNeedTurn:
       type: object
       required: [role, content]
@@ -442,7 +551,7 @@ components:
       type: object
       required: [simulator, reason]
       properties:
-        simulator: { type: string, enum: [building, row, mechanical, electrical] }
+        simulator: { type: string, enum: [building, row, mechanical, electrical, occupancy-only, pre-application, demolition-entire, demolition-interior, standard-electrical, standard-mechanical] }
         reason: { type: string, minLength: 1, maxLength: 600 }
     PermitNeedAdvice:
       type: object
@@ -452,7 +561,7 @@ components:
         outcome: { type: string, enum: [needs_details, may_be_exempt, review_needed, confirm_with_city] }
         recommendations:
           type: array
-          maxItems: 4
+          maxItems: 10
           items:
             $ref: "#/components/schemas/PermitNeedRecommendation"
         projectSummary: { type: string, maxLength: 1200 }
@@ -559,7 +668,7 @@ components:
         contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
         category: { type: string, maxLength: 200 }
         comments: { type: string, maxLength: 2000 }
-        workflow: { type: string, enum: [right-of-way, fence] }
+        workflow: { type: string, enum: [right-of-way, fence, occupancy-only, pre-application, demolition-entire, demolition-interior, standard-electrical, standard-mechanical] }
     DocumentMetadataInput:
       type: object
       required: [category, comments]
@@ -583,7 +692,7 @@ components:
         contentType: { type: string }
         category: { type: string }
         comments: { type: string }
-        workflow: { type: string, enum: [right-of-way, fence] }
+        workflow: { type: string, enum: [right-of-way, fence, occupancy-only, pre-application, demolition-entire, demolition-interior, standard-electrical, standard-mechanical] }
         createdAt: { type: string }
     VoiceCapacity:
       type: object

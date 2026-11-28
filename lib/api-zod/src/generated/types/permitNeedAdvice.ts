@@ -15,7 +15,7 @@ export interface PermitNeedAdvice {
      */
   answer: string;
   outcome: PermitNeedAdviceOutcome;
-  /** @maxItems 4 */
+  /** @maxItems 10 */
   recommendations: PermitNeedRecommendation[];
   /** @maxLength 1200 */
   projectSummary: string;

@@ -102,7 +102,7 @@ function FenceIntake({ m }: { m: DocumentManager }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5">
           <div>
             <p className="text-[26px] font-bold leading-none tracking-tight">OneStop<span className="text-sidebar-primary">PGH</span></p>
-            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-sidebar-foreground/60">EZ Building / EZ Permit practice</p>
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-sidebar-foreground/60">EZ Building practice</p>
           </div>
           <div className="no-print flex min-w-0 max-w-full flex-wrap items-center gap-2 text-[13px]">
             <span className="mr-2 flex items-center gap-1.5 text-sidebar-foreground/70" data-testid="status-fence-saved">
@@ -110,7 +110,7 @@ function FenceIntake({ m }: { m: DocumentManager }) {
               {store.error ? "Browser save failed" : `Saved in this browser only · ${userId ? "your account" : "guest"}`}
             </span>
             <SimulatorSwitcher current="fence" />
-            <ResetApplication application="EZ Building / EZ Permit" disabled={helpOpen}
+            <ResetApplication application="EZ Building" disabled={helpOpen}
               onReset={() => { setDraft(EMPTY_FENCE); go(0); }} />
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-fence-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
           </div>
