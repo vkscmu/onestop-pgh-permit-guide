@@ -1,0 +1,92 @@
+# OneStopPGH Permit Practice Guide
+
+A practice space where Pittsburgh residents rehearse City permit applications with typed and voice help, then copy their answers into the official OneStopPGH portal themselves. Nothing is filed, paid or verified.
+
+- `artifacts/permit-guide` — Next.js resident app
+- `artifacts/api-server` — Django API (served under `/api`)
+- `lib/` — OpenAPI contract, generated client, shared workflow definitions
+
+Project context for AI coding assistants and contributors is in [`CLAUDE.md`](CLAUDE.md).
+
+## Run it on your laptop (macOS or Linux)
+
+### 1. Install the tools
+
+| Tool | Version | Install |
+| --- | --- | --- |
+| Node.js | 24 (`.nvmrc`) | `nvm install` (or fnm / volta) |
+| pnpm | 10.26.1 (`packageManager` in `package.json`) | `corepack enable` |
+| Python | 3.13 (`.python-version`) | uv installs it for you; pyenv also works |
+| uv | recent (0.13 is used on Replit) | `curl -LsSf https://astral.sh/uv/install.sh \| sh` or `brew install uv` |
+| PostgreSQL | 16 | see step 3 |
+
+### 2. Install dependencies
+
+```sh
+git clone <repo-url> onestop-pgh-permit-guide
+cd onestop-pgh-permit-guide
+pnpm bootstrap          # pnpm install + uv sync (creates artifacts/api-server/.venv)
+cp .env.example .env    # every setting is listed and commented; blank = default
+```
+
+### 3. Set up a database
+
+The app runs on PostgreSQL. (A blank `DATABASE_URL` falls back to a SQLite file, which is fine for a quick look, but voice capacity, upload limits and first-project creation rely on PostgreSQL row locks, and their tests fail on SQLite.)
+
+**Local PostgreSQL**
+
+```sh
+# macOS
+brew install postgresql@16 && brew services start postgresql@16
+createdb permitguide
+# Linux (Debian/Ubuntu)
+sudo apt install postgresql && sudo -u postgres createuser -s "$USER" && createdb permitguide
+```
+
+Then in `.env`: `DATABASE_URL=postgres://localhost:5432/permitguide` (add `USER:PASSWORD@` if your server needs them).
+
+**Hosted (e.g. Supabase)** — create a project, copy its PostgreSQL connection string (the project's **Connect** dialog), and set `DATABASE_URL=postgres://...?sslmode=require`. The test suite creates and drops a `test_<name>` database next to it, so the user must be allowed to create databases; if your host does not allow that, run tests against a local PostgreSQL.
+
+`pnpm dev` applies Django migrations on start. Create an admin account (Django admin at `/api/admin/`) with:
+
+```sh
+cd artifacts/api-server && DEBUG=True .venv/bin/python manage.py createsuperuser
+```
+
+**Optional: bring over the pilot data from Replit.** In the Replit Shell, dump the development database (the `public` schema holds everything this app uses):
+
+```sh
+pg_dump --no-owner --no-acl --schema=public -Fc "$DATABASE_URL" -f pilot.dump
+```
+
+Download `pilot.dump`, then restore it into an empty database and let migrations catch up:
+
+```sh
+createdb permitguide
+pg_restore --no-owner --no-acl -d permitguide pilot.dump     # or -d "$SUPABASE_URL"
+pnpm dev                                                      # runs migrate first
+```
+
+For the published app's data, use the production database's connection string from Replit's database tool instead of `$DATABASE_URL`. The dump contains residents' email addresses and draft answers: keep it private and delete it when you are done. It also contains a few unused tables from the earlier Express version (`permit_drafts`, `users`, `sessions`); they are harmless.
+
+### 4. Run and test
+
+```sh
+pnpm dev     # Django on :8000 + Next.js on :3000 → open http://localhost:3000
+pnpm test    # all offline backend and frontend tests
+pnpm check   # typecheck + lint + tests + an end-to-end check of the /api forwarding
+```
+
+`pnpm dev` forwards `/api` (the permit API, sign-in and the Django admin) from Next.js to Django, so the browser sees one site just as it does when published. Change ports with `PORT` / `API_PORT` in `.env`.
+
+Typed help needs `OPENAI_API_KEY`; voice help needs `ELEVENLABS_API_KEY` from the ElevenLabs account that owns the permit agents; uploads go to `artifacts/api-server/private-documents` unless you choose S3 or Google Cloud Storage. For Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and register `http://localhost:3000/api/accounts/google/login/callback/` as an authorized redirect URI. Everything else works without keys.
+
+## What stays on Replit
+
+- The Replit copy keeps running and publishing as before (`.replit`, `artifacts/*/.replit-artifact`, `replit.md`, `scripts/post-merge.sh`). It does not need a `.env`.
+- The source PDFs and screenshots in the Replit workspace's `attached_assets/` (about 41 MB) are not in git and never were. Download them from Replit if you want them locally.
+- `artifacts/api-server/legacy-exports/` (a one-time reference export of drafts from the retired Express API) is gitignored because it holds resident answers.
+
+## Other branches
+
+The GitHub branch **`express-vite`** keeps the original Express + Vite version of the app, from before the move to Django and Next.js. Check it out if you want to continue on that stack; `main` is the Django + Next.js version.

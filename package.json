@@ -3,7 +3,12 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "test:intake": "pnpm --filter @workspace/permit-guide test && pnpm --filter @workspace/api-server test",
+    "bootstrap": "pnpm install && cd artifacts/api-server && uv sync",
+    "dev": "node scripts/local/dev.mjs",
+    "test": "node scripts/local/test.mjs",
+    "test:intake": "node scripts/local/test.mjs",
+    "check:proxy": "node scripts/local/proxy-check.mjs",
+    "check": "pnpm run typecheck && pnpm --filter @workspace/permit-guide run lint && node scripts/local/test.mjs && node scripts/local/proxy-check.mjs",
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
@@ -16,5 +21,10 @@
   "devDependencies": {
     "prettier": "^3.9.10",
     "typescript": "~5.9.3"
+  },
+  "packageManager": "pnpm@10.26.1",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=10.26.1 <11"
   }
 }

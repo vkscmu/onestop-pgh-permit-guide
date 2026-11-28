@@ -9,6 +9,7 @@ out-tsc
 .expo
 .expo-shared
 .next
+.next-*
 .turbo
 .svelte-kit
 .nuxt
@@ -54,3 +55,9 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Local development (see README)
+.env
+.env.*
+!.env.example
+.venv/

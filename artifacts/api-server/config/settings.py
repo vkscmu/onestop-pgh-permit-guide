@@ -26,6 +26,32 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env")
 
+
+def _read_repo_env(path: Path) -> None:
+    """Load the monorepo's root .env (local development; Replit has none).
+
+    Real environment variables and this app's own .env win. Blank entries such
+    as `OPENAI_API_KEY=` mean "use the default", so they are skipped rather
+    than set to an empty string.
+    """
+    if not path.is_file():
+        return
+    import os
+
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.removeprefix("export ").partition("=")
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        if key and value:
+            os.environ.setdefault(key, value)
+
+
+_read_repo_env(BASE_DIR.parent.parent / ".env")
+
 # --------------------------------------------------------------------------
 # Project identity
 #
@@ -70,6 +96,13 @@ REPLIT_HOSTS = [
     if h.strip()
 ]
 ALLOWED_HOSTS += [h for h in REPLIT_HOSTS if h not in ALLOWED_HOSTS]
+
+# `pnpm dev` runs Django on 127.0.0.1 behind the Next.js /api forwarding, which
+# sends the browser's host as X-Forwarded-Host. Trusting it makes absolute URLs
+# (Google's OAuth redirect_uri, allauth links) use http://localhost:3000, where
+# the session cookie lives. Only the local runner turns this on; leave it off
+# wherever clients can reach Django directly.
+USE_X_FORWARDED_HOST = env.bool("USE_X_FORWARDED_HOST", default=False)
 
 ROOT_URLCONF = "config.urls"
 # Move the admin off the default path in production by setting ADMIN_URL.

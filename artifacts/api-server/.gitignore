@@ -35,3 +35,4 @@ server.err
 
 # One-time export of retired Express drafts (may contain resident answers)
 /legacy-exports/
+/private-documents/
