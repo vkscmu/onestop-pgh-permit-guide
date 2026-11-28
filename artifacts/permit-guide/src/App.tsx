@@ -8,6 +8,7 @@ import Home from '@/pages/home';
 import FencePage from '@/pages/fence';
 import EzPage from '@/pages/ez';
 import Landing from '@/pages/landing';
+import OperatorVoicePage from '@/pages/operator-voice';
 import {
   Route,
   Switch,
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/right-of-way" component={Home} />
         <Route path="/ez-mechanical">{() => <EzPage key="mechanical" trade="mechanical" />}</Route>
         <Route path="/ez-electrical">{() => <EzPage key="electrical" trade="electrical" />}</Route>
+        <Route path="/operator/voice" component={OperatorVoicePage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
@@ -42,6 +44,7 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   "/fence": { title: "OneStopPGH EZ Building / EZ Permit · Proof of concept", description: "Prepare a generic building permit practice draft with project-specific questions. No eligibility verification, City submission or payment." },
   "/right-of-way": { title: "OneStopPGH Right-of-Way Guide · Proof of concept", description: "Draft a Pittsburgh right-of-way request with contextual guidance. Not an official City application." },
   "/ez-mechanical": { title: "OneStopPGH EZ Mechanical Simulator · Proof of concept", description: "Practice the captured EZ Mechanical permit questions: eligibility, work scope and license selection. Never filed or paid." },
+  "/operator/voice": { title: "OneStopPGH · Pilot voice capacity (operators)", description: "Operator-only aggregate voice capacity for the permit practice pilot." },
   "/ez-electrical": { title: "OneStopPGH EZ Electrical Simulator · Proof of concept", description: "Practice the captured EZ Electrical permit questions, including SPID and self-performance. Never filed or paid." },
 };
 

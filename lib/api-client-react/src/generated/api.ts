@@ -46,6 +46,7 @@ import type {
   ProjectDraftRename,
   SavePermitDraftParams,
   VoiceAnswer,
+  VoiceCapacity,
   VoiceExtractionInput,
   VoiceSession
 } from './api.schemas';
@@ -1534,6 +1535,80 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getExtractVoiceFieldsMutationOptions(options));
     }
+
+export const getGetVoiceCapacityUrl = () => {
+
+
+
+
+  return `/api/operator/voice-capacity`
+}
+
+/**
+ * Operator-only aggregate voice quota usage, rejections and provider failures. Never includes resident identities, transcripts or signed URLs. Operators are listed by account ID in VOICE_OPERATOR_IDS.
+ */
+export const getVoiceCapacity = async ( options?: Parameters<typeof customFetch>[1]): Promise<VoiceCapacity> => {
+
+  return customFetch<VoiceCapacity>(getGetVoiceCapacityUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVoiceCapacityQueryKey = () => {
+    return [
+    `/api/operator/voice-capacity`
+    ] as const;
+    }
+
+
+export const getGetVoiceCapacityQueryOptions = <TData = Awaited<ReturnType<typeof getVoiceCapacity>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVoiceCapacity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVoiceCapacityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVoiceCapacity>>> = ({ signal }) => getVoiceCapacity({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVoiceCapacity>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVoiceCapacityQueryResult = NonNullable<Awaited<ReturnType<typeof getVoiceCapacity>>>
+export type GetVoiceCapacityQueryError = ErrorType<void>
+
+
+
+export function useGetVoiceCapacity<TData = Awaited<ReturnType<typeof getVoiceCapacity>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVoiceCapacity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVoiceCapacityQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getLookupLocationUrl = () => {
 

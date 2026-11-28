@@ -264,6 +264,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceAnswer"
+  /operator/voice-capacity:
+    get:
+      operationId: getVoiceCapacity
+      description: Operator-only aggregate voice quota usage, rejections and provider failures. Never includes resident identities, transcripts or signed URLs. Operators are listed by account ID in VOICE_OPERATOR_IDS.
+      responses:
+        "200":
+          description: Rolling capacity by voice operation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VoiceCapacity" }
+        "401": { description: Login required }
+        "403": { description: Account is not a pilot operator; body includes the caller's own accountId }
+        "503": { description: Capacity data unavailable }
   /intake/location:
     post:
       operationId: lookupLocation
@@ -499,6 +512,74 @@ components:
         comments: { type: string }
         workflow: { type: string, enum: [right-of-way, fence] }
         createdAt: { type: string }
+    VoiceCapacity:
+      type: object
+      required: [generatedAt, lowCapacityShare, operations]
+      properties:
+        generatedAt: { type: string }
+        lowCapacityShare: { type: number }
+        operations:
+          type: array
+          items: { $ref: "#/components/schemas/VoiceOperationCapacity" }
+    VoiceOperationCapacity:
+      type: object
+      required: [kind, status, limits, usedLast24h, availableLast24h, activeReservations, concurrentAvailable, nextDailyRecoveryAt, nextConcurrentRecoveryAt, localLimits, providerFailures, hourly]
+      properties:
+        kind: { type: string, enum: [session, extract] }
+        status: { type: string, enum: [available, busy, low, exhausted] }
+        limits:
+          type: object
+          required: [pilotDaily, residentDaily, concurrent, reservationSeconds]
+          properties:
+            pilotDaily: { type: integer }
+            residentDaily: { type: integer }
+            concurrent: { type: integer }
+            reservationSeconds: { type: integer }
+        usedLast24h: { type: integer }
+        availableLast24h: { type: integer }
+        activeReservations: { type: integer }
+        concurrentAvailable: { type: integer }
+        nextDailyRecoveryAt: { type: [string, "null"] }
+        nextConcurrentRecoveryAt: { type: [string, "null"] }
+        localLimits:
+          type: object
+          required: [last24h, lastHour, lastAt]
+          properties:
+            last24h: { $ref: "#/components/schemas/VoiceLocalLimitCounts" }
+            lastHour: { $ref: "#/components/schemas/VoiceLocalLimitCounts" }
+            lastAt: { type: [string, "null"] }
+        providerFailures:
+          type: object
+          required: [last24h, lastHour, lastAt]
+          properties:
+            last24h: { $ref: "#/components/schemas/VoiceProviderFailureCounts" }
+            lastHour: { $ref: "#/components/schemas/VoiceProviderFailureCounts" }
+            lastAt: { type: [string, "null"] }
+        hourly:
+          type: array
+          items:
+            type: object
+            required: [hourStart, used, localLimits, providerFailures]
+            properties:
+              hourStart: { type: string }
+              used: { type: integer }
+              localLimits: { type: integer }
+              providerFailures: { type: integer }
+    VoiceLocalLimitCounts:
+      type: object
+      required: [pilot_daily, pilot_concurrent, resident_daily, resident_active]
+      properties:
+        pilot_daily: { type: integer }
+        pilot_concurrent: { type: integer }
+        resident_daily: { type: integer }
+        resident_active: { type: integer }
+    VoiceProviderFailureCounts:
+      type: object
+      required: [provider_rate_limited, provider_error, provider_timeout]
+      properties:
+        provider_rate_limited: { type: integer }
+        provider_error: { type: integer }
+        provider_timeout: { type: integer }
     VoiceSession:
       type: object
       required: [signedUrl]

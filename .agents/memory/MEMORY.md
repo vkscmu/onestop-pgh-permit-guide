@@ -6,6 +6,6 @@
 - [EZ capture examples](ez-captures.md) — user-entered examples only exposed fields; do not turn them into defaults or rules, or invent uncaptured Finish pages.
 - [Reference handoff](reference-handoff.md) — PDF/JSON help residents copy answers into the official portal; they are not a confirmed City import or submission.
 - [Merged dependency synchronization](merged-dependencies.md) — installed packages may lag behind a merged lockfile; sync before diagnosing generated-validator incompatibilities.
-- [Voice pilot controls](voice-pilot-controls.md) — voice-only login and conservative reservations protect credits without gating form access.
+- [Voice pilot controls](voice-pilot-controls.md) — voice-only login, conservative reservations, and identity-free operator capacity monitoring.
 - [Publishing dependency checks](publishing-dependencies.md) — publishing checks tooling dependencies too; fix the full locked dependency tree without weakening the gate.
 - [Git synchronization](git-sync.md) — matching code does not imply matching history; preserve remote-only commits when pushing workspace changes.

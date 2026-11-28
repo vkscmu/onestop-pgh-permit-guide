@@ -202,6 +202,88 @@ export interface PermitDocument {
   createdAt: string;
 }
 
+export type VoiceOperationCapacityKind = typeof VoiceOperationCapacityKind[keyof typeof VoiceOperationCapacityKind];
+
+
+export const VoiceOperationCapacityKind = {
+  session: 'session',
+  extract: 'extract',
+} as const;
+
+export type VoiceOperationCapacityStatus = typeof VoiceOperationCapacityStatus[keyof typeof VoiceOperationCapacityStatus];
+
+
+export const VoiceOperationCapacityStatus = {
+  available: 'available',
+  busy: 'busy',
+  low: 'low',
+  exhausted: 'exhausted',
+} as const;
+
+export interface VoiceLocalLimitCounts {
+  pilot_daily: number;
+  pilot_concurrent: number;
+  resident_daily: number;
+  resident_active: number;
+}
+
+export interface VoiceProviderFailureCounts {
+  provider_rate_limited: number;
+  provider_error: number;
+  provider_timeout: number;
+}
+
+export type VoiceOperationCapacityLimits = {
+  pilotDaily: number;
+  residentDaily: number;
+  concurrent: number;
+  reservationSeconds: number;
+};
+
+export type VoiceOperationCapacityLocalLimits = {
+  last24h: VoiceLocalLimitCounts;
+  lastHour: VoiceLocalLimitCounts;
+  /** @nullable */
+  lastAt: string | null;
+};
+
+export type VoiceOperationCapacityProviderFailures = {
+  last24h: VoiceProviderFailureCounts;
+  lastHour: VoiceProviderFailureCounts;
+  /** @nullable */
+  lastAt: string | null;
+};
+
+export type VoiceOperationCapacityHourlyItem = {
+  hourStart: string;
+  used: number;
+  localLimits: number;
+  providerFailures: number;
+};
+
+export interface VoiceOperationCapacity {
+  kind: VoiceOperationCapacityKind;
+  status: VoiceOperationCapacityStatus;
+  limits: VoiceOperationCapacityLimits;
+  usedLast24h: number;
+  availableLast24h: number;
+  activeReservations: number;
+  concurrentAvailable: number;
+  /** @nullable */
+  nextDailyRecoveryAt: string | null;
+  /** @nullable */
+  nextConcurrentRecoveryAt: string | null;
+  localLimits: VoiceOperationCapacityLocalLimits;
+  providerFailures: VoiceOperationCapacityProviderFailures;
+  hourly: VoiceOperationCapacityHourlyItem[];
+}
+
+export interface VoiceCapacity {
+  generatedAt: string;
+  lowCapacityShare: number;
+  operations: VoiceOperationCapacity[];
+}
+
 export interface VoiceSession {
   signedUrl: string;
 }

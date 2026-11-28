@@ -43,5 +43,29 @@ No transcripts, audio, provider credentials, or signed URLs are stored there.
 Expired usage is pruned during admission. Existing transcript storage in the
 browser is unchanged.
 
+## Operator capacity view
+
+Operators open `/operator/voice` in the permit guide (API:
+`GET /api/operator/voice-capacity`). Access requires login and an account ID
+listed in the comma-separated `VOICE_OPERATOR_IDS` setting; when it is unset,
+nobody is an operator. A signed-in non-operator sees their own account ID so an
+administrator can add it.
+
+The view shows, per operation: rolling 24-hour usage and remaining pilot total,
+active reservations, when the next daily slot and next concurrent slot return,
+and hourly activity. "Running low" means 20% or less of the pilot total remains.
+It is read-only and does not change any quota.
+
+Rejections are recorded in `voice_events` with only operation, outcome, reason
+and time (no account ID, transcript, audio, or signed URL), kept for 7 days:
+
+- `local_limit`: our admission refused the request before any provider call
+  (`pilot_daily`, `pilot_concurrent`, `resident_daily`, `resident_active`).
+  Pilot-wide reasons win when several apply.
+- `provider_failure`: our limits admitted the request but ElevenLabs/OpenAI then
+  refused (`provider_rate_limited`, HTTP 429), errored (`provider_error`), or
+  timed out (`provider_timeout`). Resident disconnects and storage outages are
+  not counted as provider failures. These attempts still consume quota.
+
 Verification: `pnpm --filter @workspace/api-server run test:voice-budget`.
 These tests use an isolated temporary PostgreSQL schema and no paid provider calls.

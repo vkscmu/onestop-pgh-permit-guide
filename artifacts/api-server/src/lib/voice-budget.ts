@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 
 export type VoiceOperation = "session" | "extract";
+export type VoiceLimitReason = "pilot_daily" | "pilot_concurrent" | "resident_daily" | "resident_active";
+export type VoiceProviderReason = "provider_rate_limited" | "provider_error" | "provider_timeout";
 export class VoiceLimitError extends Error {
-  constructor(public retryAfter: number) {
+  constructor(public retryAfter: number, public reason: VoiceLimitReason = "pilot_daily") {
     super(`The voice pilot has reached a safety limit. Try again in ${Math.ceil(retryAfter / 60)} minute(s). The form and typed help are still available.`);
   }
 }
@@ -18,6 +20,7 @@ export const VOICE_LIMITS = {
 
 export async function reserveVoice(resident: string, kind: VoiceOperation, database = pool) {
   const client = await database.connect();
+  let committed = false;
   try {
     await client.query("BEGIN");
     // All admission checks and inserts share this transaction-scoped lock.
@@ -33,19 +36,28 @@ export async function reserveVoice(resident: string, kind: VoiceOperation, datab
     const active = rows.filter(r => r.lease_until > now);
     const ownActive = active.filter(r => r.resident === resident);
     const waits: number[] = [];
+    const reasons: VoiceLimitReason[] = [];
     const until = (dates: Date[], count: number) => dates.sort((a, b) => +a - +b)[dates.length - count]!.getTime();
-    if (recent.length >= limits.global) waits.push(until(recent.map(r => new Date(+r.created_at + 86400000)), limits.global));
-    if (own.length >= limits.resident) waits.push(until(own.map(r => new Date(+r.created_at + 86400000)), limits.resident));
-    if (active.length >= limits.concurrent) waits.push(until(active.map(r => r.lease_until), limits.concurrent));
-    if (ownActive.length) waits.push(Math.max(...ownActive.map(r => +r.lease_until)));
-    if (waits.length) throw new VoiceLimitError(Math.max(1, Math.ceil((Math.max(...waits) - +now) / 1000)));
+    // Pilot-wide reasons are listed first so operators see shared exhaustion.
+    if (recent.length >= limits.global) { reasons.push("pilot_daily"); waits.push(until(recent.map(r => new Date(+r.created_at + 86400000)), limits.global)); }
+    if (active.length >= limits.concurrent) { reasons.push("pilot_concurrent"); waits.push(until(active.map(r => r.lease_until), limits.concurrent)); }
+    if (own.length >= limits.resident) { reasons.push("resident_daily"); waits.push(until(own.map(r => new Date(+r.created_at + 86400000)), limits.resident)); }
+    if (ownActive.length) { reasons.push("resident_active"); waits.push(Math.max(...ownActive.map(r => +r.lease_until))); }
+    if (waits.length) {
+      // Record the anonymous rejection in the same serialized transaction.
+      await insertVoiceEvent(client, kind, "local_limit", reasons[0]!, now);
+      await client.query("COMMIT");
+      committed = true;
+      throw new VoiceLimitError(Math.max(1, Math.ceil((Math.max(...waits) - +now) / 1000)), reasons[0]);
+    }
     const id = randomUUID();
     await client.query("INSERT INTO voice_usage (id, resident, kind, created_at, lease_until) VALUES ($1,$2,$3,$4,$5)",
       [id, resident, kind, now, new Date(+now + limits.leaseSeconds * 1000)]);
     await client.query("COMMIT");
+    committed = true;
     return id;
   } catch (error) {
-    await client.query("ROLLBACK");
+    if (!committed) await client.query("ROLLBACK");
     throw error;
   } finally { client.release(); }
 }
@@ -53,4 +65,27 @@ export async function reserveVoice(resident: string, kind: VoiceOperation, datab
 export async function releaseVoiceRequest(id: string, database = pool) {
   // Daily usage is deliberately retained, including failed or cancelled work.
   await database.query("UPDATE voice_usage SET lease_until = clock_timestamp() WHERE id = $1 AND kind = 'extract'", [id]);
+}
+
+// Operator events are aggregate-only and kept for one week.
+const EVENT_RETENTION_MS = 7 * 86400000;
+type Queryable = { query: typeof pool.query };
+async function insertVoiceEvent(db: Queryable, kind: VoiceOperation, outcome: "local_limit" | "provider_failure",
+  reason: VoiceLimitReason | VoiceProviderReason, now?: Date) {
+  await db.query("DELETE FROM voice_events WHERE created_at < COALESCE($1::timestamptz, clock_timestamp()) - $2::double precision * interval '1 millisecond'",
+    [now ?? null, EVENT_RETENTION_MS]);
+  await db.query("INSERT INTO voice_events (id, kind, outcome, reason, created_at) VALUES ($1,$2,$3,$4,COALESCE($5::timestamptz, clock_timestamp()))",
+    [randomUUID(), kind, outcome, reason, now ?? null]);
+}
+
+export function providerFailureReason(error: unknown, status?: number): VoiceProviderReason {
+  if (status === 429 || (error as { status?: number } | null)?.status === 429) return "provider_rate_limited";
+  const names = [(error as { name?: string } | null)?.name, (error as object | null)?.constructor?.name];
+  if (names.some(n => n === "TimeoutError" || n === "APIConnectionTimeoutError")) return "provider_timeout";
+  return "provider_error";
+}
+
+/** Best-effort: a monitoring write must never change what the resident sees. */
+export async function recordProviderFailure(kind: VoiceOperation, reason: VoiceProviderReason, database = pool) {
+  await insertVoiceEvent(database, kind, "provider_failure", reason);
 }

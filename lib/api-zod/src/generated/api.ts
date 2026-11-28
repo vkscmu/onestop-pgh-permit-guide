@@ -383,6 +383,65 @@ export const ExtractVoiceFieldsResponse = zod.object({
 })
 
 
+/**
+ * Operator-only aggregate voice quota usage, rejections and provider failures. Never includes resident identities, transcripts or signed URLs. Operators are listed by account ID in VOICE_OPERATOR_IDS.
+ */
+export const GetVoiceCapacityResponse = zod.object({
+  "generatedAt": zod.string(),
+  "lowCapacityShare": zod.number(),
+  "operations": zod.array(zod.object({
+  "kind": zod.enum(['session', 'extract']),
+  "status": zod.enum(['available', 'busy', 'low', 'exhausted']),
+  "limits": zod.object({
+  "pilotDaily": zod.int(),
+  "residentDaily": zod.int(),
+  "concurrent": zod.int(),
+  "reservationSeconds": zod.int()
+}),
+  "usedLast24h": zod.int(),
+  "availableLast24h": zod.int(),
+  "activeReservations": zod.int(),
+  "concurrentAvailable": zod.int(),
+  "nextDailyRecoveryAt": zod.string().nullable(),
+  "nextConcurrentRecoveryAt": zod.string().nullable(),
+  "localLimits": zod.object({
+  "last24h": zod.object({
+  "pilot_daily": zod.int(),
+  "pilot_concurrent": zod.int(),
+  "resident_daily": zod.int(),
+  "resident_active": zod.int()
+}),
+  "lastHour": zod.object({
+  "pilot_daily": zod.int(),
+  "pilot_concurrent": zod.int(),
+  "resident_daily": zod.int(),
+  "resident_active": zod.int()
+}),
+  "lastAt": zod.string().nullable()
+}),
+  "providerFailures": zod.object({
+  "last24h": zod.object({
+  "provider_rate_limited": zod.int(),
+  "provider_error": zod.int(),
+  "provider_timeout": zod.int()
+}),
+  "lastHour": zod.object({
+  "provider_rate_limited": zod.int(),
+  "provider_error": zod.int(),
+  "provider_timeout": zod.int()
+}),
+  "lastAt": zod.string().nullable()
+}),
+  "hourly": zod.array(zod.object({
+  "hourStart": zod.string(),
+  "used": zod.int(),
+  "localLimits": zod.int(),
+  "providerFailures": zod.int()
+}))
+}))
+})
+
+
 export const lookupLocationBodyQueryMin = 3;
 export const lookupLocationBodyQueryMax = 300;
 

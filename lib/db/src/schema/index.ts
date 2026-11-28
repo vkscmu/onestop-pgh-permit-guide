@@ -19,4 +19,4 @@
 
 export * from "./auth";
 export * from "./documents";
-export * from "./voice-usage";
+export * from "./voice-usage";export * from "./voice-events";
