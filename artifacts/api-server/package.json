@@ -12,7 +12,8 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "voice:sync-dates": "esbuild scripts/sync-voice-dates.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/sync-voice-dates.mjs && node dist/sync-voice-dates.mjs",
-    "test:voice-dates": "esbuild tests/voice-dates.test.ts --bundle --platform=node --format=esm --outfile=dist/voice-dates.test.mjs && node --test dist/voice-dates.test.mjs",
+    "test:voice-dates": "esbuild tests/voice-dates.test.ts --bundle --platform=node --format=esm --outfile=dist/voice-dates.test.mjs && node --test dist/voice-dates.test.mjs tests/voice-agent-date-smoke.test.mjs",
+    "test:voice-dates:live": "esbuild tests/voice-date-live-auth.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=dist/voice-date-live-auth.cjs && node tests/voice-agent-date-smoke.mjs",
     "eval:voice-dates": "node tests/voice-date-eval.mjs",
     "test:documents": "esbuild tests/document-files.test.ts --bundle --platform=node --format=esm --external:@google-cloud/storage --outfile=dist/document-files.test.mjs && node --test dist/document-files.test.mjs",
     "test:document-concurrency": "esbuild tests/document-concurrency.test.ts --bundle --platform=node --format=cjs --external:@google-cloud/storage --external:pg-native --outfile=dist/document-concurrency.test.cjs && node --test dist/document-concurrency.test.cjs"

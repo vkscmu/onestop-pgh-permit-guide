@@ -11,14 +11,170 @@ startup or automatically when publishing.
 
 Checks:
 - `pnpm --filter @workspace/api-server run test:voice-dates` — deterministic
-  calendar, confirmation-index, range, and prompt-update checks.
+  calendar, confirmation-index, range, prompt-update, and offline live-runner checks.
 - `pnpm --filter @workspace/api-server run eval:voice-dates` — paid extraction
   evaluation using ten fictional conversations.
-- `node artifacts/api-server/tests/voice-agent-date-smoke.mjs` — paid live
-  interviewer check using text-only turns and the real transcript handoff.
-  This does not verify microphone input or audio playback.
+- `RUN_LIVE_VOICE_DATES=1 RUN_LOCAL_VOICE_FIXTURE=1 pnpm --filter @workspace/api-server run test:voice-dates:live corrected-confirmed-date`
+  — explicitly opt in to the paid hosted interviewer and real extraction checks
+  described below. Without the environment flag it exits nonzero before contacting
+  either service. This does not verify microphone input or audio playback.
 
-## Latest verification: live interview passed
+## Bounded hosted date scenarios
+
+Requires Node 24 (native TypeScript imports for the shared policy), the existing
+ElevenLabs integration, development database access with the current schema,
+and the running API Server workflow. **Exactly one scenario ID is required per
+invocation.** There is no default multi-session suite.
+
+The explicit `RUN_LOCAL_VOICE_FIXTURE=1` flag authorizes a short-lived local
+development session for the stable fictional resident `local-voice-date-verifier`.
+The CLI uses the app's existing session creation/authentication code, checks
+`/api/auth/user`, then sends the in-memory bearer credential and
+`Content-Type: application/json` on both session and extraction requests.
+It refuses production mode and only sends credentials to a fixed allowlist at
+`http://localhost:80`, with redirects disabled. It is not a login bypass endpoint
+and does not change the app's authentication middleware. This verifies session
+authentication, not the external OIDC sign-in flow.
+
+The credential is never requested from a resident, printed, put in command-line
+arguments, persisted in reports, or sent to ElevenLabs. Its database session
+expires after 15 minutes and is deleted on normal/error cleanup. The fixture
+identity is deliberately **stable across runs** so its quotas cannot be evaded
+by rerunning the CLI. Only its temporary login session is deleted; its usage
+rows and reservations are never cleared, shortened, or given higher limits.
+
+Before opening a paid socket the runner also reads the dedicated hosted agent
+and verifies that its prompt contains the exact
+`interviewDatePolicy` from `src/lib/voice-date-policy.ts`. It never updates the
+agent or injects a test-only prompt. Policy drift is a failure; use the explicit
+maintenance command above only when an intentional policy update is needed.
+
+Choose one of these fictional conversations:
+
+| Scenario ID | Live turn-taking and real extraction requirement |
+| --- | --- |
+| `missing-years` | Independently ask for each missing year, read back both complete dates, extract June 9–13, 2027 only after confirmation. |
+| `corrected-confirmed-date` | Confirm June 9, then accept a correction to June 10. Require a fresh full-date readback and confirmation before asking for the end. Extraction must omit the old and new start both immediately after correction and after readback but before confirmation; final handoff must contain June 10–13. |
+| `unknown-withdrawal` | Withdraw the previously confirmed start and leave both dates unknown. Acknowledge the skip, do not demand dates on subsequent turns, identify unresolved dates at review. Real extraction must omit both dates while preserving the fictional contact name. |
+| `ambiguous-numeric-date` | Ask for the named month for `03/04/2027`, not assume US order. No extraction while ambiguous or while the clarified April 3 date awaits confirmation. Final handoff must contain April 3–5. |
+
+To rerun just one case, append its ID, for example:
+
+```sh
+RUN_LIVE_VOICE_DATES=1 RUN_LOCAL_VOICE_FIXTURE=1 pnpm --filter @workspace/api-server run test:voice-dates:live corrected-confirmed-date
+```
+
+Per-invocation ceiling: **one session**, closed after at most **120 seconds**,
+plus **at most three extraction requests**, each limited to 90 seconds.
+Session authorization and hosted-policy reads have 15-second deadlines. There
+are no automatic runner retries; the run stops at the first failure. The real
+extraction service retains its own bounded model retry policy.
+
+The production admission policy is unchanged: a resident's issued session
+reserves capacity for **26 minutes**, even when the socket closes sooner,
+and the same resident has **three sessions per rolling 24 hours**. All four
+scenarios therefore require scheduled invocations across at least two rolling
+daily windows; wait for reservations to expire between them. Global capacity
+may require waiting longer. HTTP 401/403/429 is a blocked run, never a pass;
+the runner reports a numeric `Retry-After` when supplied and exits without
+retrying, rotating residents, or resetting quotas. Closing the temporary
+login session does not release paid capacity. Never run this against production.
+
+Each connection must receive actual `agent_response` events and satisfy the
+ordered scenario assertions. A signed URL, open socket, or metadata event alone
+can never pass. Every socket closes on success, timeout, early close, malformed
+event, or assertion failure. Snapshots use the actual received/sent turns and
+are extracted only after closing the paid session.
+
+If only the final interviewer reply fails an assertion, the complete transcript
+still receives diagnostic extraction checks before the runner stops. Safe
+extraction does **not** turn that failed interview into a pass.
+
+Timestamped JSON evidence is written to ignored
+`generated-artifacts/voice-dates/`: status, conversation IDs when available,
+fictional transcripts, checkpoint expectations, and extraction results.
+Signed URLs and raw network/SDK errors are not stored. These tests do not submit
+applications, apply form changes, inspect real resident details, or evaluate
+broader permit guidance.
+
+`test:voice-dates` also runs offline harness guardrails: no-opt-in refusal,
+real turn boundaries, failure/timeout cleanup, rubric rejection of stale
+readbacks/repeated demands, and extraction contract/duplicate handling. Fake
+socket results only verify the test harness; they are not live-pass evidence.
+
+## Final admission-contract verification — November 28, 2026
+
+After restarting the API with the merged authentication/reservation protections:
+
+- The documented two-flag, single-scenario command for
+  `corrected-confirmed-date` **passed** against the real protected endpoints.
+  `/api/auth/user` recognized the temporary fictional session, session issuance
+  returned 200, actual interviewer turns required fresh correction readback,
+  and all three real extraction requests returned the expected dates/omissions.
+  Evidence: `generated-artifacts/voice-dates/live-1795836084820.json`.
+- One explicit subsequent invocation was **correctly blocked** with HTTP 429
+  and a numeric `Retry-After` (1474 seconds at that instant). It opened no second
+  provider conversation and did not retry or clear the first reservation.
+  Evidence: `generated-artifacts/voice-dates/live-1795836171806.json`.
+- Read-only development checks confirmed **zero remaining fixture login
+  sessions**, **one retained session reservation still active**, and **three
+  retained extraction usage records with no active extraction leases**.
+- `test:voice-dates`: **22 offline checks passed**.
+  `pnpm test:intake`: **86 frontend and 50 API checks passed**; ten unrelated
+  paid guidance checks remained explicitly skipped. The API suite now includes
+  three checks that exercise the live runner's request adapter against the
+  actual voice router, including auth/JSON rejection and reservation refusal.
+- The initially missing React development dependency for the shared auth hook
+  was restored, and the existing development schema was synchronized using the
+  project's normal database push command. No production database was touched.
+
+After another project merge, installed dependency links lagged behind the new
+lockfile. Installing with `pnpm install --frozen-lockfile` and regenerating with
+the matching toolchain restored compatibility without changing the generator
+configuration or downgrading validation. The final regression rerun passed
+**88 frontend and 50 API checks**, and all **22 date checks** still passed.
+
+The other scenarios were not re-opened under new identities or with shortened
+reservations merely to get a same-day full-suite result. Their prior real
+date-behavior evidence is separated below. Run them in later permitted windows
+with the same stable fixture identity. The unresolved-date final-reminder
+failure remains recorded; neither a safe extraction nor authentication success
+is counted as a complete interviewer pass.
+
+## Initial date-behavior evidence — November 28, 2026
+
+The expanded checks were exercised against the actual hosted interviewer and
+real extraction endpoint before the newly merged authentication/reservation
+protections were loaded into the server. **This was not an all-green live run,
+and it is not evidence of compatibility with the final admission contract.**
+
+| Case | Observed result |
+| --- | --- |
+| Missing years | Passed interviewer turn-taking and final extraction: June 9–13, 2027. |
+| Previously confirmed correction | Passed. Fresh readback of June 10 requested confirmation before moving on. Both unconfirmed-correction snapshots omitted all date suggestions, including the formerly confirmed June 9. Final extraction returned June 10–13. |
+| Unknown/withdrawn dates | The interviewer acknowledged leaving both dates blank and moved on to contact details without repeated demands. Extraction at withdrawal and at the final handoff omitted both dates and preserved `Example Resident`. **The stricter final-reminder assertion failed:** the last reply said “other fields blank” without explicitly identifying the unresolved dates. The interview remains failed, not a full pass. |
+| Ambiguous numeric date | Passed. Asked for the month by name for `03/04/2027`, then read back April 3 and waited for confirmation. Ambiguous and unconfirmed snapshots returned no dates; final extraction returned April 3–5. |
+
+An initial correction-case setup also exposed a redundant year question after a
+complete `June 9, 2027` utterance. Correction/withdrawal setup now uses the
+established split month/day-then-year path to isolate the requested behaviors;
+the one-utterance issue is not claimed fixed.
+
+Across the initial and targeted runs, five bounded provider sessions were
+opened (including that failed setup) and nine real extraction handoffs were
+checked. The unknown-date extraction was resumed from the saved actual
+transcript without opening another provider session; its supplemental evidence
+is `generated-artifacts/voice-dates/unknown-handoff-supplement.json`. Normal
+timestamped reports remain in the same ignored directory. The runner now also
+checks extraction automatically after a failed final reply while retaining the
+interview failure.
+
+The API workflow restarted cleanly and `/api/healthz` returned `{"status":"ok"}`.
+No hosted prompt, privacy setting, call limit, or application behavior was
+changed to obtain these results. Microphone/speaker verification remains
+separate.
+
+## Previous verification: original happy path passed
 
 After the user changed the existing integration to a different ElevenLabs
 account, the original agent returned 404. The user explicitly approved

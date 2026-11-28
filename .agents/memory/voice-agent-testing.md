@@ -32,3 +32,14 @@ Its unrelated existing agents must not be repurposed.
 **How to apply:** Keep permit interviewing separate from the account's
 other agents. Account changes require checking access to the dedicated
 agent, not assuming a valid integration key migrates agent resources.
+
+Keep live verification read-only with respect to hosted interviewer settings.
+A request to extend verification is not a request to update the hosted prompt
+until a run passes.
+
+**Why:** Verification must preserve evidence of the interviewer's actual
+behavior, including failures outside the primary happy path.
+
+**How to apply:** Retain failing behavioral assertions and distinguish safe
+extraction from a fully passing interview. Report observed gaps rather than
+silently synchronizing or overriding the hosted prompt.
