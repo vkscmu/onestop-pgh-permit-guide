@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { matchesSignature, validFileName, MAX_BYTES } from "../src/lib/document-files";
 import { RequestDocumentUploadBody } from "@workspace/api-zod";
+import { validDocumentType } from "../src/lib/fence-context";
 
 test("upload metadata bounds and categories", () => {
   const valid = { name: "site.pdf", size: MAX_BYTES, contentType: "application/pdf", category: "Site plan" };
@@ -10,7 +11,11 @@ test("upload metadata bounds and categories", () => {
     assert.equal(RequestDocumentUploadBody.safeParse({ ...valid, size }).success, false);
   }
   assert.equal(RequestDocumentUploadBody.safeParse({ ...valid, contentType: "text/html" }).success, false);
-  assert.equal(RequestDocumentUploadBody.safeParse({ ...valid, category: "Invented" }).success, false);
+  assert.equal(validDocumentType("Invented", "right-of-way"), false);
+  assert.equal(validDocumentType("Scaled Site Plan (required) / Scaled Site Plan (required)", "fence"), true);
+  assert.equal(validDocumentType("Site plan", "fence"), false);
+  assert.equal(RequestDocumentUploadBody.safeParse({ ...valid, comments: "x".repeat(2001) }).success, false);
+  assert.equal(RequestDocumentUploadBody.safeParse({ ...valid, category: "x".repeat(201) }).success, false);
 });
 test("filenames cannot masquerade as supported types or inject paths/headers", () => {
   assert.equal(validFileName("site.PDF", "application/pdf"), true);

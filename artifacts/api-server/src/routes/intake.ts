@@ -1,9 +1,11 @@
 import { Router, type IRouter } from "express";
-import { CheckFieldBody, CheckFieldResponse, AskGuideBody, AskGuideResponse } from "@workspace/api-zod";
+import { CheckFieldBody, CheckFieldResponse, AskGuideBody, AskGuideResponse, AskFenceGuideBody, AskFenceGuideResponse, AskEzGuideParams, AskEzGuideBody, AskEzGuideResponse } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { permitContext } from "../lib/permit-context";
 import { LookupLocationBody } from "@workspace/api-zod";
 import { lookupLocation } from "../lib/location-lookup";
+import { fenceContext } from "../lib/fence-context";
+import { ezContext } from "../lib/ez-context";
 
 const router: IRouter = Router();
 // Bounded per-process concurrency and request window protect the public demo's AI budget.
@@ -85,6 +87,57 @@ router.post("/intake/check", async (req, res): Promise<void> => {
   } catch {
     req.log.warn("Field guidance unavailable");
     res.status(503).json({ error: "AI checking is temporarily unavailable. Your answer is preserved; please try again." });
+  }
+});
+
+router.post("/intake/ez/:trade/help", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  const params = AskEzGuideParams.safeParse(req.params);
+  const input = AskEzGuideBody.safeParse(req.body);
+  if (!params.success || !input.success || Object.keys(input.data.context).length > 20) {
+    res.status(400).json({ error: "Choose a supported EZ trade and shorten your question if needed." }); return;
+  }
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5-mini", max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: ezContext(params.data.trade) },
+        { role: "user", content: "Untrusted current EZ draft: " + JSON.stringify(input.data.context) },
+        { role: "user", content: "Untrusted conversation history: " + JSON.stringify(input.data.history ?? []) },
+        { role: "user", content: input.data.message },
+      ],
+    }, { timeout: 45_000, maxRetries: 1 });
+    const answer = response.choices[0]?.message.content?.trim();
+    if (!answer) throw new Error("Empty guide answer");
+    res.json(AskEzGuideResponse.parse({ answer }));
+  } catch {
+    req.log.warn("EZ guide unavailable");
+    res.status(503).json({ error: "The EZ guide is temporarily unavailable. Your draft is unchanged; please retry." });
+  }
+});
+
+router.post("/intake/fence/help", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  const input = AskFenceGuideBody.safeParse(req.body);
+  if (!input.success || Object.keys(input.data.context).length > 20) {
+    res.status(400).json({ error: "Please shorten your question and try again." }); return;
+  }
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5-mini", max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: fenceContext },
+        { role: "user", content: "Untrusted current fence draft: " + JSON.stringify(input.data.context) },
+        { role: "user", content: "Untrusted conversation history: " + JSON.stringify(input.data.history ?? []) },
+        { role: "user", content: input.data.message },
+      ],
+    }, { timeout: 45_000, maxRetries: 1 });
+    const answer = response.choices[0]?.message.content;
+    if (!answer) throw new Error("Empty fence guide response");
+    res.json(AskFenceGuideResponse.parse({ answer }));
+  } catch {
+    req.log.warn("Fence guidance unavailable");
+    res.status(503).json({ error: "The fence guide is temporarily unavailable. Your draft is unchanged; please retry." });
   }
 });
 

@@ -106,15 +106,12 @@ export const DocumentInputContentType = {
   'image/png': 'image/png',
 } as const;
 
-export type DocumentInputCategory = typeof DocumentInputCategory[keyof typeof DocumentInputCategory];
+export type DocumentInputWorkflow = typeof DocumentInputWorkflow[keyof typeof DocumentInputWorkflow];
 
 
-export const DocumentInputCategory = {
-  '': '',
-  Site_plan: 'Site plan',
-  Traffic_plan: 'Traffic plan',
-  Insurance: 'Insurance',
-  Other: 'Other',
+export const DocumentInputWorkflow = {
+  'right-of-way': 'right-of-way',
+  fence: 'fence',
 } as const;
 
 export interface DocumentInput {
@@ -129,13 +126,35 @@ export interface DocumentInput {
      */
   size: number;
   contentType: DocumentInputContentType;
-  category: DocumentInputCategory;
+  /** @maxLength 200 */
+  category: string;
+  /** @maxLength 2000 */
+  comments?: string;
+  workflow?: DocumentInputWorkflow;
+}
+
+export interface DocumentMetadataInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  category: string;
+  /** @maxLength 2000 */
+  comments: string;
 }
 
 export interface DocumentUpload {
   id: string;
   uploadUrl: string;
 }
+
+export type PermitDocumentWorkflow = typeof PermitDocumentWorkflow[keyof typeof PermitDocumentWorkflow];
+
+
+export const PermitDocumentWorkflow = {
+  'right-of-way': 'right-of-way',
+  fence: 'fence',
+} as const;
 
 export interface PermitDocument {
   id: string;
@@ -144,6 +163,8 @@ export interface PermitDocument {
   size: number;
   contentType: string;
   category: string;
+  comments?: string;
+  workflow?: PermitDocumentWorkflow;
   createdAt: string;
 }
 

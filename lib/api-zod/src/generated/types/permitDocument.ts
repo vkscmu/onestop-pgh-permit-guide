@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { PermitDocumentWorkflow } from './permitDocumentWorkflow';
 
 export interface PermitDocument {
   id: string;
@@ -13,5 +14,7 @@ export interface PermitDocument {
   size: number;
   contentType: string;
   category: string;
+  comments?: string;
+  workflow?: PermitDocumentWorkflow;
   createdAt: string;
 }

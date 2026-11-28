@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, FileText, Mail, MessageCircleQuestion, Pencil, Printer, RotateCcw, ShieldAlert } from "lucide-react";
+import { SimulatorSwitcher } from "@/components/simulator-switcher";
+import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, Mail, MessageCircleQuestion, Pencil, Printer, RotateCcw, ShieldAlert } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
@@ -18,6 +19,8 @@ import {
   type Draft, type FieldKey, isVisible, localError, missingFields, stepOf,
 } from "@/lib/intake";
 import { cn } from "@/lib/utils";
+import { buildRowReference } from "@/lib/reference-export";
+import { ReferenceDownloads } from "@/components/reference-downloads";
 
 import { LocationLookup, LocationStatus, type LocationSelection } from "@/components/location-lookup";
 
@@ -78,16 +81,11 @@ function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
     const fresh = { ...EMPTY_DRAFT };
     draftRef.current = fresh; setDraft(fresh); setLocation(null); setAck(false); setDoneAt(null); setTouched(new Set()); resetChecks(); go(0);
   };
-  const download = () => {
-    if (documents.auth.isLoading || (documents.auth.user && (documents.query.isPending || documents.query.isError || documents.busy))) {
-      window.alert("Please wait for documents to finish loading or uploading before downloading the draft. If loading failed, retry the document list."); return;
-    }
-    const copy = account.choice?.browser ?? account.value;
-    const blob = new Blob([JSON.stringify({ notice: "Proof of concept draft. NOT submitted to the City of Pittsburgh. Not an official application. County record selection is not permit approval.", savedAt: new Date().toISOString(), completedAt: copy.doneAt, fields: copy.draft, attachments: documents.documents, countyRecordSelection: copy.location }, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = "onestoppgh-demo-draft.json"; a.click();
-    URL.revokeObjectURL(url);
-  };
+  const documentsStatus = !documents.auth.user ? "guest" as const : documents.query.isError ? "unavailable" as const : (documents.query.isSuccess && !documents.busy) ? "loaded" as const : "loading" as const;
+  const packet = buildRowReference(draft, documents.documents.map(d => ({ name: d.name, size: d.size, category: d.category, comments: d.comments ?? undefined })), { location, acknowledged: ack, completedAt: doneAt, documentsStatus });
+  const exportBusy = documentsStatus === "loading" || account.blocked;
+  const exportReason = exportBusy ? "Wait for your draft and private attachments to finish loading or uploading." : undefined;
+  const exportsNode = (compact?: boolean) => <ReferenceDownloads packet={packet} compact={compact} disabled={exportBusy} disabledReason={exportReason} />;
   const progress = doneAt ? 100 : (step / (STEPS.length - 1)) * 100;
 
   return (
@@ -104,11 +102,12 @@ function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
             <p className="text-[26px] font-bold leading-none tracking-tight">OneStop<span className="text-sidebar-primary">PGH</span></p>
             <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-sidebar-foreground/60">Right-of-way permit guide</p>
           </div>
-          <div className="no-print flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="no-print flex min-w-0 max-w-full flex-wrap items-center gap-2 text-[13px]">
             <span className="mr-2 flex items-center gap-1.5 text-sidebar-foreground/70" data-testid="status-saved">
               <span className="h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
               {documents.auth.user ? account.error ? "Account save needs attention" : account.blocked ? "Loading account draft" : account.saving || account.pending ? "Saving draft…" : "Account draft" : account.localFailed ? "Browser save unavailable" : "Guest draft · this browser"}
             </span>
+            <SimulatorSwitcher current="row" />
             <a href={GUIDE_PDF} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-guide-pdf"><FileText className="h-3.5 w-3.5" />2020 source guide</a>
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
           </div>
@@ -121,7 +120,7 @@ function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
         <fieldset disabled={account.blocked} className="min-w-0">
         {(step === 4 || doneAt) && <LocationStatus selection={location} />}
         {doneAt ? (
-          <Receipt draft={draft} documents={documents.documents} doneAt={doneAt} onDownload={download} onEdit={() => { setDoneAt(null); setAck(false); go(4); }} onReset={resetAll} />
+          <Receipt draft={draft} documents={documents.documents} doneAt={doneAt} exports={exportsNode()} onEdit={() => { setDoneAt(null); setAck(false); go(4); }} onReset={resetAll} />
         ) : (
           <>
             <div className="mt-6 max-w-2xl">
@@ -168,7 +167,7 @@ function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
                       </div>
                     ) : (
                       <Review draft={draft} documents={documents.documents} missing={missing} checks={checks} ack={ack} setAck={setAck} onEdit={(f) => { go(stepOf(f)); setTimeout(() => document.getElementById(`f-${f}`)?.focus(), 380); }}
-                        onComplete={() => setDoneAt(new Date().toISOString())} />
+                        onComplete={() => setDoneAt(new Date().toISOString())} exports={exportsNode()} />
                     )}
                   </motion.div>
                 </AnimatePresence>
@@ -210,7 +209,6 @@ function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
           </>
         )}
         </fieldset>
-        <button onClick={download} className="no-print mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-primary" data-testid="button-download"><Download className="h-3.5 w-3.5" />Download browser draft (JSON)</button>
       </main>
 
       <footer className="no-print relative z-10 border-t border-border">
@@ -236,8 +234,8 @@ function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
   );
 }
 
-function Review({ draft, documents, missing, checks, ack, setAck, onEdit, onComplete }: {
-  draft: Draft; documents: PermitDocument[]; missing: FieldKey[]; checks: ReturnType<typeof useFieldChecks>["checks"]; ack: boolean; setAck: (v: boolean) => void; onEdit: (f: FieldKey) => void; onComplete: () => void;
+function Review({ draft, documents, missing, checks, ack, setAck, onEdit, onComplete, exports }: {
+  exports: ReactNode; draft: Draft; documents: PermitDocument[]; missing: FieldKey[]; checks: ReturnType<typeof useFieldChecks>["checks"]; ack: boolean; setAck: (v: boolean) => void; onEdit: (f: FieldKey) => void; onComplete: () => void;
 }) {
   const ready = missing.length === 0 && ack;
   return (
@@ -286,11 +284,16 @@ function Review({ draft, documents, missing, checks, ack, setAck, onEdit, onComp
         Finish demo draft
       </button>
       {!ready && <p className="mt-2 text-center text-[12px] text-muted-foreground">{missing.length ? "Fill in the answers listed above to finish." : "Tick the acknowledgement to finish."}</p>}
+      <div className="no-print mt-8 border-t border-border pt-6" data-testid="panel-row-review-export">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Reference copy</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Download your answers so far, even if incomplete. Downloading does not finish, submit or verify anything.</p>
+        <div className="mt-3">{exports}</div>
+      </div>
     </div>
   );
 }
 
-function Receipt({ draft, documents, doneAt, onDownload, onEdit, onReset }: { draft: Draft; documents: PermitDocument[]; doneAt: string; onDownload: () => void; onEdit: () => void; onReset: () => void }) {
+function Receipt({ draft, documents, doneAt, exports, onEdit, onReset }: { draft: Draft; documents: PermitDocument[]; doneAt: string; exports: ReactNode; onEdit: () => void; onReset: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="mx-auto max-w-3xl" data-testid="panel-receipt">
       <div className="rounded-2xl border-2 border-dashed border-accent bg-secondary/60 px-5 py-4 text-[14px] font-semibold text-secondary-foreground">
@@ -310,9 +313,9 @@ function Receipt({ draft, documents, doneAt, onDownload, onEdit, onReset }: { dr
           ))}
         </dl>
         <AttachmentSummary documents={documents} />
+        <div className="no-print mt-8" data-testid="panel-row-receipt-export">{exports}</div>
         <div className="no-print mt-10 flex flex-wrap gap-2 border-t border-border pt-6">
           <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground" data-testid="button-print"><Printer className="h-4 w-4" />Print</button>
-          <button onClick={onDownload} className="inline-flex items-center gap-1.5 rounded-full border border-input px-5 py-2.5 text-sm font-medium hover:border-primary" data-testid="button-receipt-download"><Download className="h-4 w-4" />Download JSON</button>
           <button onClick={onEdit} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium hover:bg-muted" data-testid="button-receipt-edit"><Pencil className="h-4 w-4" />Edit answers</button>
           <AlertDialog>
             <AlertDialogTrigger asChild>

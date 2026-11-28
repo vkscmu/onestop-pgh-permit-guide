@@ -5,8 +5,8 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { DocumentInputCategory } from './documentInputCategory';
 import type { DocumentInputContentType } from './documentInputContentType';
+import type { DocumentInputWorkflow } from './documentInputWorkflow';
 
 export interface DocumentInput {
   /**
@@ -20,5 +20,9 @@ export interface DocumentInput {
      */
   size: number;
   contentType: DocumentInputContentType;
-  category: DocumentInputCategory;
+  /** @maxLength 200 */
+  category: string;
+  /** @maxLength 2000 */
+  comments?: string;
+  workflow?: DocumentInputWorkflow;
 }

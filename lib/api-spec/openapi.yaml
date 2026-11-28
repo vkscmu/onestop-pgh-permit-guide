@@ -131,6 +131,21 @@ paths:
         "404": { description: No owned document }
         "422": { description: Uploaded file failed validation }
   /documents/{id}:
+    patch:
+      operationId: updateDocumentMetadata
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentMetadataInput" }
+      responses:
+        "200":
+          description: Updated document type and comments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PermitDocument" }
     delete:
       operationId: deleteDocument
       parameters:
@@ -214,6 +229,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FieldFeedback"
+  /intake/ez/{trade}/help:
+    post:
+      operationId: askEzGuide
+      parameters:
+        - name: trade
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [mechanical, electrical]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HelpInput" }
+      responses:
+        "200":
+          description: Guidance limited to the captured EZ trade workflow
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HelpAnswer" }
+        "400":
+          description: Invalid trade or guidance input
+        "503":
+          description: Guide temporarily unavailable; no draft changes
+  /intake/fence/help:
+    post:
+      operationId: askFenceGuide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HelpInput" }
+      responses:
+        "200":
+          description: Guidance grounded in the observed fence application
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HelpAnswer" }
   /intake/help:
     post:
       operationId: askGuide
@@ -325,7 +379,15 @@ components:
         name: { type: string, minLength: 1, maxLength: 200 }
         size: { type: integer, minimum: 1, maximum: 10485760 }
         contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
-        category: { type: string, enum: ["", Site plan, Traffic plan, Insurance, Other] }
+        category: { type: string, maxLength: 200 }
+        comments: { type: string, maxLength: 2000 }
+        workflow: { type: string, enum: [right-of-way, fence] }
+    DocumentMetadataInput:
+      type: object
+      required: [category, comments]
+      properties:
+        category: { type: string, minLength: 1, maxLength: 200 }
+        comments: { type: string, maxLength: 2000 }
     DocumentUpload:
       type: object
       required: [id, uploadUrl]
@@ -342,6 +404,8 @@ components:
         size: { type: integer }
         contentType: { type: string }
         category: { type: string }
+        comments: { type: string }
+        workflow: { type: string, enum: [right-of-way, fence] }
         createdAt: { type: string }
     VoiceSession:
       type: object

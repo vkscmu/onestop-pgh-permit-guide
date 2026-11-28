@@ -15,7 +15,7 @@ try {
   readyPath = await finalizeFile({
     id: randomUUID(), ownerId, draftId: randomUUID(), name: "fictional-smoke.pdf",
     contentType: "application/pdf", size: bytes.length, state: "pending",
-    category: "", uploadPath, objectPath: null, createdAt: new Date(),
+    category: "", comments: "", workflow: "right-of-way", uploadPath, objectPath: null, createdAt: new Date(),
   });
   const file = await storage.getObjectEntityFile(readyPath);
   assert.equal(await storage.canAccessObjectEntity({ userId: ownerId, objectFile: file }), true);

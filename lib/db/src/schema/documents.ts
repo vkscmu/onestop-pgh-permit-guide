@@ -18,6 +18,8 @@ export const documentsTable = pgTable("permit_documents", {
   size: integer("size").notNull(),
   contentType: text("content_type").notNull(),
   category: text("category").notNull().default(""),
+  comments: text("comments").notNull().default(""),
+  workflow: text("workflow").notNull().default("right-of-way"),
   state: text("state").notNull().default("pending"),
   uploadPath: text("upload_path").notNull(),
   objectPath: text("object_path"),

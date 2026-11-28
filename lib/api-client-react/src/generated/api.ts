@@ -25,6 +25,7 @@ import type {
   AuthUserEnvelope,
   BeginBrowserLoginParams,
   DocumentInput,
+  DocumentMetadataInput,
   DocumentUpload,
   FieldFeedback,
   FieldInput,
@@ -892,6 +893,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getCompleteDocumentUploadMutationOptions(options));
     }
 
+export const getUpdateDocumentMetadataUrl = (id: string,) => {
+
+
+
+
+  return `/api/documents/${id}`
+}
+
+export const updateDocumentMetadata = async (id: string,
+    documentMetadataInput: DocumentMetadataInput, options?: Parameters<typeof customFetch>[1]): Promise<PermitDocument> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PermitDocument>(getUpdateDocumentMetadataUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(documentMetadataInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateDocumentMetadataMutationKey = () => ['updateDocumentMetadata'] as const;
+
+export const getUpdateDocumentMetadataMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDocumentMetadata>>, TError,UpdateDocumentMetadataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateDocumentMetadata>>, TError,UpdateDocumentMetadataMutationVariables, TContext> => {
+
+const mutationKey = getUpdateDocumentMetadataMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateDocumentMetadata>>, UpdateDocumentMetadataMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateDocumentMetadata(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateDocumentMetadataMutationResult = NonNullable<Awaited<ReturnType<typeof updateDocumentMetadata>>>
+    export type UpdateDocumentMetadataMutationBody = BodyType<DocumentMetadataInput>
+    export type UpdateDocumentMetadataMutationError = ErrorType<unknown>
+    export type UpdateDocumentMetadataMutationVariables = {id: string;data: BodyType<DocumentMetadataInput>}
+
+    export const useUpdateDocumentMetadata = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDocumentMetadata>>, TError,UpdateDocumentMetadataMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateDocumentMetadata>>,
+        TError,
+        UpdateDocumentMetadataMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateDocumentMetadataMutationOptions(options));
+    }
+
 export const getDeleteDocumentUrl = (id: string,) => {
 
 
@@ -1343,6 +1427,171 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCheckFieldMutationOptions(options));
+    }
+
+export const getAskEzGuideUrl = (trade: 'mechanical' | 'electrical',) => {
+
+
+
+
+  return `/api/intake/ez/${trade}/help`
+}
+
+export const askEzGuide = async (trade: 'mechanical' | 'electrical',
+    helpInput: HelpInput, options?: Parameters<typeof customFetch>[1]): Promise<HelpAnswer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<HelpAnswer>(getAskEzGuideUrl(trade),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(helpInput)
+  }
+);}
+
+
+
+
+
+export const getAskEzGuideMutationKey = () => ['askEzGuide'] as const;
+
+export const getAskEzGuideMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askEzGuide>>, TError,AskEzGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askEzGuide>>, TError,AskEzGuideMutationVariables, TContext> => {
+
+const mutationKey = getAskEzGuideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askEzGuide>>, AskEzGuideMutationVariables> = (props) => {
+          const {trade,data} = props ?? {};
+
+          return  askEzGuide(trade,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskEzGuideMutationResult = NonNullable<Awaited<ReturnType<typeof askEzGuide>>>
+    export type AskEzGuideMutationBody = BodyType<HelpInput>
+    export type AskEzGuideMutationError = ErrorType<void>
+    export type AskEzGuideMutationVariables = {trade: 'mechanical' | 'electrical';data: BodyType<HelpInput>}
+
+    export const useAskEzGuide = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askEzGuide>>, TError,AskEzGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof askEzGuide>>,
+        TError,
+        AskEzGuideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskEzGuideMutationOptions(options));
+    }
+
+export const getAskFenceGuideUrl = () => {
+
+
+
+
+  return `/api/intake/fence/help`
+}
+
+export const askFenceGuide = async (helpInput: HelpInput, options?: Parameters<typeof customFetch>[1]): Promise<HelpAnswer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<HelpAnswer>(getAskFenceGuideUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(helpInput)
+  }
+);}
+
+
+
+
+
+export const getAskFenceGuideMutationKey = () => ['askFenceGuide'] as const;
+
+export const getAskFenceGuideMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askFenceGuide>>, TError,AskFenceGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askFenceGuide>>, TError,AskFenceGuideMutationVariables, TContext> => {
+
+const mutationKey = getAskFenceGuideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askFenceGuide>>, AskFenceGuideMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  askFenceGuide(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskFenceGuideMutationResult = NonNullable<Awaited<ReturnType<typeof askFenceGuide>>>
+    export type AskFenceGuideMutationBody = BodyType<HelpInput>
+    export type AskFenceGuideMutationError = ErrorType<unknown>
+    export type AskFenceGuideMutationVariables = {data: BodyType<HelpInput>}
+
+    export const useAskFenceGuide = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askFenceGuide>>, TError,AskFenceGuideMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof askFenceGuide>>,
+        TError,
+        AskFenceGuideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskFenceGuideMutationOptions(options));
     }
 
 export const getAskGuideUrl = () => {

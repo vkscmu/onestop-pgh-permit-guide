@@ -167,6 +167,8 @@ export const ListDocumentsResponseItem = zod.object({
   "size": zod.number().int(),
   "contentType": zod.string(),
   "category": zod.string(),
+  "comments": zod.string().optional(),
+  "workflow": zod.enum(['right-of-way', 'fence']).optional(),
   "createdAt": zod.string()
 })
 export const ListDocumentsResponse = zod.array(ListDocumentsResponseItem)
@@ -176,13 +178,19 @@ export const requestDocumentUploadBodyNameMax = 200;
 
 export const requestDocumentUploadBodySizeMax = 10485760;
 
+export const requestDocumentUploadBodyCategoryMax = 200;
+
+export const requestDocumentUploadBodyCommentsMax = 2000;
+
 
 
 export const RequestDocumentUploadBody = zod.object({
   "name": zod.string().min(1).max(requestDocumentUploadBodyNameMax),
   "size": zod.number().int().min(1).max(requestDocumentUploadBodySizeMax),
   "contentType": zod.enum(['application/pdf', 'image/jpeg', 'image/png']),
-  "category": zod.enum(['', 'Site plan', 'Traffic plan', 'Insurance', 'Other'])
+  "category": zod.string().max(requestDocumentUploadBodyCategoryMax),
+  "comments": zod.string().max(requestDocumentUploadBodyCommentsMax).optional(),
+  "workflow": zod.enum(['right-of-way', 'fence']).optional()
 })
 
 export const RequestDocumentUploadResponse = zod.object({
@@ -202,6 +210,36 @@ export const CompleteDocumentUploadResponse = zod.object({
   "size": zod.number().int(),
   "contentType": zod.string(),
   "category": zod.string(),
+  "comments": zod.string().optional(),
+  "workflow": zod.enum(['right-of-way', 'fence']).optional(),
+  "createdAt": zod.string()
+})
+
+
+export const UpdateDocumentMetadataParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const updateDocumentMetadataBodyCategoryMax = 200;
+
+export const updateDocumentMetadataBodyCommentsMax = 2000;
+
+
+
+export const UpdateDocumentMetadataBody = zod.object({
+  "category": zod.string().min(1).max(updateDocumentMetadataBodyCategoryMax),
+  "comments": zod.string().max(updateDocumentMetadataBodyCommentsMax)
+})
+
+export const UpdateDocumentMetadataResponse = zod.object({
+  "id": zod.string().uuid(),
+  "draftId": zod.string().uuid(),
+  "name": zod.string(),
+  "size": zod.number().int(),
+  "contentType": zod.string(),
+  "category": zod.string(),
+  "comments": zod.string().optional(),
+  "workflow": zod.enum(['right-of-way', 'fence']).optional(),
   "createdAt": zod.string()
 })
 
@@ -298,6 +336,58 @@ export const CheckFieldResponse = zod.object({
   "status": zod.enum(['valid', 'warning', 'invalid']),
   "message": zod.string(),
   "suggestion": zod.string().optional()
+})
+
+
+export const AskEzGuideParams = zod.object({
+  "trade": zod.enum(['mechanical', 'electrical'])
+})
+
+export const askEzGuideBodyMessageMax = 2000;
+
+export const askEzGuideBodyContextMaxOne = 4000;
+
+export const askEzGuideBodyHistoryItemContentMax = 4000;
+
+export const askEzGuideBodyHistoryMax = 12;
+
+
+
+export const AskEzGuideBody = zod.object({
+  "message": zod.string().min(1).max(askEzGuideBodyMessageMax),
+  "context": zod.record(zod.string(), zod.string().max(askEzGuideBodyContextMaxOne)),
+  "history": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().max(askEzGuideBodyHistoryItemContentMax)
+})).max(askEzGuideBodyHistoryMax).optional()
+})
+
+export const AskEzGuideResponse = zod.object({
+  "answer": zod.string()
+})
+
+
+export const askFenceGuideBodyMessageMax = 2000;
+
+export const askFenceGuideBodyContextMaxOne = 4000;
+
+export const askFenceGuideBodyHistoryItemContentMax = 4000;
+
+export const askFenceGuideBodyHistoryMax = 12;
+
+
+
+export const AskFenceGuideBody = zod.object({
+  "message": zod.string().min(1).max(askFenceGuideBodyMessageMax),
+  "context": zod.record(zod.string(), zod.string().max(askFenceGuideBodyContextMaxOne)),
+  "history": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().max(askFenceGuideBodyHistoryItemContentMax)
+})).max(askFenceGuideBodyHistoryMax).optional()
+})
+
+export const AskFenceGuideResponse = zod.object({
+  "answer": zod.string()
 })
 
 

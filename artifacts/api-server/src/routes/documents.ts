@@ -4,7 +4,9 @@ import { db, documentsTable as docs, permitDraftsTable as drafts } from "@worksp
 import {
   RequestDocumentUploadBody, RequestDocumentUploadResponse, ListDocumentsResponse,
   CompleteDocumentUploadParams, CompleteDocumentUploadResponse, DeleteDocumentParams, DownloadDocumentParams,
+  UpdateDocumentMetadataParams, UpdateDocumentMetadataBody, UpdateDocumentMetadataResponse,
 } from "@workspace/api-zod";
+import { validDocumentType } from "../lib/fence-context";
 import { storage, validFileName, finalizeFile, InvalidDocument, removeObject, publicDocument } from "../lib/document-files";
 import { pipeline } from "node:stream/promises";
 
@@ -29,7 +31,8 @@ router.get("/documents", async (req, res): Promise<void> => {
 });
 router.post("/documents", async (req, res): Promise<void> => {
   const parsed = RequestDocumentUploadBody.safeParse(req.body);
-  if (!parsed.success || !validFileName(parsed.data.name, parsed.data.contentType)) {
+  if (!parsed.success || !validFileName(parsed.data.name, parsed.data.contentType)
+    || !validDocumentType(parsed.data.category, parsed.data.workflow ?? "right-of-way")) {
     res.status(400).json({ error: "Choose a PDF, JPEG, or PNG with a matching filename, up to 10 MB (not empty)." }); return;
   }
   const ownerId = req.user!.id;
@@ -48,6 +51,25 @@ router.post("/documents", async (req, res): Promise<void> => {
   });
   if (!reservation) { res.status(409).json({ error: "This draft has ten files or uploads in progress. Remove a file or wait 15 minutes for an interrupted upload to expire." }); return; }
   res.status(201).json(RequestDocumentUploadResponse.parse(reservation));
+});
+router.patch("/documents/:id", async (req, res): Promise<void> => {
+  const params = UpdateDocumentMetadataParams.safeParse(req.params);
+  const body = UpdateDocumentMetadataBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: "Choose a document type and keep comments under 2,001 characters." }); return;
+  }
+  const [doc] = await db.select().from(docs).where(and(
+    eq(docs.id, params.data.id), eq(docs.ownerId, req.user!.id), eq(docs.state, "ready"),
+  ));
+  if (!doc) { res.status(404).json({ error: "Document not found." }); return; }
+  if (!validDocumentType(body.data.category, doc.workflow)) {
+    res.status(400).json({ error: "Choose a document type from this application's list." }); return;
+  }
+  const [saved] = await db.update(docs).set(body.data).where(and(
+    eq(docs.id, doc.id), eq(docs.ownerId, req.user!.id), eq(docs.state, "ready"),
+  )).returning();
+  if (!saved) { res.status(404).json({ error: "Document not found." }); return; }
+  res.json(UpdateDocumentMetadataResponse.parse(publicDocument(saved)));
 });
 router.post("/documents/:id/complete", async (req, res): Promise<void> => {
   const params = CompleteDocumentUploadParams.safeParse(req.params);

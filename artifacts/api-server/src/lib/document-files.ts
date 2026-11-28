@@ -44,6 +44,6 @@ export async function removeObject(path: string) {
   catch (e) { if (!(e instanceof ObjectNotFoundError)) throw e; }
 }
 export function publicDocument(doc: PermitDocument) {
-  const { id, draftId, name, size, contentType, category, createdAt } = doc;
-  return { id, draftId, name, size, contentType, category, createdAt: createdAt.toISOString() };
+  const { id, draftId, name, size, contentType, category, comments, workflow, createdAt } = doc;
+  return { id, draftId, name, size, contentType, category, comments, workflow, createdAt: createdAt.toISOString() };
 }

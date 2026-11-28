@@ -1,10 +1,13 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
+import FencePage from '@/pages/fence';
+import EzPage from '@/pages/ez';
+import Landing from '@/pages/landing';
 import {
   Route,
   Switch,
@@ -20,15 +23,37 @@ function Router() {
     // survives a page crash.
     <RoutedErrorBoundary>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={Landing} />
+        <Route path="/fence" component={FencePage} />
+        <Route path="/right-of-way" component={Home} />
+        <Route path="/ez-mechanical">{() => <EzPage key="mechanical" trade="mechanical" />}</Route>
+        <Route path="/ez-electrical">{() => <EzPage key="electrical" trade="electrical" />}</Route>
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
   );
 }
 
+const ROUTE_META: Record<string, { title: string; description: string }> = {
+  "/": { title: "OneStopPGH Permit Practice · Choose a simulator", description: "Practice Pittsburgh fence, right-of-way, EZ Mechanical and EZ Electrical permit questions before using the official City portal. Not affiliated with the City; nothing is submitted or paid." },
+  "/fence": { title: "OneStopPGH Fence Simulator · Proof of concept", description: "Practice the captured six-step fence application. No City submission or payment." },
+  "/right-of-way": { title: "OneStopPGH Right-of-Way Guide · Proof of concept", description: "Draft a Pittsburgh right-of-way request with contextual guidance. Not an official City application." },
+  "/ez-mechanical": { title: "OneStopPGH EZ Mechanical Simulator · Proof of concept", description: "Practice the captured EZ Mechanical permit questions: eligibility, work scope and license selection. Never filed or paid." },
+  "/ez-electrical": { title: "OneStopPGH EZ Electrical Simulator · Proof of concept", description: "Practice the captured EZ Electrical permit questions, including SPID and self-performance. Never filed or paid." },
+};
+
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
+  useEffect(() => {
+    const m = ROUTE_META[location] ?? ROUTE_META["/"];
+    document.title = m.title;
+    const setMeta = (sel: string, v: string) => document.querySelector(sel)?.setAttribute("content", v);
+    setMeta('meta[name="description"]', m.description);
+    setMeta('meta[property="og:title"]', m.title);
+    setMeta('meta[property="og:description"]', m.description);
+    setMeta('meta[name="twitter:title"]', m.title);
+    setMeta('meta[name="twitter:description"]', m.description);
+  }, [location]);
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
 }
 
