@@ -1,11 +1,11 @@
 import { Link } from "wouter";
-import { ArrowRight, ExternalLink, FileText, Fence, Flame, Route as RouteIcon, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, ExternalLink, FileText, Building2, Flame, Route as RouteIcon, ShieldCheck, Zap } from "lucide-react";
 import { PORTAL_URL } from "@/lib/intake";
 
 const CHOICES = [
-  { id: "fence", href: "/fence", icon: Fence, kicker: "Building & Development", title: "Residential fence",
-    body: "Walk the six captured steps for a single-family fence, from work type to site plan and the demo-only Finish page.",
-    when: "Building or replacing a fence at your home.", steps: "6 steps" },
+  { id: "fence", href: "/ez-building", icon: Building2, kicker: "EZ Permit · Building & Development", title: "EZ Building / EZ Permit",
+    body: "Prepare a building project, from structure and work type through project details, location, documents and review.",
+    when: "Choose the work that applies to your project. A fence is one example, not the only purpose of this form.", steps: "6 steps" },
   { id: "row", href: "/right-of-way", icon: RouteIcon, kicker: "DOMI · Right-of-way", title: "Right-of-way request",
     body: "Draft a street or sidewalk occupancy request with a helper that reads each answer and a county location lookup.",
     when: "Opening, Barricade or Pole requests. Sidewalk repairs may use a different permit.", steps: "5 steps" },

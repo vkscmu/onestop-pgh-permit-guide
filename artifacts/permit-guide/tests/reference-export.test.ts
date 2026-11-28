@@ -7,6 +7,12 @@ import { buildFenceReference, buildEzReference, buildRowReference } from "../src
 import { displayValue } from "../src/lib/reference/common";
 import { renderReferencePdf, wrapPdfText } from "../src/lib/reference/pdf";
 import { EMPTY_FENCE, CAPTURED_SAMPLE, SITE_PLAN_CATEGORY } from "../src/lib/fence";
+
+it("labels generic building reference exports without adding fence-only fields", () => {
+  const packet = buildFenceReference({ ...CAPTURED_SAMPLE, accessories: ["Shed"], fenceHeight: "" }, []);
+  expect(packet.simulator.title).toBe("EZ Building / EZ Permit");
+  expect(packet.sections.flatMap(section => section.fields).some(f => f.key === "fenceHeight")).toBe(false);
+});
 import { EMPTY_EZ, RESIDENTIAL_SF } from "../src/lib/ez";
 import { EMPTY_DRAFT } from "../src/lib/intake";
 

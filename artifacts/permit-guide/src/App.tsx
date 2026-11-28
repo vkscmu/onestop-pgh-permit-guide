@@ -24,6 +24,8 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Landing} />
+        <Route path="/ez-building" component={FencePage} />
+        {/* Retain old bookmarks and the existing draft/file identifiers. */}
         <Route path="/fence" component={FencePage} />
         <Route path="/right-of-way" component={Home} />
         <Route path="/ez-mechanical">{() => <EzPage key="mechanical" trade="mechanical" />}</Route>
@@ -35,8 +37,9 @@ function Router() {
 }
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
-  "/": { title: "OneStopPGH Permit Practice · Choose a simulator", description: "Practice Pittsburgh fence, right-of-way, EZ Mechanical and EZ Electrical permit questions before using the official City portal. Not affiliated with the City; nothing is submitted or paid." },
-  "/fence": { title: "OneStopPGH Fence Simulator · Proof of concept", description: "Practice the captured six-step fence application. No City submission or payment." },
+  "/": { title: "OneStopPGH Permit Practice · Choose a simulator", description: "Practice Pittsburgh EZ Building, right-of-way, EZ Mechanical and EZ Electrical permit questions before using the official City portal. Not affiliated with the City; nothing is submitted or paid." },
+  "/ez-building": { title: "OneStopPGH EZ Building / EZ Permit · Proof of concept", description: "Prepare a generic building permit practice draft with project-specific questions. No eligibility verification, City submission or payment." },
+  "/fence": { title: "OneStopPGH EZ Building / EZ Permit · Proof of concept", description: "Prepare a generic building permit practice draft with project-specific questions. No eligibility verification, City submission or payment." },
   "/right-of-way": { title: "OneStopPGH Right-of-Way Guide · Proof of concept", description: "Draft a Pittsburgh right-of-way request with contextual guidance. Not an official City application." },
   "/ez-mechanical": { title: "OneStopPGH EZ Mechanical Simulator · Proof of concept", description: "Practice the captured EZ Mechanical permit questions: eligibility, work scope and license selection. Never filed or paid." },
   "/ez-electrical": { title: "OneStopPGH EZ Electrical Simulator · Proof of concept", description: "Practice the captured EZ Electrical permit questions, including SPID and self-performance. Never filed or paid." },

@@ -55,6 +55,26 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -123,7 +143,6 @@ export type GetPermitDraftQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetPermitDraftQueryError = ErrorType<void>
 
 
-
 export function useGetPermitDraft<TData = Awaited<ReturnType<typeof getPermitDraft>>, TError = ErrorType<void>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPermitDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -152,25 +171,11 @@ export const getSavePermitDraftUrl = () => {
 
 export const savePermitDraft = async (accountDraftInput: AccountDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<AccountDraft> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<AccountDraft>(getSavePermitDraftUrl(),
+  return customFetch<AccountDraft>(getSavePermitDraftUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(accountDraftInput)
   }
 );}
@@ -276,7 +281,6 @@ export type GetCurrentAuthUserQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetCurrentAuthUserQueryError = ErrorType<unknown>
 
 
-
 export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurrentAuthUser>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentAuthUser>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -354,7 +358,6 @@ export type BeginBrowserLoginQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type BeginBrowserLoginQueryError = ErrorType<void>
 
 
-
 export function useBeginBrowserLogin<TData = Awaited<ReturnType<typeof beginBrowserLogin>>, TError = ErrorType<void>>(
  params?: BeginBrowserLoginParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof beginBrowserLogin>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -423,7 +426,6 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 export type HandleBrowserLoginCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof handleBrowserLoginCallback>>>
 export type HandleBrowserLoginCallbackQueryError = ErrorType<void>
-
 
 
 export function useHandleBrowserLoginCallback<TData = Awaited<ReturnType<typeof handleBrowserLoginCallback>>, TError = ErrorType<void>>(
@@ -503,7 +505,6 @@ export type LogoutBrowserSessionQueryResult = NonNullable<Awaited<ReturnType<typ
 export type LogoutBrowserSessionQueryError = ErrorType<void>
 
 
-
 export function useLogoutBrowserSession<TData = Awaited<ReturnType<typeof logoutBrowserSession>>, TError = ErrorType<void>>(
  params?: LogoutBrowserSessionParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof logoutBrowserSession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -532,25 +533,11 @@ export const getExchangeMobileAuthorizationCodeUrl = () => {
 
 export const exchangeMobileAuthorizationCode = async (mobileTokenExchangeRequest: MobileTokenExchangeRequest, options?: Parameters<typeof customFetch>[1]): Promise<MobileTokenExchangeSuccess> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<MobileTokenExchangeSuccess>(getExchangeMobileAuthorizationCodeUrl(),
+  return customFetch<MobileTokenExchangeSuccess>(getExchangeMobileAuthorizationCodeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(mobileTokenExchangeRequest)
   }
 );}
@@ -724,7 +711,6 @@ export type ListDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof lis
 export type ListDocumentsQueryError = ErrorType<void>
 
 
-
 export function useListDocuments<TData = Awaited<ReturnType<typeof listDocuments>>, TError = ErrorType<void>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -753,25 +739,11 @@ export const getRequestDocumentUploadUrl = () => {
 
 export const requestDocumentUpload = async (documentInput: DocumentInput, options?: Parameters<typeof customFetch>[1]): Promise<DocumentUpload> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<DocumentUpload>(getRequestDocumentUploadUrl(),
+  return customFetch<DocumentUpload>(getRequestDocumentUploadUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(documentInput)
   }
 );}
@@ -904,25 +876,11 @@ export const getUpdateDocumentMetadataUrl = (id: string,) => {
 export const updateDocumentMetadata = async (id: string,
     documentMetadataInput: DocumentMetadataInput, options?: Parameters<typeof customFetch>[1]): Promise<PermitDocument> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<PermitDocument>(getUpdateDocumentMetadataUrl(id),
+  return customFetch<PermitDocument>(getUpdateDocumentMetadataUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(documentMetadataInput)
   }
 );}
@@ -1096,7 +1054,6 @@ export type DownloadDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type DownloadDocumentQueryError = ErrorType<void>
 
 
-
 export function useDownloadDocument<TData = Awaited<ReturnType<typeof downloadDocument>>, TError = ErrorType<void>>(
  id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -1175,7 +1132,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type StartVoiceSessionMutationError = ErrorType<void>
 
 
-    export const useStartVoiceSession = <TError = ErrorType<void>,
+    /** Requires resident login. Persistent rolling quotas and a conservative 26-minute session reservation prevent repeat issuance. Send Content-Type application/json. */
+export const useStartVoiceSession = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startVoiceSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof startVoiceSession>>,
@@ -1199,25 +1157,11 @@ export const getExtractVoiceFieldsUrl = () => {
  */
 export const extractVoiceFields = async (voiceExtractionInput: VoiceExtractionInput, options?: Parameters<typeof customFetch>[1]): Promise<VoiceAnswer> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<VoiceAnswer>(getExtractVoiceFieldsUrl(),
+  return customFetch<VoiceAnswer>(getExtractVoiceFieldsUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(voiceExtractionInput)
   }
 );}
@@ -1260,7 +1204,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ExtractVoiceFieldsMutationError = ErrorType<void>
     export type ExtractVoiceFieldsMutationVariables = {data: BodyType<VoiceExtractionInput>}
 
-    export const useExtractVoiceFields = <TError = ErrorType<void>,
+    /** Requires resident login. Persistent daily quotas and expiring request leases protect review usage. */
+export const useExtractVoiceFields = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractVoiceFields>>, TError,ExtractVoiceFieldsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof extractVoiceFields>>,
@@ -1281,25 +1226,11 @@ export const getLookupLocationUrl = () => {
 
 export const lookupLocation = async (locationInput: LocationInput, options?: Parameters<typeof customFetch>[1]): Promise<LocationResult> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<LocationResult>(getLookupLocationUrl(),
+  return customFetch<LocationResult>(getLookupLocationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(locationInput)
   }
 );}
@@ -1363,25 +1294,11 @@ export const getCheckFieldUrl = () => {
 
 export const checkField = async (fieldInput: FieldInput, options?: Parameters<typeof customFetch>[1]): Promise<FieldFeedback> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<FieldFeedback>(getCheckFieldUrl(),
+  return customFetch<FieldFeedback>(getCheckFieldUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(fieldInput)
   }
 );}
@@ -1446,25 +1363,11 @@ export const getAskEzGuideUrl = (trade: 'mechanical' | 'electrical',) => {
 export const askEzGuide = async (trade: 'mechanical' | 'electrical',
     helpInput: HelpInput, options?: Parameters<typeof customFetch>[1]): Promise<HelpAnswer> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<HelpAnswer>(getAskEzGuideUrl(trade),
+  return customFetch<HelpAnswer>(getAskEzGuideUrl(trade),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(helpInput)
   }
 );}
@@ -1528,25 +1431,11 @@ export const getAskFenceGuideUrl = () => {
 
 export const askFenceGuide = async (helpInput: HelpInput, options?: Parameters<typeof customFetch>[1]): Promise<HelpAnswer> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<HelpAnswer>(getAskFenceGuideUrl(),
+  return customFetch<HelpAnswer>(getAskFenceGuideUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(helpInput)
   }
 );}
@@ -1610,25 +1499,11 @@ export const getAskGuideUrl = () => {
 
 export const askGuide = async (helpInput: HelpInput, options?: Parameters<typeof customFetch>[1]): Promise<HelpAnswer> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<HelpAnswer>(getAskGuideUrl(),
+  return customFetch<HelpAnswer>(getAskGuideUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(helpInput)
   }
 );}
@@ -1739,9 +1614,9 @@ export type HealthCheckQueryError = ErrorType<unknown>
 
 
 /**
+ * Returns server health status
  * @summary Health check
  */
-
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 

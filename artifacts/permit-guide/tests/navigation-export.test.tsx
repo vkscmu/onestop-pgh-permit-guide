@@ -25,19 +25,22 @@ import EzPage from "../src/pages/ez";
 const at = (path: string, ui: React.ReactNode) => render(<Router hook={memoryLocation({ path }).hook}>{ui}</Router>);
 
 describe("landing and navigation", () => {
-  it("offers four real simulator choices with fence at /fence", () => {
+  it("offers generic EZ Building alongside the other simulator choices", () => {
     at("/", <Landing />);
-    expect(screen.getByTestId("link-landing-fence").getAttribute("href")).toBe("/fence");
+    expect(screen.getByTestId("link-landing-fence").getAttribute("href")).toBe("/ez-building");
+    expect(screen.getByTestId("link-landing-fence")).toHaveTextContent("EZ Building / EZ Permit");
+    expect(screen.queryByText("Residential fence")).not.toBeInTheDocument();
     expect(screen.getByTestId("link-landing-row").getAttribute("href")).toBe("/right-of-way");
     expect(screen.getByTestId("link-landing-mechanical").getAttribute("href")).toBe("/ez-mechanical");
     expect(screen.getByTestId("link-landing-electrical").getAttribute("href")).toBe("/ez-electrical");
     expect(screen.getByTestId("text-landing-boundaries").textContent).toMatch(/No permit is submitted/i);
     expect(document.body.textContent).not.toMatch(/compatible|auto-import/i);
   });
-  it("switcher links home and fence to /fence", () => {
+  it("switcher links to generic EZ Building from an old fence bookmark", () => {
     at("/fence", <SimulatorSwitcher current="fence" />);
     expect(screen.getByTestId("link-sim-home").getAttribute("href")).toBe("/");
-    expect(screen.getByTestId("link-sim-fence").getAttribute("href")).toBe("/fence");
+    expect(screen.getByTestId("link-sim-fence").getAttribute("href")).toBe("/ez-building");
+    expect(screen.getByTestId("link-sim-fence")).toHaveTextContent("EZ Building");
   });
 });
 

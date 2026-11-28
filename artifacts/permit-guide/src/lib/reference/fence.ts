@@ -9,7 +9,8 @@ export function buildFenceReference(
   d: FenceDraft, documents: readonly AttachmentInput[],
   options: { applicantName?: string | null; documentsStatus?: DocumentListStatus } = {},
 ) {
-  const p = basePacket("fence", "Fence application", documents, options.documentsStatus);
+  // Keep the stable internal ID so previous drafts and attachments remain compatible.
+  const p = basePacket("fence", "EZ Building / EZ Permit", documents, options.documentsStatus);
   const project = [
     field("scope", "Scope of Work", d.scope),
     field("proposedUse", "Describe the Proposed Use", d.proposedUse),

@@ -24,7 +24,7 @@ import { FenceGuidePanel } from "@/components/fence/guide-panel";
 export default function FencePage() {
   const documents = useDocuments("fence");
   if (documents.auth.isLoading) return (
-    <main className="mx-auto max-w-6xl space-y-4 p-8" role="status" aria-label="Loading fence practice">
+    <main className="mx-auto max-w-6xl space-y-4 p-8" role="status" aria-label="Loading EZ Building practice">
       <div className="h-10 w-2/3 animate-pulse rounded-xl bg-muted" /><div className="h-64 animate-pulse rounded-2xl bg-muted/70" />
     </main>
   );
@@ -101,7 +101,7 @@ function FenceIntake({ m }: { m: DocumentManager }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5">
           <div>
             <p className="text-[26px] font-bold leading-none tracking-tight">OneStop<span className="text-sidebar-primary">PGH</span></p>
-            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-sidebar-foreground/60">Fence permit practice</p>
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-sidebar-foreground/60">EZ Building / EZ Permit practice</p>
           </div>
           <div className="no-print flex min-w-0 max-w-full flex-wrap items-center gap-2 text-[13px]">
             <span className="mr-2 flex items-center gap-1.5 text-sidebar-foreground/70" data-testid="status-fence-saved">
@@ -118,8 +118,9 @@ function FenceIntake({ m }: { m: DocumentManager }) {
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-32 pt-8 md:pt-12">
         {store.error && <p role="alert" className="mb-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] text-destructive" data-testid="text-storage-error">{store.error}</p>}
         <div className="max-w-2xl">
-          <h1 className="font-display text-[34px] leading-[1.1] text-primary md:text-[44px]">Practice your fence permit, calmly, before the real thing.</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Labels and choices mirror a captured OneStopPGH Building & Development Application for a residential fence. Where the capture didn't show something, we say so instead of guessing.</p>
+          <h1 className="font-display text-[34px] leading-[1.1] text-primary md:text-[44px]">Prepare your building project, one step at a time.</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Start with your structure and work type, then choose the scopes that apply. Project-specific questions appear based on your selections.</p>
+          <p className="mt-2 text-[13px] text-muted-foreground">Practice with observed Building & Development fields. Additional requirements and eligibility for an official EZ permit must be confirmed in the City portal.</p>
         </div>
 
         <nav className="no-print mt-8 flex gap-1 overflow-x-auto pb-1" aria-label="Steps">
@@ -148,7 +149,7 @@ function FenceIntake({ m }: { m: DocumentManager }) {
                 {gateMsg && step === 4 && <p role="alert" className="mt-3 rounded-xl bg-secondary px-4 py-3 text-[13px] font-medium text-secondary-foreground" data-testid="text-gate-message">{gateMsg}</p>}
                 {step >= 1 && step < FINISH_STEP && draft.structureType && draft.workType && !onCapturedPath(draft) && (
                   <p className="mt-3 rounded-xl border border-dashed border-accent bg-secondary/40 px-4 py-3 text-[13px] text-secondary-foreground" data-testid="text-scope-limit">
-                    Outside the captured path (Residential - Single Family &gt; New Construction &gt; Other New &gt; Fence). Later questions and required documents for your choices were not observed, so none are invented here.
+                    Continue with your selected building project. The reference did not show all follow-up questions or document requirements for these choices; confirm them in the official portal.
                   </p>
                 )}
                 {step === 0 && <StepStart {...props} />}
@@ -187,18 +188,18 @@ function FenceIntake({ m }: { m: DocumentManager }) {
                 <button type="button" onClick={() => store.saveNow()} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] text-muted-foreground hover:bg-muted hover:text-primary" data-testid="button-save-local"><HardDriveDownload className="h-3.5 w-3.5" />Save locally</button>
                                 <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] text-muted-foreground hover:bg-muted hover:text-primary" data-testid="button-print-draft"><Printer className="h-3.5 w-3.5" />Print</button>
                 <ConfirmButton label="Load captured example" title="Replace answers with the captured example?" testId="button-load-sample" icon={<FlaskConical className="h-3.5 w-3.5" />}
-                  body="Your current fence answers will be overwritten with the DEMO ONLY CMU example and fictional details. Uploaded files are not touched and no placeholder file is attached. Your right-of-way draft is separate and unaffected."
+                  body="Your current building answers will be overwritten with the DEMO ONLY fence example and fictional details. This is one example project, not a default. Uploaded files are not touched and no placeholder file is attached. Your right-of-way draft is separate and unaffected."
                   confirm="Load example" onConfirm={() => { setDraft({ ...CAPTURED_SAMPLE, demoNumber: draft.demoNumber }); go(0); }} />
-                <ConfirmButton label="Clear answers" title="Clear fence answers?" testId="button-fence-reset" icon={<RotateCcw className="h-3.5 w-3.5" />}
-                  body="Every fence answer in this browser will be cleared. Uploaded files and guide chat stay; delete files separately on Documents. Your right-of-way draft is unaffected."
+                <ConfirmButton label="Clear answers" title="Clear building answers?" testId="button-fence-reset" icon={<RotateCcw className="h-3.5 w-3.5" />}
+                  body="Every building answer in this browser will be cleared. Uploaded files and guide chat stay; delete files separately on Documents. Your right-of-way draft is unaffected."
                   confirm="Clear answers" onConfirm={() => { setDraft(EMPTY_FENCE); go(0); }} />
               </div>
               <div className="mt-3 border-t border-border pt-3"><ReferenceDownloads packet={packet} compact disabled={exportBusy} disabledReason={exportReason} /></div>
             </div>
             <div className="rounded-2xl bg-sidebar p-5 text-sidebar-foreground">
               <p className="font-display text-lg">Stuck on a question?</p>
-              <p className="mt-1 text-[13px] text-sidebar-foreground/70">The typed fence guide explains fields using the captured reference. It never fills answers for you. Voice interviews are only on the right-of-way guide.</p>
-              <button type="button" onClick={() => setHelpOpen(true)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-sidebar-primary px-4 py-2 text-sm font-semibold text-sidebar-primary-foreground" data-testid="button-open-fence-guide"><MessageCircleQuestion className="h-4 w-4" />Open fence guide</button>
+              <p className="mt-1 text-[13px] text-sidebar-foreground/70">The typed building guide explains fields for your selected project. It never fills answers for you. Voice interviews are only on the right-of-way guide.</p>
+              <button type="button" onClick={() => setHelpOpen(true)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-sidebar-primary px-4 py-2 text-sm font-semibold text-sidebar-primary-foreground" data-testid="button-open-fence-guide"><MessageCircleQuestion className="h-4 w-4" />Open building guide</button>
             </div>
           </aside>
         </div>
@@ -206,14 +207,14 @@ function FenceIntake({ m }: { m: DocumentManager }) {
 
       <footer className="no-print relative z-10 border-t border-border">
         <div className="mx-auto max-w-6xl px-5 py-6 text-[12px] leading-relaxed text-muted-foreground">
-          Based on one captured OneStopPGH fence application (November 2026). The portal may change; unvisited branches were not documented. The CMU location is illustrative only. Fees shown are observations, not quotes. For a real permit use the <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="underline">official portal</a>.
+          Generic building practice based on observed OneStopPGH fields (November 2026). Fence was the example used to explore the form, not a restriction on this simulator. Unvisited branches and EZ eligibility remain unverified. Example fees and properties are not defaults or quotes. For a real permit use the <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="underline">official portal</a>.
         </div>
       </footer>
 
       {!helpOpen && (
         <motion.button type="button" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} onClick={() => setHelpOpen(true)}
           className="no-print fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-sidebar px-5 py-3.5 text-sm font-semibold text-sidebar-foreground shadow-[0_16px_40px_-12px_hsl(218_58%_10%/.6)] ring-2 ring-sidebar-primary/70" data-testid="button-fab-guide">
-          <MessageCircleQuestion className="h-4 w-4 text-sidebar-primary" />Ask the fence guide
+          <MessageCircleQuestion className="h-4 w-4 text-sidebar-primary" />Ask the building guide
         </motion.button>
       )}
       <FenceGuidePanel open={helpOpen} onClose={closeHelp} guide={guide} context={fenceContext(draft, step, focusField)} seed={seed} onSeedUsed={onSeedUsed} />

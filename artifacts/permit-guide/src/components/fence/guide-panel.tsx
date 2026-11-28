@@ -21,12 +21,12 @@ export function FenceGuidePanel({ open, onClose, guide, context, seed, onSeedUse
   return (
     <AnimatePresence>
       {open && (
-        <motion.aside role="dialog" aria-label="Fence guide" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        <motion.aside role="dialog" aria-label="Building guide" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="no-print fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-2xl border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[620px] sm:w-[400px] sm:rounded-2xl" data-testid="panel-fence-guide">
           <header className="flex items-start justify-between gap-3 border-b border-sidebar-border px-5 py-4">
             <div>
-              <p className="font-display text-xl">Fence guide</p>
-              <p className="text-[12px] text-sidebar-foreground/60">Typed only. Grounded in the captured fence reference. Advice never changes your answers.</p>
+              <p className="font-display text-xl">Building guide</p>
+              <p className="text-[12px] text-sidebar-foreground/60">Typed only. Guidance follows your chosen project; unobserved requirements are not invented. Advice never changes your answers.</p>
             </div>
             <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-sidebar-accent" aria-label="Close guide" data-testid="button-close-guide"><X className="h-4 w-4" /></button>
           </header>
@@ -43,7 +43,7 @@ export function FenceGuidePanel({ open, onClose, guide, context, seed, onSeedUse
           </div>
           <div className="border-t border-sidebar-border p-3">
             <div className="flex items-end gap-2">
-              <textarea ref={inputRef} rows={2} value={text} maxLength={2000} onChange={e => setText(e.target.value)} aria-label="Ask the fence guide"
+              <textarea ref={inputRef} rows={2} value={text} maxLength={2000} onChange={e => setText(e.target.value)} aria-label="Ask the building guide"
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                 className="flex-1 resize-none rounded-xl border border-sidebar-border bg-sidebar-accent px-3 py-2 text-[14px] text-sidebar-foreground outline-none placeholder:text-sidebar-foreground/40 focus:border-sidebar-primary" placeholder="Type a question" data-testid="input-guide" />
               <button type="button" onClick={send} disabled={!text.trim() || guide.pending} className="rounded-full bg-sidebar-primary p-3 text-sidebar-primary-foreground disabled:opacity-40" aria-label="Send" data-testid="button-guide-send"><Send className="h-4 w-4" /></button>

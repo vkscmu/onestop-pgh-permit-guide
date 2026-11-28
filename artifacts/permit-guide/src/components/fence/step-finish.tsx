@@ -22,7 +22,7 @@ export function StepFinish({ draft, set, documents, onGoto }: {
       <p className="rounded-xl border-2 border-dashed border-accent bg-secondary/60 px-4 py-3 text-[14px] font-semibold text-secondary-foreground" data-testid="text-not-submitted">
         Practice only. Nothing here is submitted, paid, or sent to the City of Pittsburgh.
       </p>
-      {!onCapturedPath(draft) && <p className="rounded-xl bg-muted px-4 py-3 text-[13px] text-muted-foreground">Your answers are outside the captured fence path, so this summary may be missing requirements the real portal would show.</p>}
+      {!onCapturedPath(draft) && <p className="rounded-xl bg-muted px-4 py-3 text-[13px] text-muted-foreground">Review your selected building project below. Requirements for this branch were not fully captured; the official portal may ask for more information.</p>}
       {missing.length > 0 && (
         <div className="rounded-xl border border-destructive/25 bg-destructive/5 p-4" data-testid="panel-fence-missing">
           <p className="flex items-center gap-2 text-[14px] font-semibold text-destructive"><ShieldAlert className="h-4 w-4" />{missing.length} marked {missing.length === 1 ? "answer is" : "answers are"} still empty</p>
@@ -46,11 +46,12 @@ export function StepFinish({ draft, set, documents, onGoto }: {
 
       <section>
         <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Fees</h3>
-        <table className="mt-2 w-full overflow-hidden rounded-xl border border-border text-left text-[14px]" data-testid="table-fees">
+        {onCapturedPath(draft) ? <><table className="mt-2 w-full overflow-hidden rounded-xl border border-border text-left text-[14px]" data-testid="table-fees">
           <thead className="bg-muted/60 text-[12px] text-muted-foreground"><tr><th className="p-2.5">Description</th><th className="p-2.5 text-right">Total</th><th className="p-2.5 text-right">Outstanding</th></tr></thead>
           <tbody><tr className="border-t border-border"><td className="p-2.5">{OBSERVED_FEE.description}</td><td className="p-2.5 text-right font-mono">{money(OBSERVED_FEE.total)}</td><td className="p-2.5 text-right font-mono">{money(OBSERVED_FEE.outstanding)}</td></tr></tbody>
         </table>
-        <p className="mt-1 text-[12px] text-muted-foreground" data-testid="text-fee-note">Demo observation from the captured fence path. Not a quote. The City sets actual fees.</p>
+        <p className="mt-1 text-[12px] text-muted-foreground" data-testid="text-fee-note">Example only: this fee was observed for the captured fence project. Not a quote. The City sets actual fees.</p></>
+          : <p className="mt-2 rounded-xl bg-muted p-4 text-sm text-muted-foreground" data-testid="text-fee-note">Not calculated. Fees depend on your selected project and must be confirmed in the official portal. The fence example fee does not apply automatically.</p>}
       </section>
 
       <section className="space-y-3">

@@ -71,7 +71,7 @@ export function StepDocuments({ draft, m }: { draft: FenceDraft; m: DocumentMana
           <thead className="bg-muted/60 text-[12px] text-muted-foreground"><tr><th className="p-2.5">Required</th><th className="p-2.5">Attachment Type</th><th className="p-2.5">Status here</th></tr></thead>
           <tbody>
             <tr className="border-t border-border">
-              <td className="p-2.5">{onPath ? "Yes, on the captured fence path" : "Observed for the fence path only"}</td>
+              <td className="p-2.5">{onPath ? "Yes, for the captured fence example" : "Project-dependent; not confirmed for your choices"}</td>
               <td className="p-2.5"><p className="font-semibold">Scaled Site Plan</p><p className="mt-0.5 text-muted-foreground">{SITE_PLAN_GUIDANCE}</p></td>
               <td className="p-2.5" data-testid="status-site-plan">{hasPlan ? <span className="inline-flex items-center gap-1 text-[hsl(158_38%_30%)]"><CheckCircle2 className="h-4 w-4" />Uploaded (not verified)</span> : <span className="inline-flex items-center gap-1 text-muted-foreground"><CircleDashed className="h-4 w-4" />Not uploaded</span>}</td>
             </tr>
@@ -102,7 +102,7 @@ export function StepDocuments({ draft, m }: { draft: FenceDraft; m: DocumentMana
                 <Upload className="h-4 w-4" />Choose file
               </button>
               {!category && <p className="text-[12px] text-muted-foreground">Pick a document type first.</p>}
-              <p className="text-[12px] text-muted-foreground">PDF, JPEG, or PNG up to 10 MB. Ten files total across your fence and right-of-way practice drafts.</p>
+              <p className="text-[12px] text-muted-foreground">PDF, JPEG, or PNG up to 10 MB. Ten files total across your building and right-of-way practice drafts.</p>
               {m.busy && <div role="status"><progress className="w-full" max={100} value={m.progress} aria-label="Upload progress" /><p className="text-[12px]">Working… {m.progress}%</p></div>}
               {m.query.isLoading && <div role="status" className="h-14 animate-pulse rounded-xl bg-muted" aria-label="Loading documents" />}
               {m.query.isError && <p role="alert" className="text-[13px]">Couldn't load your documents. <button type="button" className="underline" onClick={() => void m.query.refetch()} data-testid="button-docs-refetch">Retry list</button></p>}
@@ -110,7 +110,7 @@ export function StepDocuments({ draft, m }: { draft: FenceDraft; m: DocumentMana
               {m.retry && !m.busy && <button type="button" onClick={() => void m.retry?.()} className="rounded-full border border-input px-4 py-2 text-sm font-semibold hover:bg-muted" data-testid="button-doc-retry">Retry upload</button>}
               {m.notice && <p role="status" className="text-[13px]">{m.notice}</p>}
               <ul className="space-y-3" data-testid="list-fence-documents">{m.documents.map(d => <DocRow key={`${d.id}:${d.category}:${d.comments ?? ""}`} d={d} m={m} />)}</ul>
-              {!m.documents.length && !m.query.isLoading && <p className="text-[13px] text-muted-foreground">No fence files yet.</p>}
+              {!m.documents.length && !m.query.isLoading && <p className="text-[13px] text-muted-foreground">No building project files yet.</p>}
             </div>
           )}
       </section>

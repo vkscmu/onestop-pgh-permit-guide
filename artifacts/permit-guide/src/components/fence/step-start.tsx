@@ -16,7 +16,7 @@ export function StepStart({ draft, set, ask }: StepProps) {
   };
   return (
     <div className="mt-7 space-y-7">
-      <StepIntro><li>Pick the structure and work type. The captured practice path is Residential - Single Family, New Construction.</li></StepIntro>
+      <StepIntro><li>Pick the structure and work type for your project. Start with your own answers; no project type is selected for you.</li></StepIntro>
       <Field id="structure-type" label="Structure Type" required group onAsk={() => ask("Structure Type")}>
         <Choices id="structure-type" options={STRUCTURE_TYPES} value={draft.structureType} onToggle={v => change("structureType", "Structure Type", v)} />
       </Field>

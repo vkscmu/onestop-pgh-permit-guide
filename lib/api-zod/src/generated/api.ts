@@ -21,7 +21,7 @@ export const getPermitDraftResponseSnapshotOneLocationOneValueMax = 300;
 
 
 export const GetPermitDraftResponse = zod.object({
-  "revision": zod.number().int().min(getPermitDraftResponseRevisionMin),
+  "revision": zod.int().min(getPermitDraftResponseRevisionMin),
   "updatedAt": zod.string().nullable(),
   "snapshot": zod.union([zod.object({
   "draft": zod.record(zod.string(), zod.string().max(getPermitDraftResponseSnapshotOneDraftMaxOne)),
@@ -56,7 +56,7 @@ export const savePermitDraftBodySnapshotLocationOneValueMax = 300;
 
 
 export const SavePermitDraftBody = zod.object({
-  "revision": zod.number().int().min(savePermitDraftBodyRevisionMin).max(savePermitDraftBodyRevisionMax),
+  "revision": zod.int().min(savePermitDraftBodyRevisionMin).max(savePermitDraftBodyRevisionMax),
   "snapshot": zod.object({
   "draft": zod.record(zod.string(), zod.string().max(savePermitDraftBodySnapshotDraftMaxOne)),
   "stepId": zod.enum(['contact', 'project', 'location', 'schedule', 'review']),
@@ -88,7 +88,7 @@ export const savePermitDraftResponseSnapshotOneLocationOneValueMax = 300;
 
 
 export const SavePermitDraftResponse = zod.object({
-  "revision": zod.number().int().min(savePermitDraftResponseRevisionMin),
+  "revision": zod.int().min(savePermitDraftResponseRevisionMin),
   "updatedAt": zod.string().nullable(),
   "snapshot": zod.union([zod.object({
   "draft": zod.record(zod.string(), zod.string().max(savePermitDraftResponseSnapshotOneDraftMaxOne)),
@@ -137,16 +137,19 @@ export const LogoutBrowserSessionQueryParams = zod.object({
 export const LogoutBrowserSessionResponse = zod.void()
 
 
+export const exchangeMobileAuthorizationCodeBodyCodeMin = 1;
 
+export const exchangeMobileAuthorizationCodeBodyCodeVerifierMin = 1;
 
+export const exchangeMobileAuthorizationCodeBodyStateMin = 1;
 
 
 
 export const ExchangeMobileAuthorizationCodeBody = zod.object({
-  "code": zod.string().min(1),
-  "code_verifier": zod.string().min(1),
-  "redirect_uri": zod.string().url(),
-  "state": zod.string().min(1),
+  "code": zod.string().min(exchangeMobileAuthorizationCodeBodyCodeMin),
+  "code_verifier": zod.string().min(exchangeMobileAuthorizationCodeBodyCodeVerifierMin),
+  "redirect_uri": zod.url(),
+  "state": zod.string().min(exchangeMobileAuthorizationCodeBodyStateMin),
   "nonce": zod.string().optional()
 })
 
@@ -161,10 +164,10 @@ export const LogoutMobileSessionResponse = zod.object({
 
 
 export const ListDocumentsResponseItem = zod.object({
-  "id": zod.string().uuid(),
-  "draftId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "draftId": zod.uuid(),
   "name": zod.string(),
-  "size": zod.number().int(),
+  "size": zod.int(),
   "contentType": zod.string(),
   "category": zod.string(),
   "comments": zod.string().optional(),
@@ -174,8 +177,10 @@ export const ListDocumentsResponseItem = zod.object({
 export const ListDocumentsResponse = zod.array(ListDocumentsResponseItem)
 
 
+export const requestDocumentUploadBodyNameMin = 1;
 export const requestDocumentUploadBodyNameMax = 200;
 
+export const requestDocumentUploadBodySizeMin = 1;
 export const requestDocumentUploadBodySizeMax = 10485760;
 
 export const requestDocumentUploadBodyCategoryMax = 200;
@@ -185,8 +190,8 @@ export const requestDocumentUploadBodyCommentsMax = 2000;
 
 
 export const RequestDocumentUploadBody = zod.object({
-  "name": zod.string().min(1).max(requestDocumentUploadBodyNameMax),
-  "size": zod.number().int().min(1).max(requestDocumentUploadBodySizeMax),
+  "name": zod.string().min(requestDocumentUploadBodyNameMin).max(requestDocumentUploadBodyNameMax),
+  "size": zod.int().min(requestDocumentUploadBodySizeMin).max(requestDocumentUploadBodySizeMax),
   "contentType": zod.enum(['application/pdf', 'image/jpeg', 'image/png']),
   "category": zod.string().max(requestDocumentUploadBodyCategoryMax),
   "comments": zod.string().max(requestDocumentUploadBodyCommentsMax).optional(),
@@ -194,20 +199,20 @@ export const RequestDocumentUploadBody = zod.object({
 })
 
 export const RequestDocumentUploadResponse = zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.uuid(),
   "uploadUrl": zod.string()
 })
 
 
 export const CompleteDocumentUploadParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const CompleteDocumentUploadResponse = zod.object({
-  "id": zod.string().uuid(),
-  "draftId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "draftId": zod.uuid(),
   "name": zod.string(),
-  "size": zod.number().int(),
+  "size": zod.int(),
   "contentType": zod.string(),
   "category": zod.string(),
   "comments": zod.string().optional(),
@@ -217,9 +222,10 @@ export const CompleteDocumentUploadResponse = zod.object({
 
 
 export const UpdateDocumentMetadataParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
+export const updateDocumentMetadataBodyCategoryMin = 1;
 export const updateDocumentMetadataBodyCategoryMax = 200;
 
 export const updateDocumentMetadataBodyCommentsMax = 2000;
@@ -227,15 +233,15 @@ export const updateDocumentMetadataBodyCommentsMax = 2000;
 
 
 export const UpdateDocumentMetadataBody = zod.object({
-  "category": zod.string().min(1).max(updateDocumentMetadataBodyCategoryMax),
+  "category": zod.string().min(updateDocumentMetadataBodyCategoryMin).max(updateDocumentMetadataBodyCategoryMax),
   "comments": zod.string().max(updateDocumentMetadataBodyCommentsMax)
 })
 
 export const UpdateDocumentMetadataResponse = zod.object({
-  "id": zod.string().uuid(),
-  "draftId": zod.string().uuid(),
+  "id": zod.uuid(),
+  "draftId": zod.uuid(),
   "name": zod.string(),
-  "size": zod.number().int(),
+  "size": zod.int(),
   "contentType": zod.string(),
   "category": zod.string(),
   "comments": zod.string().optional(),
@@ -245,14 +251,14 @@ export const UpdateDocumentMetadataResponse = zod.object({
 
 
 export const DeleteDocumentParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const DeleteDocumentResponse = zod.void()
 
 
 export const DownloadDocumentParams = zod.object({
-  "id": zod.coerce.string().uuid()
+  "id": zod.uuid()
 })
 
 export const DownloadDocumentResponse = zod.unknown()
@@ -271,6 +277,7 @@ export const StartVoiceSessionResponse = zod.object({
  */
 export const extractVoiceFieldsBodyTurnsItemContentMax = 4000;
 
+export const extractVoiceFieldsBodyTurnsMin = 1;
 export const extractVoiceFieldsBodyTurnsMax = 200;
 
 export const extractVoiceFieldsBodyContextMaxOne = 4000;
@@ -281,7 +288,7 @@ export const ExtractVoiceFieldsBody = zod.object({
   "turns": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string().max(extractVoiceFieldsBodyTurnsItemContentMax)
-})).min(1).max(extractVoiceFieldsBodyTurnsMax),
+})).min(extractVoiceFieldsBodyTurnsMin).max(extractVoiceFieldsBodyTurnsMax),
   "context": zod.record(zod.string(), zod.string().max(extractVoiceFieldsBodyContextMaxOne))
 })
 
@@ -349,6 +356,7 @@ export const AskEzGuideParams = zod.object({
   "trade": zod.enum(['mechanical', 'electrical'])
 })
 
+export const askEzGuideBodyMessageMin = 1;
 export const askEzGuideBodyMessageMax = 2000;
 
 export const askEzGuideBodyContextMaxOne = 4000;
@@ -360,7 +368,7 @@ export const askEzGuideBodyHistoryMax = 12;
 
 
 export const AskEzGuideBody = zod.object({
-  "message": zod.string().min(1).max(askEzGuideBodyMessageMax),
+  "message": zod.string().min(askEzGuideBodyMessageMin).max(askEzGuideBodyMessageMax),
   "context": zod.record(zod.string(), zod.string().max(askEzGuideBodyContextMaxOne)),
   "history": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
@@ -373,6 +381,7 @@ export const AskEzGuideResponse = zod.object({
 })
 
 
+export const askFenceGuideBodyMessageMin = 1;
 export const askFenceGuideBodyMessageMax = 2000;
 
 export const askFenceGuideBodyContextMaxOne = 4000;
@@ -384,7 +393,7 @@ export const askFenceGuideBodyHistoryMax = 12;
 
 
 export const AskFenceGuideBody = zod.object({
-  "message": zod.string().min(1).max(askFenceGuideBodyMessageMax),
+  "message": zod.string().min(askFenceGuideBodyMessageMin).max(askFenceGuideBodyMessageMax),
   "context": zod.record(zod.string(), zod.string().max(askFenceGuideBodyContextMaxOne)),
   "history": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
@@ -397,6 +406,7 @@ export const AskFenceGuideResponse = zod.object({
 })
 
 
+export const askGuideBodyMessageMin = 1;
 export const askGuideBodyMessageMax = 2000;
 
 export const askGuideBodyContextMaxOne = 4000;
@@ -408,7 +418,7 @@ export const askGuideBodyHistoryMax = 12;
 
 
 export const AskGuideBody = zod.object({
-  "message": zod.string().min(1).max(askGuideBodyMessageMax),
+  "message": zod.string().min(askGuideBodyMessageMin).max(askGuideBodyMessageMax),
   "context": zod.record(zod.string(), zod.string().max(askGuideBodyContextMaxOne)),
   "history": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),

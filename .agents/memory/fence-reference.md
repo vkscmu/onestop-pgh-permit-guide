@@ -2,18 +2,19 @@
 name: Fence application source and scope
 description: How the user's captured fence workflow relates to the older right-of-way simulator.
 ---
-The user supplied actual demo portal screenshots and a field inventory for
-a residential new-construction fence application captured November 27, 2026,
-and asked to update the simulator from that evidence.
+The user supplied demo portal screenshots and a field inventory captured
+November 27, 2026. The user clarified that residential fence was “just an example”
+and wants the simulator generic as “EZ Building EZ Permit,” not fence-specific.
 
 **Why:** This is a different Building & Development workflow, not the old
 right-of-way permit path. Its observed fields and conditional questions
 should not be replaced with right-of-way assumptions or older guidance.
 
-**How to apply:** Keep the fence simulator evidence-scoped and the
-right-of-way guide available separately. Treat the captured fee as a demo
-observation, the CMU parcel as illustrative, and unvisited branches as
-unknown. Use the inventory for choices and screenshots for observed
+**How to apply:** Present this as generic building intake, with fence questions
+conditional on selecting Fence. Keep right-of-way and the other EZ trades
+separate. Treat the captured fee and site-plan requirement as example-specific,
+the CMU parcel as illustrative, and unvisited branches and official EZ eligibility
+as unknown. Use the inventory for choices and screenshots for observed
 asterisks. Do not copy real applicant identities from the screenshots.
 
 The captured placeholder was used only to reveal the portal's later pages;

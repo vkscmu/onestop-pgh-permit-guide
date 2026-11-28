@@ -1,5 +1,5 @@
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { ExtractVoiceFieldsBody, ExtractVoiceFieldsResponse } from "@workspace/api-zod";
+import { ExtractVoiceFieldsResponse, type VoiceExtractionInput } from "@workspace/api-zod";
 import { permitContext } from "./permit-context";
 import { extractionDatePolicy } from "./voice-date-policy";
 import { filterDateChanges } from "./voice-date-validation";
@@ -11,7 +11,7 @@ const choices: Record<string, string[]> = {
 };
 const limits: Record<string, number> = { contactName:200, contractor:200, email:254, phone:40, address:300, specificLocation:800 };
 
-export async function extractPermitFields(input: typeof ExtractVoiceFieldsBody._type, signal?: AbortSignal) {
+export async function extractPermitFields(input: VoiceExtractionInput, signal?: AbortSignal) {
   const response = await openai.chat.completions.create({
     model: "gpt-5-mini", max_completion_tokens: 8192, response_format: { type: "json_object" },
     messages: [

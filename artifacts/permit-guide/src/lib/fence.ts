@@ -1,4 +1,4 @@
-// Fence practice workflow. Labels and options transcribed from the captured
+// Generic building practice workflow. Fence was the example used in the captured
 // reference (generated-artifacts/fence-reference). Nothing here is official.
 
 export const STRUCTURE_TYPES = ["Commercial/Mixed Use/Other", "Residential - Single Family", "Residential - Two-Family"] as const;
@@ -155,10 +155,10 @@ export function loadFence(userId?: string | null): { saved: FenceSaved | null; e
     const raw = localStorage.getItem(fenceStorageKey(userId));
     if (!raw) return { saved: null, error: null };
     const parsed = JSON.parse(raw) as Partial<FenceSaved>;
-    if (parsed.version !== 1) return { saved: null, error: "A saved fence draft uses an unknown format and was not loaded." };
+    if (parsed.version !== 1) return { saved: null, error: "A saved building draft uses an unknown format and was not loaded." };
     const step = typeof parsed.step === "number" && Number.isInteger(parsed.step) && parsed.step >= 0 && parsed.step <= FINISH_STEP ? parsed.step : 0;
     return { saved: { version: 1, draft: sanitizeFence(parsed.draft), step, savedAt: str(parsed.savedAt) }, error: null };
-  } catch { return { saved: null, error: "Your saved fence draft could not be read from this browser." }; }
+  } catch { return { saved: null, error: "Your saved building draft could not be read from this browser." }; }
 }
 export function saveFence(userId: string | null | undefined, draft: FenceDraft, step: number): { ok: true; savedAt: string } | { ok: false; error: string } {
   const savedAt = new Date().toISOString();

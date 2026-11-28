@@ -2,7 +2,8 @@
 - [Live voice verification](voice-agent-testing.md) — automated browser audio may stall independently of a working agent connection.
 - [Private document storage](private-document-storage.md) — verify finalization, ownership, downloads and cleanup, not just a successful signed upload.
 - [DOMI source dates](domi-source-dates.md) — current index links and document headings outrank filenames and search results.
-- [Fence application reference](fence-reference.md) — captured Building & Development fields are distinct from right-of-way; demo fees and parcel data are not universal rules.
+- [Building application reference](fence-reference.md) — generic EZ Building intake; fence was only the capture example, not the product scope.
 - [EZ capture examples](ez-captures.md) — user-entered examples only exposed fields; do not turn them into defaults or rules, or invent uncaptured Finish pages.
 - [Reference handoff](reference-handoff.md) — PDF/JSON help residents copy answers into the official portal; they are not a confirmed City import or submission.
 - [Voice pilot controls](voice-pilot-controls.md) — voice-only login and conservative reservations protect credits without gating form access.
+- [Publishing dependency checks](publishing-dependencies.md) — publishing checks tooling dependencies too; fix the full locked dependency tree without weakening the gate.

@@ -24,6 +24,7 @@ import FencePage from "../src/pages/fence";
 import { StepProject } from "../src/components/fence/step-project";
 import { StepStart } from "../src/components/fence/step-start";
 import { StepLocation } from "../src/components/fence/step-location";
+import { StepFinish } from "../src/components/fence/step-finish";
 
 function Harness({ C, initial }: { C: typeof StepProject; initial: FenceDraft }) {
   const [d, setD] = useState(initial);
@@ -33,6 +34,18 @@ const state = () => JSON.parse(screen.getByTestId("json").textContent!) as Fence
 const plan = { id: "d1", name: "plan.pdf", size: 2048, category: SITE_PLAN_CATEGORY, workflow: "fence", contentType: "application/pdf", draftId: "x", createdAt: "" };
 
 beforeEach(() => { manager.documents = []; manager.auth.user = { id: "resident-a" }; ask.mockReset(); });
+
+it("supports non-fence building projects without fence height, site-plan gating or example fees", () => {
+  const shed: FenceDraft = { ...CAPTURED_SAMPLE, description: "Fictional garden shed", accessories: ["Shed"], fenceHeight: "" };
+  const view = render(<Harness C={StepProject} initial={shed} />);
+  expect(screen.queryByTestId("select-fence-height")).not.toBeInTheDocument();
+  expect(missingFence(shed).map(m => m.key)).not.toContain("fenceHeight");
+  expect(finishBlocked(shed, [])).toBeNull();
+  view.unmount();
+  render(<StepFinish draft={shed} set={vi.fn()} documents={[]} onGoto={vi.fn()} />);
+  expect(screen.queryByTestId("table-fees")).not.toBeInTheDocument();
+  expect(screen.getByTestId("text-fee-note")).toHaveTextContent("Not calculated");
+});
 
 describe("conditional fields", () => {
   it("Other New reveals accessories, Fence reveals required height, Site Work reveals unobserved questions", () => {

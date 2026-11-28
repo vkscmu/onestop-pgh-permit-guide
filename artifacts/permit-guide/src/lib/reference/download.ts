@@ -4,7 +4,7 @@ import type { ReferencePacket } from "./types";
 
 export const referenceFontLicenseUrl = fontLicenseUrl;
 export const referenceFilename = (packet: ReferencePacket, extension: "pdf" | "json") =>
-  `onestoppgh-${packet.simulator.id}-reference-${packet.generatedAt.replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}.${extension}`;
+  `onestoppgh-${packet.simulator.id === "fence" ? "ez-building" : packet.simulator.id}-reference-${packet.generatedAt.replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}.${extension}`;
 
 export const referenceJson = (packet: ReferencePacket) => JSON.stringify(packet, null, 2);
 

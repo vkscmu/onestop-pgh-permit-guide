@@ -3,7 +3,7 @@ import { LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const SIMULATORS = [
-  { id: "fence", href: "/fence", label: "Fence" },
+  { id: "fence", href: "/ez-building", label: "EZ Building" },
   { id: "row", href: "/right-of-way", label: "Right-of-way" },
   { id: "mechanical", href: "/ez-mechanical", label: "EZ Mechanical" },
   { id: "electrical", href: "/ez-electrical", label: "EZ Electrical" },
