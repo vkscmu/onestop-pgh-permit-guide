@@ -1,15 +1,21 @@
-import { pgTable, uuid, varchar, integer, timestamp, text, index, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, integer, timestamp, text, index, uniqueIndex, jsonb, boolean } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { usersTable } from "./auth";
 
-// One current practice draft and its supporting documents per resident.
+// Stable IDs preserve all supporting-file associations when an account gains projects.
 export const permitDraftsTable = pgTable("permit_drafts", {
   id: uuid("id").primaryKey().defaultRandom(),
-  ownerId: varchar("owner_id").notNull().unique().references(() => usersTable.id),
+  ownerId: varchar("owner_id").notNull().references(() => usersTable.id),
+  name: varchar("name", { length: 100 }).notNull().default("My first project"),
+  isDefault: boolean("is_default").notNull().default(false),
   snapshot: jsonb("snapshot"),
   revision: integer("revision").notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }),
-});
+}, t => [
+  index("permit_drafts_owner").on(t.ownerId),
+  uniqueIndex("permit_drafts_default_owner").on(t.ownerId).where(sql`${t.isDefault} = true`),
+]);
 export const documentsTable = pgTable("permit_documents", {
   id: uuid("id").primaryKey().defaultRandom(),
   draftId: uuid("draft_id").notNull().references(() => permitDraftsTable.id),

@@ -7,12 +7,12 @@ export function DraftStatus({ manager: m, auth }: {
   return <section className="no-print mt-6 rounded-xl border border-border bg-card p-4 text-sm" aria-label="Save and resume" data-testid="draft-account-panel">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="max-w-2xl">
-        <h2 className="font-semibold text-primary">{auth.user ? "Your account draft" : "Start now. Finish when you’re ready."}</h2>
+        <h2 className="font-semibold text-primary">{auth.user ? "Save this project" : "Start now. Finish when you’re ready."}</h2>
         <p className="mt-1 text-muted-foreground">
           {auth.user ? <>Signed in as {auth.user.email ?? "a resident"}. Your answers, current step, and supporting files belong to this account. Contact details below do not change your sign-in.</>
             : "Sign in to save your answers and return on any device. You can also try the form without signing in; guest answers stay only in this browser."}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">One practice draft per account. No email is sent. Helper chat stays in this tab’s session. Nothing is submitted to the City.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Signed-in projects keep separate practice drafts and supporting files. No email is sent. Helper chat stays in this tab’s session. Nothing is submitted to the City.</p>
       </div>
       {!auth.user ? <button onClick={auth.login} className="rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground" data-testid="button-draft-login">Sign in to save & return</button>
         : <div className="flex flex-wrap items-center gap-3">
@@ -31,7 +31,7 @@ export function DraftStatus({ manager: m, auth }: {
       {auth.user && <button onClick={auth.login} className="ml-3 underline">Sign in again</button>}</div>}
     {m.choice && <div className="mt-4 rounded-lg border border-primary/25 bg-muted p-4" role="alert" data-testid="draft-conflict">
       <h3 className="font-semibold">{m.choice.conflict ? "A different version is saved to your account" : "You have a draft in this browser"}</h3>
-      <p className="mt-1">Your browser copy and account copy are kept separate until you choose. Choosing the browser copy replaces the account’s form answers, not its supporting files. Download a copy below first if you want to keep both.</p>
+      <p className="mt-1">Your browser copy and account copy are kept separate until you choose. Choosing the browser copy replaces only this project’s form answers, not its supporting files or other projects. Download a copy below first if you want to keep both.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div><p className="font-semibold">Browser copy</p><p className="break-words">{m.choice.browser.draft.contactName || "No contact name"} · {m.choice.browser.draft.description.slice(0, 80) || "No project description"}</p>
           <button onClick={m.chooseBrowser} className="mt-2 rounded-full border border-input bg-card px-3 py-2 font-medium" data-testid="button-use-browser-draft">Use browser copy</button></div>

@@ -11,7 +11,56 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /permit-drafts:
+    get:
+      operationId: listPermitDrafts
+      responses:
+        "200":
+          description: Named projects owned by the signed-in resident
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProjectDraft" }
+        "401": { description: Sign in required }
+    post:
+      operationId: createPermitDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDraftInput" }
+      responses:
+        "201":
+          description: New empty project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDraft" }
+        "400": { description: Invalid project name }
+        "401": { description: Sign in required }
+  /permit-drafts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      operationId: renamePermitDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectDraftRename" }
+      responses:
+        "200":
+          description: Renamed project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectDraft" }
+        "400": { description: Invalid project name }
+        "401": { description: Sign in required }
+        "404": { description: Project not found }
+        "409": { description: Project changed elsewhere; reload }
   /permit-draft:
+    parameters:
+      - { name: draftId, in: query, schema: { type: string, format: uuid } }
     get:
       operationId: getPermitDraft
       responses:
@@ -91,6 +140,8 @@ paths:
   /documents:
     get:
       operationId: listDocuments
+      parameters:
+        - { name: draftId, in: query, schema: { type: string, format: uuid } }
       responses:
         "200":
           description: Private documents for this resident's practice draft
@@ -319,6 +370,26 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    ProjectDraft:
+      type: object
+      required: [id, name, isDefault, revision, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        isDefault: { type: boolean }
+        revision: { type: integer, minimum: 0 }
+        updatedAt: { type: [string, "null"] }
+    ProjectDraftInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '\S' }
+    ProjectDraftRename:
+      type: object
+      required: [name, revision]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '\S' }
+        revision: { type: integer, minimum: 0, maximum: 2147483646 }
     AccountDraft:
       type: object
       required: [revision, updatedAt, snapshot]
@@ -396,6 +467,7 @@ components:
       type: object
       required: [name, size, contentType, category]
       properties:
+        draftId: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 200 }
         size: { type: integer, minimum: 1, maximum: 10485760 }
         contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }

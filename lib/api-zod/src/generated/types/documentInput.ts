@@ -9,6 +9,7 @@ import type { DocumentInputContentType } from './documentInputContentType';
 import type { DocumentInputWorkflow } from './documentInputWorkflow';
 
 export interface DocumentInput {
+  draftId?: string;
   /**
      * @minLength 1
      * @maxLength 200

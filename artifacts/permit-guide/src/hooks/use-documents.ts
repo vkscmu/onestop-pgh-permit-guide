@@ -12,10 +12,11 @@ function message(error: unknown) {
   const data = (error as { data?: { error?: string } })?.data;
   return data?.error ?? (error instanceof Error ? error.message : "Please try again.");
 }
-export function useDocuments(workflow: "right-of-way" | "fence" = "right-of-way") {
+export function useDocuments(workflow: "right-of-way" | "fence" = "right-of-way", draftId?: string) {
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const query = useListDocuments({ query: { queryKey: ["documents", auth.user?.id], enabled: !!auth.user && !auth.isLoading, retry: false }, request: { credentials: "include" } });
+  const queryKey = ["documents", auth.user?.id, draftId ?? "default"];
+  const query = useListDocuments(draftId ? { draftId } : undefined, { query: { queryKey, enabled: !!auth.user && !auth.isLoading, retry: false, staleTime: 0, refetchOnWindowFocus: true }, request: { credentials: "include", cache: "no-store" } });
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
@@ -23,7 +24,7 @@ export function useDocuments(workflow: "right-of-way" | "fence" = "right-of-way"
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [retryFile, setRetryFile] = useState<{ file: File; category: DocumentInput["category"]; comments: string; id?: string } | null>(null);
-  const owner = `${auth.user?.id ?? "guest"}:${workflow}`;
+  const owner = `${auth.user?.id ?? "guest"}:${draftId ?? "default"}:${workflow}`;
   const ownerRef = useRef(owner);
   const epoch = useRef(0);
   ownerRef.current = owner;
@@ -37,8 +38,8 @@ export function useDocuments(workflow: "right-of-way" | "fence" = "right-of-way"
     return () => { ownerRef.current = ""; xhrRef.current?.abort(); };
   }, [owner]);
   const documents = !auth.isLoading && auth.user
-    ? (query.data ?? []).filter(d => (d.workflow ?? "right-of-way") === workflow) : [];
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["documents", auth.user?.id] });
+    ? (query.data ?? []).filter(d => (d.workflow ?? "right-of-way") === workflow && (!draftId || d.draftId === draftId)) : [];
+  const refresh = () => queryClient.invalidateQueries({ queryKey });
   const upload = async (file: File, category: DocumentInput["category"], previousId?: string, comments = "") => {
     if (busyRef.current || !auth.user) return;
     const currentOwner = owner;
@@ -59,7 +60,7 @@ export function useDocuments(workflow: "right-of-way" | "fence" = "right-of-way"
         catch (e) { if ((e as { status?: number }).status !== 404) throw e; }
         id = undefined;
       }
-      const reservation = await requestDocumentUpload({ name: file.name, size: file.size, contentType, category, comments, workflow }, writeOptions);
+      const reservation = await requestDocumentUpload({ name: file.name, size: file.size, contentType, category, comments, workflow, ...(draftId ? { draftId } : {}) }, writeOptions);
       id = reservation.id;
       if (!current()) return;
       await new Promise<void>((resolve, reject) => {

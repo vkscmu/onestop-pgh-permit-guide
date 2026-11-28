@@ -23,15 +23,34 @@ import { buildRowReference } from "@/lib/reference-export";
 import { ReferenceDownloads } from "@/components/reference-downloads";
 
 import { LocationLookup, LocationStatus, type LocationSelection } from "@/components/location-lookup";
+import { useAuth } from "@workspace/replit-auth-web";
+import { useProjectDrafts } from "@/hooks/use-project-drafts";
+import { ProjectPicker } from "@/components/project-picker";
+import { SessionScope } from "@/lib/use-session-state";
 
 export default function Home() {
-  const documents = useDocuments();
-  if (documents.auth.isLoading) return <main className="p-8" role="status">Loading your permit guide…</main>;
-  return <Intake key={documents.auth.user?.id ?? "guest"} documents={documents} />;
+  const auth = useAuth();
+  if (auth.isLoading) return <main className="p-8" role="status">Loading your permit guide…</main>;
+  return <ProjectWorkspace key={auth.user?.id ?? "guest"} ownerId={auth.user?.id} />;
 }
 
-function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
-  const account = usePermitDraft(documents.auth.user?.id);
+function ProjectWorkspace({ ownerId }: { ownerId?: string }) {
+  const projects = useProjectDrafts(ownerId);
+  const [reload, setReload] = useState(0);
+  if (ownerId && (projects.loading || !projects.selected)) return <main className="p-8">
+    {projects.loading ? <p role="status">Loading your project drafts…</p> : <p role="alert">{projects.error} <button onClick={() => void projects.load()} className="underline">Retry projects</button></p>}
+  </main>;
+  const scope = ownerId ? `${ownerId}.${projects.selected!.id}` : "guest";
+  return <SessionScope.Provider value={scope}>
+    <Intake key={`${scope}.${reload}`} ownerId={ownerId} projects={projects} onRenamed={() => setReload(v => v + 1)} />
+  </SessionScope.Provider>;
+}
+
+function Intake({ ownerId, projects, onRenamed }: {
+  ownerId?: string; projects: ReturnType<typeof useProjectDrafts>; onRenamed: () => void;
+}) {
+  const documents = useDocuments("right-of-way", projects.selected?.id);
+  const account = usePermitDraft(ownerId, projects.selected?.id, projects.selected?.isDefault);
   const { draft, step, ack, doneAt } = account.value;
   const location = account.value.location ?? null;
   const setDraft = (draft: Draft) => account.setValue(v => ({ ...v, draft }));
@@ -116,8 +135,9 @@ function Intake({ documents }: { documents: ReturnType<typeof useDocuments> }) {
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-32 pt-8 md:pt-12">
+        {ownerId && <ProjectPicker manager={projects} disabled={account.blocked || account.pending || account.saving || documents.busy || helpOpen} onRenamed={onRenamed} />}
         <DraftStatus manager={account} auth={documents.auth} />
-        <fieldset disabled={account.blocked} className="min-w-0">
+        <fieldset disabled={account.blocked || projects.busy} className="min-w-0">
         {(step === 4 || doneAt) && <LocationStatus selection={location} />}
         {doneAt ? (
           <Receipt draft={draft} documents={documents.documents} doneAt={doneAt} exports={exportsNode()} onEdit={() => { setDoneAt(null); setAck(false); go(4); }} onReset={resetAll} />

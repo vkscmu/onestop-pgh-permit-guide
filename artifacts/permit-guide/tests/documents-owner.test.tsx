@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   auth: { user: { id: "owner-a" } as { id: string } | null, isLoading: false },
   requestUpload: vi.fn(),
   metadata: vi.fn(),
-  rows: [] as { id: string; workflow?: string }[],
+  rows: [] as { id: string; workflow?: string; draftId?: string }[],
 }));
 vi.mock("@workspace/replit-auth-web", () => ({ useAuth: () => mocks.auth }));
 vi.mock("@workspace/api-client-react", () => ({
@@ -63,4 +63,20 @@ it("does not show stale metadata success after an account switch", async () => {
   await act(async () => { resolve(); expect(await pending).toBe(false); });
   expect(result.current.notice).toBe("");
   expect(result.current.busy).toBe(false);
+});
+
+it("shows only the selected project's files and clears failed retries on project switch", async () => {
+  mocks.rows = [{ id: "a", draftId: "project-a" }, { id: "b", draftId: "project-b" }];
+  let reject!: (error: Error) => void;
+  mocks.requestUpload.mockReturnValue(new Promise((_resolve, r) => { reject = r; }));
+  const hook = renderHook(({ id }) => useDocuments("right-of-way", id), { wrapper, initialProps: { id: "project-a" } });
+  expect(hook.result.current.documents.map(d => d.id)).toEqual(["a"]);
+  let pending!: Promise<void>;
+  act(() => { pending = hook.result.current.upload(new File(["%PDF-1.4"], "a.pdf", { type: "application/pdf" }), "Site plan"); });
+  expect(mocks.requestUpload).toHaveBeenCalledWith(expect.objectContaining({ draftId: "project-a" }), expect.anything());
+  hook.rerender({ id: "project-b" });
+  await act(async () => { reject(new Error("old project upload failed")); await pending; });
+  expect(hook.result.current.documents.map(d => d.id)).toEqual(["b"]);
+  expect(hook.result.current.retry).toBeNull();
+  expect(hook.result.current.error).toBe("");
 });

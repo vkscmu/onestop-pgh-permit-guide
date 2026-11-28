@@ -5,6 +5,39 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface ProjectDraft {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  /** @minimum 0 */
+  revision: number;
+  /** @nullable */
+  updatedAt: string | null;
+}
+
+export interface ProjectDraftInput {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern \S
+     */
+  name: string;
+}
+
+export interface ProjectDraftRename {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern \S
+     */
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 2147483646
+     */
+  revision: number;
+}
+
 export type PermitDraftSnapshotStepId = typeof PermitDraftSnapshotStepId[keyof typeof PermitDraftSnapshotStepId];
 
 
@@ -115,6 +148,7 @@ export const DocumentInputWorkflow = {
 } as const;
 
 export interface DocumentInput {
+  draftId?: string;
   /**
      * @minLength 1
      * @maxLength 200
@@ -328,11 +362,23 @@ export interface HealthStatus {
   status: string;
 }
 
+export type GetPermitDraftParams = {
+draftId?: string;
+};
+
+export type SavePermitDraftParams = {
+draftId?: string;
+};
+
 export type BeginBrowserLoginParams = {
-  returnTo?: string;
+returnTo?: string;
 };
 
 export type LogoutBrowserSessionParams = {
-  returnTo?: string;
+returnTo?: string;
+};
+
+export type ListDocumentsParams = {
+draftId?: string;
 };
 

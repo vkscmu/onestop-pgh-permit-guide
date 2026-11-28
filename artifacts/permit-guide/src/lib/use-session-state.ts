@@ -1,7 +1,11 @@
-import { useCallback, useRef, useState, type SetStateAction } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type SetStateAction } from "react";
+
+export const SessionScope = createContext("");
 
 /** Save immediately, rather than waiting for an effect before navigation. */
 export function useSessionState<T>(key: string, initial: T) {
+  const scope = useContext(SessionScope);
+  key = scope ? `${key}.${scope}` : key;
   const [state, setState] = useState<T>(() => {
     try {
       const saved = sessionStorage.getItem(key);

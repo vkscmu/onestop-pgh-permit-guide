@@ -5,10 +5,12 @@ import {
   RequestDocumentUploadBody, RequestDocumentUploadResponse, ListDocumentsResponse,
   CompleteDocumentUploadParams, CompleteDocumentUploadResponse, DeleteDocumentParams, DownloadDocumentParams,
   UpdateDocumentMetadataParams, UpdateDocumentMetadataBody, UpdateDocumentMetadataResponse,
+  ListDocumentsQueryParams,
 } from "@workspace/api-zod";
 import { validDocumentType } from "../lib/fence-context";
 import { storage, validFileName, finalizeFile, InvalidDocument, removeObject, publicDocument } from "../lib/document-files";
 import { pipeline } from "node:stream/promises";
+import { ownedProject } from "../lib/permit-projects";
 
 const router: IRouter = Router();
 router.use("/documents", (req, res, next) => {
@@ -20,13 +22,12 @@ router.use("/documents", (req, res, next) => {
   }
   next();
 });
-async function draftFor(ownerId: string) {
-  await db.insert(drafts).values({ ownerId }).onConflictDoNothing();
-  const [draft] = await db.select().from(drafts).where(eq(drafts.ownerId, ownerId));
-  return draft;
-}
 router.get("/documents", async (req, res): Promise<void> => {
-  const rows = await db.select().from(docs).where(and(eq(docs.ownerId, req.user!.id), eq(docs.state, "ready"))).orderBy(desc(docs.createdAt));
+  const query = ListDocumentsQueryParams.safeParse(req.query);
+  if (!query.success) { res.status(400).json({ error: "Invalid project ID." }); return; }
+  const draft = await ownedProject(req.user!.id, query.data.draftId);
+  if (!draft) { res.status(404).json({ error: "Project not found." }); return; }
+  const rows = await db.select().from(docs).where(and(eq(docs.ownerId, req.user!.id), eq(docs.draftId, draft.id), eq(docs.state, "ready"))).orderBy(desc(docs.createdAt));
   res.json(ListDocumentsResponse.parse(rows.map(publicDocument)));
 });
 router.post("/documents", async (req, res): Promise<void> => {
@@ -36,7 +37,8 @@ router.post("/documents", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Choose a PDF, JPEG, or PNG with a matching filename, up to 10 MB (not empty)." }); return;
   }
   const ownerId = req.user!.id;
-  const draft = await draftFor(ownerId);
+  const draft = await ownedProject(ownerId, parsed.data.draftId);
+  if (!draft) { res.status(404).json({ error: "Project not found." }); return; }
   const reservation = await db.transaction(async tx => {
     await tx.select().from(drafts).where(eq(drafts.id, draft.id)).for("update");
     const recent = new Date(Date.now() - 15 * 60_000);
@@ -76,11 +78,12 @@ router.post("/documents/:id/complete", async (req, res): Promise<void> => {
   if (!params.success) { res.status(400).json({ error: "Invalid document ID." }); return; }
   // Resolve with the global DB before holding a transaction's connection.
   // Requesting another pool connection inside a transaction can deadlock.
-  const draft = await draftFor(req.user!.id);
+  const [pendingDoc] = await db.select().from(docs).where(and(eq(docs.id, params.data.id), eq(docs.ownerId, req.user!.id)));
+  if (!pendingDoc) { res.status(404).json({ error: "Document not found." }); return; }
   try {
     const row = await db.transaction(async tx => {
-      // Serialize slot count changes and finalize/delete for the same owner.
-      await tx.select().from(drafts).where(eq(drafts.id, draft.id)).for("update");
+      // Lock the document's actual project, not an arbitrary draft for this owner.
+      await tx.select().from(drafts).where(and(eq(drafts.id, pendingDoc.draftId), eq(drafts.ownerId, req.user!.id))).for("update");
       const [doc] = await tx.select().from(docs).where(and(eq(docs.id, params.data.id), eq(docs.ownerId, req.user!.id))).for("update");
       if (!doc) return null;
       if (doc.state === "ready") return doc;

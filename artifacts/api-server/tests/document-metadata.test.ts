@@ -37,7 +37,7 @@ it("preserves parent and child for every observed document type", () => {
 
 it("persists fence metadata privately, validates types, and protects ownership", async () => {
   for (const id of owners) await db.insert(usersTable).values({ id });
-  const [draft] = await db.insert(permitDraftsTable).values({ ownerId: owners[0] }).returning();
+  const [draft] = await db.insert(permitDraftsTable).values({ ownerId: owners[0], isDefault: true }).returning();
   // Isolated metadata fixture: no actual cloud object and no browser access.
   const [doc] = await db.insert(documentsTable).values({
     draftId: draft.id, ownerId: owners[0], name: "fictional-metadata-test.pdf",

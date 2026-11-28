@@ -30,7 +30,7 @@ Contact information comes first, and signed-in residents must be able to save in
 
 **Why:** The user said “the contact info needs to go up front, not the end” and chose signed-in account saving so residents can draft and come back.
 
-**How to apply:** Keep one current practice draft per account alongside its supporting files. Preserve guest browser drafts, ask before replacing account answers with browser answers, and prevent stale-device overwrites. Chat remains session-only; clearing form answers must not silently delete attachments.
+**How to apply:** Support separate named project drafts per account, each with its own answers and supporting files. Preserve guest browser drafts, ask before replacing a project's account answers with browser answers, and prevent stale-device overwrites. Chat remains session-only and must not mix projects; clearing form answers must not silently delete attachments.
 
 The user explicitly wants a real back-and-forth voice agent, not a recording/transcription wrapper. A separate agent should receive the conversation context and suggest form answers for review.
 
