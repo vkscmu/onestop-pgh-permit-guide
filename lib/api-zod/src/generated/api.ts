@@ -258,11 +258,17 @@ export const DownloadDocumentParams = zod.object({
 export const DownloadDocumentResponse = zod.unknown()
 
 
+/**
+ * Requires resident login. Persistent rolling quotas and a conservative 26-minute session reservation prevent repeat issuance. Send Content-Type application/json.
+ */
 export const StartVoiceSessionResponse = zod.object({
   "signedUrl": zod.string()
 })
 
 
+/**
+ * Requires resident login. Persistent daily quotas and expiring request leases protect review usage.
+ */
 export const extractVoiceFieldsBodyTurnsItemContentMax = 4000;
 
 export const extractVoiceFieldsBodyTurnsMax = 200;

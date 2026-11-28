@@ -170,7 +170,17 @@ paths:
   /intake/voice/session:
     post:
       operationId: startVoiceSession
+      description: Requires resident login. Persistent rolling quotas and a conservative 26-minute session reservation prevent repeat issuance. Send Content-Type application/json.
       responses:
+        "401": { description: Login required; form and typed help remain anonymous }
+        "403": { description: Cross-site or non-JSON request rejected }
+        "429":
+          description: Pilot limit reached; error explains wait
+          headers:
+            Retry-After:
+              schema: { type: integer }
+              description: Seconds before retrying
+        "503": { description: Voice unavailable; Retry-After indicates minimum wait }
         "200":
           description: Short-lived authenticated ElevenLabs connection
           content:
@@ -180,6 +190,7 @@ paths:
   /intake/voice/extract:
     post:
       operationId: extractVoiceFields
+      description: Requires resident login. Persistent daily quotas and expiring request leases protect review usage.
       requestBody:
         required: true
         content:
@@ -187,6 +198,15 @@ paths:
             schema:
               $ref: "#/components/schemas/VoiceExtractionInput"
       responses:
+        "401": { description: Login required; form and typed help remain anonymous }
+        "403": { description: Cross-site or non-JSON request rejected }
+        "429":
+          description: Pilot limit reached; error explains wait
+          headers:
+            Retry-After:
+              schema: { type: integer }
+              description: Seconds before retrying
+        "503": { description: Review unavailable; Retry-After indicates minimum wait }
         "200":
           description: Reviewed conversation and proposed field changes
           content:

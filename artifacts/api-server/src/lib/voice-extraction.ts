@@ -11,7 +11,7 @@ const choices: Record<string, string[]> = {
 };
 const limits: Record<string, number> = { contactName:200, contractor:200, email:254, phone:40, address:300, specificLocation:800 };
 
-export async function extractPermitFields(input: typeof ExtractVoiceFieldsBody._type) {
+export async function extractPermitFields(input: typeof ExtractVoiceFieldsBody._type, signal?: AbortSignal) {
   const response = await openai.chat.completions.create({
     model: "gpt-5-mini", max_completion_tokens: 8192, response_format: { type: "json_object" },
     messages: [
@@ -32,7 +32,7 @@ Return empty changes and explain if there are no safe proposals.`
       },
       { role: "user", content: JSON.stringify({ ...input, turns: input.turns.map((turn, index) => ({ index, ...turn })) }) },
     ],
-  }, { timeout:60000, maxRetries:1 });
+  }, { timeout:60000, maxRetries:1, signal });
   const raw = JSON.parse(response.choices[0]?.message.content ?? "{}");
   const result = ExtractVoiceFieldsResponse.parse(raw);
   const seen = new Set<string>();

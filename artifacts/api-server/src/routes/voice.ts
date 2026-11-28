@@ -3,35 +3,46 @@ import { ReplitConnectors } from "@replit/connectors-sdk";
 import { ExtractVoiceFieldsBody, ExtractVoiceFieldsResponse, StartVoiceSessionResponse } from "@workspace/api-zod";
 import { extractPermitFields } from "../lib/voice-extraction";
 import { PERMIT_AGENT_ID } from "../lib/voice-agent";
+import { reserveVoice, releaseVoiceRequest, VoiceLimitError } from "../lib/voice-budget";
+import { watchVoiceRequest } from "../lib/voice-request";
 
 const router: IRouter = Router();
-let busy = 0;
-let requests = 0;
-let windowStart = Date.now();
-router.use("/intake/voice", json({ limit: "900kb" }), (_req, res, next) => {
+router.use("/intake/voice", (_req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
-  if (Date.now() - windowStart > 60000) { requests = 0; windowStart = Date.now(); }
-  if (busy >= 4 || requests >= 20) {
-    res.status(429).json({ error: "The voice helper is busy. Please try again in a minute." }); return;
+  if (!_req.user) {
+    res.status(401).json({ error: "Log in to use pilot voice calls and answer review. The form and typed help do not require login." }); return;
   }
-  requests++; busy++;
-  res.once("finish", () => { busy--; });
+  if (_req.get("sec-fetch-site") === "cross-site" || _req.get("content-type")?.split(";")[0].trim() !== "application/json") {
+    res.status(403).json({ error: "Open the permit guide to use voice help." }); return;
+  }
   next();
-});
+}, json({ limit: "900kb" }));
+
+function unavailable(res: import("express").Response, error: unknown, message: string) {
+  if (res.destroyed) return;
+  const wait = error instanceof VoiceLimitError ? error.retryAfter : 60;
+  res.setHeader("Retry-After", wait);
+  res.status(error instanceof VoiceLimitError ? 429 : 503).json({
+    error: error instanceof VoiceLimitError ? error.message : message,
+  });
+}
 
 router.post("/intake/voice/session", async (req, res): Promise<void> => {
   try {
+    await reserveVoice(req.user!.id, "session");
+    if (res.destroyed) return;
+    const disconnected = watchVoiceRequest(res, async () => {});
     const connectors = new ReplitConnectors();
     const response = await connectors.proxy("elevenlabs",
       `/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(PERMIT_AGENT_ID)}`,
-      { method: "GET" });
+      { method: "GET", signal: AbortSignal.any([disconnected, AbortSignal.timeout(15_000)]) });
     if (!response.ok) throw new Error("Session authorization failed");
     const data = await response.json() as { signed_url?: string };
     if (!data.signed_url?.startsWith("wss://")) throw new Error("Missing signed URL");
     res.json(StartVoiceSessionResponse.parse({ signedUrl: data.signed_url }));
-  } catch {
+  } catch (error) {
     req.log.warn("ElevenLabs session unavailable");
-    res.status(503).json({ error: "The live voice agent could not connect. Please try again or use typed help. Your form is unchanged." });
+    unavailable(res, error, "Voice could not connect. Wait at least a minute before retrying; an issued connection may reserve your slot for up to 26 minutes. Typed help is available and your form is unchanged.");
   }
 });
 
@@ -44,10 +55,15 @@ router.post("/intake/voice/extract", async (req, res): Promise<void> => {
     res.status(400).json({ error: "No resident answers were heard. Please speak with the helper before reviewing." }); return;
   }
   try {
-    res.json(ExtractVoiceFieldsResponse.parse(await extractPermitFields(parsed.data)));
-  } catch {
+    const id = await reserveVoice(req.user!.id, "extract");
+    const signal = watchVoiceRequest(res, () => releaseVoiceRequest(id).catch(() => {
+      req.log.warn("Voice request release unavailable; lease will expire");
+    }));
+    if (signal.aborted) return;
+    res.json(ExtractVoiceFieldsResponse.parse(await extractPermitFields(parsed.data, signal)));
+  } catch (error) {
     req.log.warn("Conversation field extraction unavailable");
-    res.status(503).json({ error: "The form-review agent could not prepare suggestions. Your conversation is still here. Please retry." });
+    unavailable(res, error, "Answer review is unavailable. Try again in a minute. Your conversation is still here; the form and typed help remain available.");
   }
 });
 export default router;

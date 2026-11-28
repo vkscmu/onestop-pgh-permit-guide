@@ -1123,6 +1123,9 @@ export const getStartVoiceSessionUrl = () => {
   return `/api/intake/voice/session`
 }
 
+/**
+ * Requires resident login. Persistent rolling quotas and a conservative 26-minute session reservation prevent repeat issuance. Send Content-Type application/json.
+ */
 export const startVoiceSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<VoiceSession> => {
 
   return customFetch<VoiceSession>(getStartVoiceSessionUrl(),
@@ -1140,7 +1143,7 @@ export const startVoiceSession = async ( options?: Parameters<typeof customFetch
 
 export const getStartVoiceSessionMutationKey = () => ['startVoiceSession'] as const;
 
-export const getStartVoiceSessionMutationOptions = <TError = ErrorType<unknown>,
+export const getStartVoiceSessionMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startVoiceSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof startVoiceSession>>, TError,void, TContext> => {
 
@@ -1169,10 +1172,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type StartVoiceSessionMutationResult = NonNullable<Awaited<ReturnType<typeof startVoiceSession>>>
 
-    export type StartVoiceSessionMutationError = ErrorType<unknown>
+    export type StartVoiceSessionMutationError = ErrorType<void>
 
 
-    export const useStartVoiceSession = <TError = ErrorType<unknown>,
+    export const useStartVoiceSession = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startVoiceSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof startVoiceSession>>,
@@ -1191,6 +1194,9 @@ export const getExtractVoiceFieldsUrl = () => {
   return `/api/intake/voice/extract`
 }
 
+/**
+ * Requires resident login. Persistent daily quotas and expiring request leases protect review usage.
+ */
 export const extractVoiceFields = async (voiceExtractionInput: VoiceExtractionInput, options?: Parameters<typeof customFetch>[1]): Promise<VoiceAnswer> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
@@ -1222,7 +1228,7 @@ return customFetch<VoiceAnswer>(getExtractVoiceFieldsUrl(),
 
 export const getExtractVoiceFieldsMutationKey = () => ['extractVoiceFields'] as const;
 
-export const getExtractVoiceFieldsMutationOptions = <TError = ErrorType<unknown>,
+export const getExtractVoiceFieldsMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractVoiceFields>>, TError,ExtractVoiceFieldsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof extractVoiceFields>>, TError,ExtractVoiceFieldsMutationVariables, TContext> => {
 
@@ -1251,10 +1257,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type ExtractVoiceFieldsMutationResult = NonNullable<Awaited<ReturnType<typeof extractVoiceFields>>>
     export type ExtractVoiceFieldsMutationBody = BodyType<VoiceExtractionInput>
-    export type ExtractVoiceFieldsMutationError = ErrorType<unknown>
+    export type ExtractVoiceFieldsMutationError = ErrorType<void>
     export type ExtractVoiceFieldsMutationVariables = {data: BodyType<VoiceExtractionInput>}
 
-    export const useExtractVoiceFields = <TError = ErrorType<unknown>,
+    export const useExtractVoiceFields = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractVoiceFields>>, TError,ExtractVoiceFieldsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof extractVoiceFields>>,

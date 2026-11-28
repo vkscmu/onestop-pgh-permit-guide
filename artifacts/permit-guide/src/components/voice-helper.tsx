@@ -4,13 +4,33 @@ import { useStartVoiceSession, useExtractVoiceFields, type VoiceAnswer } from "@
 import { FIELDS, localError, type Draft, type FieldKey } from "@/lib/intake";
 import { checkVoiceAudioSupport } from "@/lib/voice-audio-support";
 import { useSessionState } from "@/lib/use-session-state";
+import { useAuth } from "@workspace/replit-auth-web";
+
+function voiceFailure(error: unknown, fallback: string) {
+  const failure = error as { status?: number; data?: { error?: unknown }; headers?: Headers };
+  const message = [401, 403, 429, 503].includes(failure?.status ?? 0) && typeof failure.data?.error === "string"
+    ? failure.data.error : fallback;
+  const seconds = Number(failure?.headers?.get("Retry-After"));
+  return { message, seconds: Number.isFinite(seconds) && seconds > 0 ? seconds : 0 };
+}
 
 type Turn = { role: "user" | "assistant"; content: string; id: string };
 type Props = { draft: Draft; field: FieldKey | null; active: boolean; onApply: (changes: { field: FieldKey; value: string }[]) => void };
 
 export function VoiceHelper({ draft, field, active, onApply }: Props) {
-  const session = useStartVoiceSession();
-  const extract = useExtractVoiceFields();
+  const auth = useAuth();
+  const session = useStartVoiceSession({ request: { headers: { "Content-Type": "application/json" } }, mutation: { retry: false } });
+  const extract = useExtractVoiceFields({ mutation: { retry: false } });
+  const starting = useRef(false);
+  const reviewing = useRef(false);
+  const [retryAt, setRetryAt] = useState(0);
+  const [reviewRetryAt, setReviewRetryAt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!retryAt && !reviewRetryAt) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [retryAt, reviewRetryAt]);
   const call = useRef<VoiceConversation | null>(null);
   const generation = useRef(0);
   const reviewGeneration = useRef(0);
@@ -49,7 +69,8 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
   useEffect(() => () => { generation.current++; void call.current?.endSession(); call.current = null; }, []);
 
   const start = async () => {
-    if (status !== "idle" || extract.isPending) return;
+    if (!auth.isAuthenticated || starting.current || reviewing.current || status !== "idle" || extract.isPending || Date.now() < retryAt) return;
+    starting.current = true;
     setError(""); setStatus("connecting"); setResult(null); setApplied(false);
     const token = ++generation.current;
     try {
@@ -94,14 +115,18 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
     } catch (e) {
       if (token !== generation.current) return;
       setStatus("idle");
+      const failure = voiceFailure(e, "The live agent couldn't connect. Check microphone access and try again. Typed help is still available.");
+      if (failure.seconds) setRetryAt(Date.now() + failure.seconds * 1000);
       setError(e instanceof Error && e.name === "NotAllowedError"
         ? "Microphone permission was denied. Allow microphone access in your browser, or use typed help."
         : e instanceof Error && /Live audio/.test(e.message) ? `${e.message} Typed help is still available.`
-        : "The live agent couldn't connect. Check microphone access and try again. Typed help is still available.");
-    }
+        : failure.message);
+    } finally { starting.current = false; }
   };
   const review = async () => {
-    if (extract.isPending) return;
+    if (!auth.isAuthenticated || reviewing.current || extract.isPending || Date.now() < reviewRetryAt) return;
+    reviewing.current = true;
+    try {
     await stop();
     // Closing the helper stops audio, but must not invalidate form extraction.
     const token = ++reviewGeneration.current;
@@ -117,14 +142,20 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
       if (token !== reviewGeneration.current) return;
       setResult(proposal);
       setSelected(proposal.changes.map(c => c.field));
-    } catch {
-      if (token === reviewGeneration.current) setError("The form-review agent couldn't prepare suggestions. Your conversation is preserved. Select Review answers to retry.");
+    } catch (error) {
+      if (token === reviewGeneration.current) {
+        const failure = voiceFailure(error, "The form-review agent couldn't prepare suggestions. Your conversation is preserved. Select Review answers to retry.");
+        setError(failure.message);
+        if (failure.seconds) setReviewRetryAt(Date.now() + failure.seconds * 1000);
+      }
     } finally {
       if (token === reviewGeneration.current) setReviewInterrupted(false);
     }
+    } finally { reviewing.current = false; }
   };
   const live = status === "connected";
   const working = status === "connecting" || status === "ending" || extract.isPending;
+  const blocked = working || !auth.isAuthenticated || retryAt > now;
   const proposals = result?.changes.filter(c => selected.has(c.field)) ?? [];
   const conflict = proposals.some(c => draft[c.field] !== snapshot[c.field]);
   const proposedDraft = { ...draft, ...Object.fromEntries(proposals.map(c => [c.field, c.value])) };
@@ -137,18 +168,22 @@ export function VoiceHelper({ draft, field, active, onApply }: Props) {
       <p className="text-xs text-sidebar-primary mt-1">Live conversation · Powered by ElevenLabs</p></div>
     <p className="text-xs opacity-75">Speak naturally, ask questions, and interrupt when you need to. A separate form-review agent prepares suggestions after your call. Nothing is filled without your approval.</p>
     <p className="text-xs opacity-75">Conversation and suggestions are saved for this browser tab’s session. Closing the helper stops the microphone, not a review already processing.</p>
+    <p className="text-xs opacity-75">Pilot voice access requires login: up to 3 connection attempts and 10 answer reviews per 24 hours. A connection reserves your voice slot for up to 26 minutes, even if disconnected. The form and typed help remain available without login.</p>
+    {!auth.isAuthenticated && <button type="button" className={buttonClass} disabled={auth.isLoading} onClick={auth.login}>Log in for voice help</button>}
+    {retryAt > now && <p role="status">Try connecting again in {Math.ceil((retryAt - now) / 60000)} minute(s). You can still review saved answers or use typed help.</p>}
+    {reviewRetryAt > now && <p role="status">Try answer review again in {Math.ceil((reviewRetryAt - now) / 60000)} minute(s), or enter answers directly.</p>}
     {(turnsStorageFailed || resultStorageFailed || snapshotStorageFailed || selectionStorageFailed || appliedStorageFailed || messageStorageFailed || pendingStorageFailed) && <p role="alert">Session storage is unavailable or full. Keep this page open to avoid losing your conversation.</p>}
     {reviewInterrupted && !extract.isPending && <p role="status">The page was reloaded during review. Your conversation is saved. Select Review answers to prepare suggestions again.</p>}
     <p className="text-xs opacity-65">Use fictional details. Audio and transcripts are processed by ElevenLabs; transcripts also go to the form-review AI. Audio recording is disabled; provider transcript retention is set to one day. Calls are limited to 10 minutes.</p>
     <div className="flex flex-wrap gap-2">
-      {!live && <button type="button" data-testid="start-voice" className={buttonClass} disabled={working || turns.length >= 200} onClick={() => void start()}>
+      {!live && <button type="button" data-testid="start-voice" className={buttonClass} disabled={blocked || turns.length >= 200} onClick={() => void start()}>
         {status === "connecting" ? "Connecting…" : turns.length ? "Continue conversation" : "Start conversation"}
       </button>}
       {live && <>
         <button type="button" className="rounded-lg border border-sidebar-border px-3 py-2" onClick={() => { call.current?.setMicMuted(!muted); setMuted(!muted); }}>{muted ? "Unmute microphone" : "Mute microphone"}</button>
         <button type="button" data-testid="end-review-voice" className={buttonClass} onClick={() => void review()}>End & review answers</button>
       </>}
-      {!live && turns.some(t => t.role === "user") && <button type="button" className="underline" disabled={working} onClick={() => void review()}>{extract.isPending ? "Form-review agent is working…" : "Review answers"}</button>}
+      {!live && turns.some(t => t.role === "user") && <button type="button" className="underline" disabled={working || !auth.isAuthenticated || reviewRetryAt > now} onClick={() => void review()}>{extract.isPending ? "Form-review agent is working…" : "Review answers"}</button>}
       {status === "connecting" && <button type="button" className="underline" onClick={() => void stop()}>Cancel</button>}
     </div>
     <p role="status" className="text-xs">{live ? muted ? "Microphone muted" : speaking ? "Guide is speaking — you can interrupt" : "Listening — tell me about your project" : working ? "Please wait…" : turns.length ? "Call ended. The microphone is off." : "Your microphone stays off until you start."}</p>

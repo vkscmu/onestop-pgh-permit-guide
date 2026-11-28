@@ -5,3 +5,4 @@
 - [Fence application reference](fence-reference.md) — captured Building & Development fields are distinct from right-of-way; demo fees and parcel data are not universal rules.
 - [EZ capture examples](ez-captures.md) — user-entered examples only exposed fields; do not turn them into defaults or rules, or invent uncaptured Finish pages.
 - [Reference handoff](reference-handoff.md) — PDF/JSON help residents copy answers into the official portal; they are not a confirmed City import or submission.
+- [Voice pilot controls](voice-pilot-controls.md) — voice-only login and conservative reservations protect credits without gating form access.

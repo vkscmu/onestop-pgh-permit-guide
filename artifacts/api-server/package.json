@@ -6,6 +6,7 @@
   "scripts": {
     "test": "vitest run --config vitest.config.ts",
     "test:ai": "RUN_LIVE_AI=1 vitest run --config vitest.config.ts tests/guidance.live.test.ts tests/field-guidance.live.test.ts",
+    "test:voice-budget": "esbuild tests/voice-budget.test.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=dist/voice-budget.test.cjs && node --test dist/voice-budget.test.cjs",
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",

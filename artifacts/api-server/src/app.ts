@@ -29,10 +29,10 @@ app.use(
 );
 // Artifacts share an origin. Do not enable credentialed cross-origin uploads.
 app.use(cookieParser());
+app.use(authMiddleware);
 app.use("/api", voiceRouter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(authMiddleware);
 
 app.use("/api", router);
 
