@@ -18,6 +18,7 @@ vi.mock("@workspace/api-client-react", () => ({ askEzGuide: ezAsk, askFenceGuide
 import EzPage from "../src/pages/ez";
 import { PropertySearch } from "../src/components/ez/property-search";
 import { LicenseStep } from "../src/components/ez/license-step";
+import { ResetApplication } from "../src/components/reset-application";
 
 const res = (d: Partial<EzDraft> = {}): EzDraft => ({ ...EMPTY_EZ, structureType: RESIDENTIAL_SF, ...d });
 function Harness({ C, trade, initial }: { C: typeof PropertySearch; trade: Trade; initial: EzDraft }) {
@@ -27,6 +28,41 @@ function Harness({ C, trade, initial }: { C: typeof PropertySearch; trade: Trade
 const state = () => JSON.parse(screen.getByTestId("json").textContent!) as EzDraft;
 
 beforeEach(() => { auth.user = null; ezAsk.mockReset(); lookup.mockReset(); });
+
+describe("application reset", () => {
+  it.each(["mechanical", "electrical"] as const)("confirms before resetting %s and preserves other applications", async trade => {
+    const other = trade === "mechanical" ? "electrical" : "mechanical";
+    saveEz(trade, null, res({ scope: trade === "mechanical" ? "heating-ventilation" : "power-lighting", totalProjectValue: "500" }), 2);
+    saveEz(other, null, res({ totalProjectValue: "900" }), 0);
+    localStorage.setItem(fenceStorageKey(null), "building draft stays");
+    sessionStorage.setItem("helper-chat", "conversation stays");
+    const page = render(<EzPage trade={trade} />);
+    expect(screen.getByTestId("button-reset-application").closest("header")).not.toBeNull();
+    fireEvent.click(screen.getByTestId("button-reset-application"));
+    expect(loadEz(trade).saved?.draft.totalProjectValue).toBe("500");
+    fireEvent.click(screen.getByTestId("button-reset-application-cancel"));
+    expect(loadEz(trade).saved?.draft.totalProjectValue).toBe("500");
+    fireEvent.click(screen.getByTestId("button-reset-application"));
+    fireEvent.click(screen.getByTestId("button-reset-application-confirm"));
+    await waitFor(() => expect(loadEz(trade).saved?.draft.totalProjectValue).toBe(""));
+    expect(loadEz(trade).saved?.step).toBe(0);
+    expect(loadEz(other).saved?.draft.totalProjectValue).toBe("900");
+    expect(localStorage.getItem(fenceStorageKey(null))).toBe("building draft stays");
+    expect(sessionStorage.getItem("helper-chat")).toBe("conversation stays");
+    page.unmount();
+    render(<EzPage trade={trade} />);
+    expect(loadEz(trade).saved?.draft.totalProjectValue).toBe("");
+    expect(screen.getByTestId("tab-ez-eligibility")).toHaveAttribute("aria-current", "step");
+  });
+
+  it("does not allow a reset while disabled", () => {
+    const reset = vi.fn();
+    render(<ResetApplication application="this application" onReset={reset} disabled />);
+    fireEvent.click(screen.getByTestId("button-reset-application"));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(reset).not.toHaveBeenCalled();
+  });
+});
 
 describe("scope summaries reproduce observed defaults", () => {
   const expected: Record<string, [string, string, string, string]> = {

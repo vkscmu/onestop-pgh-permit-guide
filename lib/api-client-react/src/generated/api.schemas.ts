@@ -445,22 +445,22 @@ export interface HealthStatus {
 }
 
 export type GetPermitDraftParams = {
-draftId?: string;
+  draftId?: string;
 };
 
 export type SavePermitDraftParams = {
-draftId?: string;
+  draftId?: string;
 };
 
 export type BeginBrowserLoginParams = {
-returnTo?: string;
+  returnTo?: string;
 };
 
 export type LogoutBrowserSessionParams = {
-returnTo?: string;
+  returnTo?: string;
 };
 
 export type ListDocumentsParams = {
-draftId?: string;
+  draftId?: string;
 };
 

@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SimulatorSwitcher } from "@/components/simulator-switcher";
+import { ResetApplication } from "@/components/reset-application";
 import { ArrowLeft, ArrowRight, Check, ExternalLink, FlaskConical, HardDriveDownload, Lock, MessageCircleQuestion, Printer, RotateCcw } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -109,6 +110,8 @@ function FenceIntake({ m }: { m: DocumentManager }) {
               {store.error ? "Browser save failed" : `Saved in this browser only · ${userId ? "your account" : "guest"}`}
             </span>
             <SimulatorSwitcher current="fence" />
+            <ResetApplication application="EZ Building / EZ Permit" disabled={helpOpen}
+              onReset={() => { setDraft(EMPTY_FENCE); go(0); }} />
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-fence-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
           </div>
         </div>

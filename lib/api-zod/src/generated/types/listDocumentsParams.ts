@@ -7,5 +7,5 @@
  */
 
 export type ListDocumentsParams = {
-draftId?: string;
+  draftId?: string;
 };

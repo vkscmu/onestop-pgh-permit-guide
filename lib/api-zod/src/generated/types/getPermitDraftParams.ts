@@ -7,5 +7,5 @@
  */
 
 export type GetPermitDraftParams = {
-draftId?: string;
+  draftId?: string;
 };

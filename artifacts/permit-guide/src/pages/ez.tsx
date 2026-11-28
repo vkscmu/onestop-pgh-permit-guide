@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { buildEzReference } from "@/lib/reference-export";
 import { ReferenceDownloads } from "@/components/reference-downloads";
 import { SimulatorSwitcher } from "@/components/simulator-switcher";
+import { ResetApplication } from "@/components/reset-application";
 import { EligibilityFields } from "@/components/ez/eligibility-fields";
 import { ScopePicker } from "@/components/ez/scope-picker";
 import { ReadOnlySummary } from "@/components/ez/summary";
@@ -79,6 +80,7 @@ function EzSimulator({ trade, userId, applicantName }: { trade: Trade; userId: s
               {store.error ? "Browser save failed" : `Saved in this browser · ${userId ? "your account" : "guest"}`}
             </span>
             <SimulatorSwitcher current={trade} />
+            <ResetApplication application={meta.name} onReset={() => { setDraft(EMPTY_EZ); setGateMsg(null); setDir(-1); setStep(0); }} />
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="no-print inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-ez-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
           </div>
         </div>

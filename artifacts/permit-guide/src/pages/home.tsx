@@ -12,6 +12,7 @@ import { SupportingDocuments, AttachmentSummary } from "@/components/supporting-
 import { useDocuments } from "@/hooks/use-documents";
 import { usePermitDraft } from "@/hooks/use-permit-draft";
 import { DraftStatus } from "@/components/draft-status";
+import { ResetApplication } from "@/components/reset-application";
 import type { PermitDocument } from "@workspace/api-client-react";
 import { useFieldChecks } from "@/hooks/use-field-checks";
 import {
@@ -127,6 +128,8 @@ function Intake({ ownerId, projects, onRenamed }: {
               {documents.auth.user ? account.error ? "Account save needs attention" : account.blocked ? "Loading account draft" : account.saving || account.pending ? "Saving draft…" : "Account draft" : account.localFailed ? "Browser save unavailable" : "Guest draft · this browser"}
             </span>
             <SimulatorSwitcher current="row" />
+            <ResetApplication application="this right-of-way application" accountSaved={!!ownerId}
+              disabled={account.blocked || projects.busy || documents.busy || helpOpen} onReset={resetAll} />
             <a href={GUIDE_PDF} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-guide-pdf"><FileText className="h-3.5 w-3.5" />2020 source guide</a>
             <a href={PORTAL_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-sidebar-border px-3 py-1.5 hover:border-sidebar-primary" data-testid="link-portal">Official portal<ExternalLink className="h-3 w-3" /></a>
           </div>
