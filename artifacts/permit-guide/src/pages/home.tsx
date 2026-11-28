@@ -102,7 +102,7 @@ function Intake({ ownerId, projects, onRenamed }: {
     draftRef.current = fresh; setDraft(fresh); setLocation(null); setAck(false); setDoneAt(null); setTouched(new Set()); resetChecks(); go(0);
   };
   const documentsStatus = !documents.auth.user ? "guest" as const : documents.query.isError ? "unavailable" as const : (documents.query.isSuccess && !documents.busy) ? "loaded" as const : "loading" as const;
-  const packet = buildRowReference(draft, documents.documents.map(d => ({ name: d.name, size: d.size, category: d.category, comments: d.comments ?? undefined })), { location, acknowledged: ack, completedAt: doneAt, documentsStatus });
+  const packet = buildRowReference(draft, documents.documents.map(d => ({ name: d.name, size: d.size, category: d.category, comments: d.comments ?? undefined })), { projectName: projects.selected?.name, location, acknowledged: ack, completedAt: doneAt, documentsStatus });
   const exportBusy = documentsStatus === "loading" || account.blocked;
   const exportReason = exportBusy ? "Wait for your draft and private attachments to finish loading or uploading." : undefined;
   const exportsNode = (compact?: boolean) => <ReferenceDownloads packet={packet} compact={compact} disabled={exportBusy} disabledReason={exportReason} />;

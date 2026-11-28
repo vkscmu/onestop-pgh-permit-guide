@@ -5,9 +5,10 @@ import type { AttachmentInput, DocumentListStatus } from "./types";
 
 export function buildRowReference(
   d: Draft, documents: readonly AttachmentInput[],
-  options: { location?: LocationSelection | null; acknowledged?: boolean; completedAt?: string | null; documentsStatus?: DocumentListStatus } = {},
+  options: { projectName?: string | null; location?: LocationSelection | null; acknowledged?: boolean; completedAt?: string | null; documentsStatus?: DocumentListStatus } = {},
 ) {
   const p = basePacket("right-of-way", "Right-of-way permit", documents, options.documentsStatus);
+  if (options.projectName?.trim()) p.projectName = options.projectName.trim();
   p.sections = STEPS.filter(s => s.fields.length).map(s => ({
     title: s.title, fields: s.fields.filter(k => isVisible(k, d)).map(k => field(k, FIELDS[k].label, d[k])),
   }));

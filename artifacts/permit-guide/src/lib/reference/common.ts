@@ -3,6 +3,8 @@ import type { AttachmentInput, DocumentListStatus, ReferenceField, ReferencePack
 
 export const IMPORT_NOTE = "City import compatibility is not confirmed. Upload this JSON or PDF only if the official portal accepts that file type. These files do not submit an application.";
 export const PRIVACY_NOTE = "These files contain the answers you entered and may contain personal information. Store and share them carefully. Uploaded file contents, account IDs, private storage paths and signed download links are not included.";
+export const referenceHeading = (packet: ReferencePacket) =>
+  `${packet.simulator.title}${packet.projectName ? ` — Project: ${packet.projectName}` : ""}`;
 export const field = (key: string, label: string, value: ReferenceValue, note?: string, source: ReferenceField["source"] = "resident"): ReferenceField =>
   ({ key, label, value, source, ...(note ? { note } : {}) });
 

@@ -3,8 +3,21 @@ import fontLicenseUrl from "dejavu-fonts-ttf/LICENSE?url";
 import type { ReferencePacket } from "./types";
 
 export const referenceFontLicenseUrl = fontLicenseUrl;
+/** Bounded, portable filenames; retain a name-derived suffix when slugs collide.
+ * This is a label, not an identifier or a security hash. No account/draft IDs.
+ */
+function projectFilenamePart(name?: string) {
+  if (!name?.trim()) return "";
+  const label = name.trim();
+  const slug = label.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+    .slice(0, 60).replace(/-+$/g, "") || "project";
+  let hash = 2166136261;
+  for (const char of label) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619);
+  return `-${slug}-${(hash >>> 0).toString(16).padStart(8, "0")}`;
+}
 export const referenceFilename = (packet: ReferencePacket, extension: "pdf" | "json") =>
-  `onestoppgh-${packet.simulator.id === "fence" ? "ez-building" : packet.simulator.id}-reference-${packet.generatedAt.replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}.${extension}`;
+  `onestoppgh-${packet.simulator.id === "fence" ? "ez-building" : packet.simulator.id}${projectFilenamePart(packet.projectName)}-reference-${packet.generatedAt.replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}.${extension}`;
 
 export const referenceJson = (packet: ReferencePacket) => JSON.stringify(packet, null, 2);
 

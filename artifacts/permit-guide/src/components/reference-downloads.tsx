@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Download, FileJson, FileText, Loader2 } from "lucide-react";
 import type { ReferencePacket } from "@/lib/reference-export";
+import { referenceHeading } from "@/lib/reference-export";
 import { downloadReferenceJson, downloadReferencePdf, referenceFontLicenseUrl } from "@/lib/reference/download";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,7 @@ export function ReferenceDownloads({ packet, compact = false, disabled = false, 
   return (
     <section className={cn("no-print min-w-0", !compact && "rounded-2xl border border-border bg-card p-5")} aria-label="Download your reference files" data-testid="reference-downloads">
       <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Download className="h-4 w-4" />Your PDF & JSON reference</p>
+      {snapshot.projectName && <p className="mt-2 break-words text-sm font-semibold text-primary" data-testid="reference-project-heading">{referenceHeading(snapshot)}</p>}
       <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{compact ? "Current answers, including blanks. Not submitted." : "The PDF lists field labels and your answers for copying into the official portal. The JSON contains the same reference data. Incomplete drafts can be downloaded."}</p>
       <div className="mt-3 flex flex-wrap gap-2" aria-busy={pending}>
         <button type="button" onClick={() => void pdf()} disabled={disabled || pending} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-[13px] font-semibold text-primary-foreground disabled:opacity-40" data-testid="button-reference-pdf">

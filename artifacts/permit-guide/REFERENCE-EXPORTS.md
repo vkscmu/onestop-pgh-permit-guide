@@ -16,6 +16,12 @@ handoff:
 
 The two formats use a shared snapshot. Its timestamp stays paired between
 downloads until the answers or attachment metadata change.
+For signed-in right-of-way projects, the selected project name appears in
+the download panel, PDF heading/title, JSON `projectName`, and bounded safe
+filenames. A name-derived suffix distinguishes names that sanitize alike;
+no account or draft IDs are added. Switching or renaming projects updates
+the snapshot, including its selected-project-only attachment inventory.
+Unnamed guest and other simulator exports keep their existing filenames.
 
 ## PDF reference
 

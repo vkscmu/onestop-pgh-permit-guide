@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { PDFDocument } from "pdf-lib";
-import { buildFenceReference, buildEzReference, buildRowReference } from "../src/lib/reference-export";
+import { buildFenceReference, buildEzReference, buildRowReference, referenceHeading } from "../src/lib/reference-export";
+import { referenceFilename, referenceJson } from "../src/lib/reference/download";
 import { displayValue } from "../src/lib/reference/common";
 import { renderReferencePdf, wrapPdfText } from "../src/lib/reference/pdf";
 import { EMPTY_FENCE, CAPTURED_SAMPLE, SITE_PLAN_CATEGORY } from "../src/lib/fence";
@@ -21,6 +22,51 @@ const fields = (packet: ReturnType<typeof buildFenceReference>) =>
   Object.fromEntries(packet.sections.flatMap(section => section.fields.map(f => [f.key, f.value])));
 
 describe("reference snapshots", () => {
+  it("labels two named packets distinctly without exporting private project records", () => {
+    const packets = ["Oak sidewalk", "River driveway"].map(projectName =>
+      buildRowReference({ ...EMPTY_DRAFT, description: `${projectName} work` }, [
+        { name: `${projectName}.pdf`, size: 42, category: "Site plan" },
+      ], { projectName }));
+    packets.forEach((packet, i) => {
+      packet.generatedAt = "2026-11-28T12:00:00.000Z";
+      const other = packets[1 - i];
+      const json = referenceJson(packet);
+      expect(JSON.parse(json).projectName).toBe(packet.projectName);
+      expect(referenceHeading(packet)).toContain(`Project: ${packet.projectName}`);
+      expect(json).toContain(`${packet.projectName}.pdf`);
+      expect(json).not.toContain(other.projectName);
+      expect(packet.submission.submitted).toBe(false);
+      expect(packet.warnings.join(" ")).toContain("NOT SUBMITTED");
+    });
+    for (const extension of ["pdf", "json"] as const) {
+      expect(referenceFilename(packets[0], extension)).toContain("oak-sidewalk");
+      expect(referenceFilename(packets[1], extension)).toContain("river-driveway");
+      expect(referenceFilename(packets[0], extension)).not.toBe(referenceFilename(packets[1], extension));
+    }
+  });
+  it("uses safe bounded filenames for punctuation, Unicode and long project names", () => {
+    const names = ["../../CON:bad?<>\\|\u0000\nname", "工程 🌳", "A".repeat(100), "Side/walk", "Side?walk"];
+    const filenames = names.map(projectName => {
+      const packet = buildRowReference(EMPTY_DRAFT, [], { projectName });
+      const name = referenceFilename(packet, "pdf");
+      expect(name).toMatch(/^[a-z0-9-]+-reference-\d{8}T\d{6}Z\.pdf$/);
+      expect(name.length).toBeLessThan(160);
+      expect(packet.projectName).toBe(projectName.trim());
+      return name;
+    });
+    expect(new Set(filenames).size).toBe(names.length);
+  });
+  it("preserves unnamed guest, fence and EZ packet headings and filenames", () => {
+    const packets = [buildRowReference(EMPTY_DRAFT, [], { projectName: " " }),
+      buildFenceReference(EMPTY_FENCE, []), buildEzReference("mechanical", EMPTY_EZ), buildEzReference("electrical", EMPTY_EZ)];
+    for (const packet of packets) {
+      packet.generatedAt = "2026-11-28T12:00:00.000Z";
+      expect(packet).not.toHaveProperty("projectName");
+      expect(referenceHeading(packet)).toBe(packet.simulator.title);
+      const id = packet.simulator.id === "fence" ? "ez-building" : packet.simulator.id;
+      expect(referenceFilename(packet, "json")).toBe(`onestoppgh-${id}-reference-20261128T120000Z.json`);
+    }
+  });
   it("exports exact current values and labels, not source sample data or private file records", () => {
     const doc = {
       name: "Fictional plan.pdf", size: 712, category: SITE_PLAN_CATEGORY, comments: "Review only",
@@ -97,6 +143,20 @@ describe("reference snapshots", () => {
 });
 
 describe("actual PDF generation", () => {
+  it("includes each project's name in the PDF title and creates separate labeled fixtures", async () => {
+    const font = new Uint8Array(await readFile(require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans.ttf")));
+    const out = new URL("../../../generated-artifacts/reference-check/", import.meta.url);
+    await mkdir(out, { recursive: true });
+    for (const projectName of ["Oak sidewalk", "River driveway", "Long Unicode José Δοκιμή " + "project ".repeat(10)]) {
+      const packet = buildRowReference(EMPTY_DRAFT, [{ name: `${projectName}.pdf`, size: 42, category: "Site plan" }], { projectName });
+      const bytes = await renderReferencePdf(packet, font);
+      const parsed = await PDFDocument.load(bytes);
+      expect(parsed.getTitle()).toBe(`OneStopPGH Right-of-way permit — Project: ${projectName.trim()} - practice reference`);
+      const filename = referenceFilename(packet, "pdf");
+      await writeFile(new URL(filename, out), bytes);
+      await writeFile(new URL(filename.replace(/\.pdf$/, ".json"), out), referenceJson(packet));
+    }
+  }, 30000);
   it("wraps every character of a long unbroken answer", () => {
     const text = "EXACT".repeat(500);
     const lines = wrapPdfText(text, { widthOfTextAtSize: value => value.length * 5 }, 10, 500);

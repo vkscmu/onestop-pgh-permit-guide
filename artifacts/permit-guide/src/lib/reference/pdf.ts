@@ -1,6 +1,6 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { displayValue } from "./common";
+import { displayValue, referenceHeading } from "./common";
 import type { ReferencePacket } from "./types";
 
 const W = 612, H = 792, M = 46, CONTENT = W - M * 2, BOTTOM = 47;
@@ -11,7 +11,7 @@ export async function renderReferencePdf(packet: ReferencePacket, fontBytes: Uin
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const font = await doc.embedFont(fontBytes, { subset: true });
-  doc.setTitle(`OneStopPGH ${packet.simulator.title} - practice reference`);
+  doc.setTitle(`OneStopPGH ${referenceHeading(packet)} - practice reference`);
   doc.setSubject("Field labels and entered answers for manual reference. Not submitted; City import compatibility unverified.");
   doc.setAuthor("OneStopPGH Permit Practice");
   const supported = new Set(font.getCharacterSet());
@@ -30,8 +30,11 @@ export async function renderReferencePdf(packet: ReferencePacket, fontBytes: Uin
     page = doc.addPage([W, H]);
     page.drawRectangle({ x: 0, y: H - 29, width: W, height: 29, color: NAVY });
     page.drawText("ONESTOPPGH | PRACTICE REFERENCE - NOT SUBMITTED", { x: M, y: H - 19, size: 8, font, color: rgb(1, 1, 1) });
-    page.drawText(safe(packet.simulator.title), { x: M, y: H - 57, size: 16, font, color: NAVY });
-    y = H - 80;
+    y = H - 57;
+    for (const text of wrapPdfText(safe(referenceHeading(packet)), font, 16, CONTENT)) {
+      page.drawText(text, { x: M, y, size: 16, font, color: NAVY });
+      y -= 23;
+    }
   };
   const need = (height: number) => { if (y - height < BOTTOM) newPage(); };
   const line = (text: string, size: number, color = INK, indent = 0) => {

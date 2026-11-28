@@ -14,6 +14,7 @@ export interface ReferencePacket {
   kind: "onestoppgh-practice-reference";
   simulator: { id: "fence" | "right-of-way" | "ez-mechanical" | "ez-electrical"; title: string };
   generatedAt: string;
+  projectName?: string;
   officialPortal: string;
   submission: { submitted: false; paid: false; licensesVerified: false };
   importCompatibility: { status: "unverified"; note: string };
