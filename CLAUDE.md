@@ -8,6 +8,7 @@ A practice space where Pittsburgh residents rehearse City permit applications (E
 | --- | --- |
 | `pnpm bootstrap` | `pnpm install` + `uv sync` (Python venv in `artifacts/api-server/.venv`) |
 | `pnpm dev` | Django on `127.0.0.1:8000` (migrates first) + Next.js on `localhost:3000`; Next forwards `/api/*` to Django. Open http://localhost:3000 |
+| `pnpm dev:demo` | Same as `pnpm dev` with sign-in off: everyone is one shared local demo account (staff, so `/operator/admin` opens too). Django refuses `LOCAL_DEMO_MODE` unless `DEBUG=True`, so it cannot run on a server |
 | `pnpm test` | Every offline suite: workflow-export check, all API pytest (permits, accounts, realtime, county lookup), voice-harness `node:test`, frontend Vitest. `--bail` stops at the first failure. Needs PostgreSQL in `DATABASE_URL` for the concurrency tests |
 | `pnpm check:proxy` | Starts a throwaway Django + Next pair (temp SQLite, fake Google keys) and checks the `/api` forwarding end to end: trailing-slash routes, CSRF signup, Google `redirect_uri` on the browser origin, host-only session cookie. Safe beside a running `pnpm dev` |
 | `pnpm check` | `typecheck` + frontend lint + `pnpm test` + `check:proxy` — run before calling work done |
@@ -87,3 +88,5 @@ scripts/local/              root dev/test runners and .env loader
 - `public/fonts` (PDF font) is copied from `dejavu-fonts-ttf` by `scripts/copy-assets.mjs` before `dev`/`build`; it is gitignored.
 - Do not overwrite or delete the GitHub branch `express-vite` (the original Express + Vite version). Check for remote-only commits before pushing; no force-pushes.
 - Replit-specific files (`.replit`, `.replit-artifact/`, `replit.md`, `scripts/post-merge.sh`, `.agents/`) keep the Replit copy running and publishing until the move is complete. Leave them unless asked.
+
+**Server deployment.** `deploy/` holds a Docker Compose stack (Caddy HTTPS, Next.js, Django, Celery, PostgreSQL, Redis) with one public origin; see `deploy/README.md`. It has not been run here (no Docker on Replit), so test it on a server before relying on it.

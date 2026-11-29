@@ -154,6 +154,16 @@ MIDDLEWARE = [
     "allauth.usersessions.middleware.UserSessionsMiddleware",
 ]
 
+# Local "no sign-in" demo. Never allowed on a server: it signs everyone in.
+LOCAL_DEMO_MODE = env.bool("LOCAL_DEMO_MODE", default=False)
+if LOCAL_DEMO_MODE:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "LOCAL_DEMO_MODE signs every visitor in as one account and is only "
+            "allowed with DEBUG=True on a local machine."
+        )
+    MIDDLEWARE.append("apps.users.demo.LocalDemoLoginMiddleware")
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",

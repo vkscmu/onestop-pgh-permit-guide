@@ -27,7 +27,7 @@ RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
 
 RUN useradd --create-home --uid 1000 app \
-    && mkdir -p /app/staticfiles /app/media \
+    && mkdir -p /app/staticfiles /app/media /app/private-documents \
     && chown -R app:app /app
 USER app
 

@@ -4,6 +4,7 @@
 //   Next.js  http://localhost:$PORT     (default 3000), forwards /api to Django
 //
 // Open http://localhost:3000. Ctrl-C stops both.
+// `pnpm dev:demo` is the same with sign-in switched off (local demos only).
 import { spawn, spawnSync } from "node:child_process";
 import { API_DIR, ROOT, loadRootEnv, resolvePython } from "./env.mjs";
 
@@ -18,6 +19,8 @@ const env = {
   DEBUG: process.env.DEBUG || "True",
   FRONTEND_URL: process.env.FRONTEND_URL || `http://localhost:${webPort}`,
   BASE_PATH: process.env.BASE_PATH || "/",
+  // `pnpm dev:demo`: nobody signs in; everyone is the shared local demo account.
+  ...(process.argv.includes("--demo") ? { LOCAL_DEMO_MODE: "True", DEBUG: "True" } : {}),
 };
 
 const migrate = spawnSync(python, ["manage.py", "migrate", "--noinput"], { cwd: API_DIR, env, stdio: "inherit" });

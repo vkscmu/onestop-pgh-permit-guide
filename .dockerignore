@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+.git
+**/.next
+**/dist
+**/.venv
+**/__pycache__
+**/db.sqlite3
+.env
+deploy/server.env
+attached_assets
+generated-artifacts
+*.mp4

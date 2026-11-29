@@ -1,0 +1,71 @@
+# Whole stack on one Linux server:  Caddy (HTTPS) -> Next.js + Django,
+# with PostgreSQL and Redis. Run from the repository root:
+#   cp deploy/server.env.example deploy/server.env   # then fill it in
+#   docker compose -f deploy/docker-compose.server.yml --env-file deploy/server.env up -d --build
+x-api: &api
+  build: ../artifacts/api-server
+  env_file: server.env
+  environment:
+    DEBUG: "False"
+    DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *api
+    volumes: [private_documents:/app/private-documents]
+
+  worker:
+    <<: *api
+    command: celery -A config worker -l info
+
+  beat:
+    <<: *api
+    command: celery -A config beat -l info
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api, web]
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  private_documents:
+  caddy_data:

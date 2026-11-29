@@ -1,0 +1,11 @@
+# One public origin: /api/* goes to Django, everything else to Next.js.
+# Caddy gets and renews the HTTPS certificate for SITE_ADDRESS by itself.
+{$SITE_ADDRESS} {
+	encode gzip
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

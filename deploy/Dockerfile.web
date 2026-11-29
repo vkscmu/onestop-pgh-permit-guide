@@ -1,0 +1,12 @@
+# Next.js resident app. Build context is the repository root:
+#   docker build -f deploy/Dockerfile.web .
+FROM node:24-slim
+RUN corepack enable
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile
+# BASE_PATH stays "/" (Caddy serves the app at the site root).
+RUN pnpm --filter @workspace/permit-guide run build
+ENV NODE_ENV=production PORT=3000
+EXPOSE 3000
+CMD ["pnpm", "--filter", "@workspace/permit-guide", "run", "start"]

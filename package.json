@@ -5,6 +5,7 @@
   "scripts": {
     "bootstrap": "pnpm install && cd artifacts/api-server && uv sync",
     "dev": "node scripts/local/dev.mjs",
+    "dev:demo": "node scripts/local/dev.mjs --demo",
     "test": "node scripts/local/test.mjs",
     "test:intake": "node scripts/local/test.mjs",
     "check:proxy": "node scripts/local/proxy-check.mjs",
