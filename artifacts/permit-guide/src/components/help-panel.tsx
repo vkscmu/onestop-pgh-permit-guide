@@ -6,6 +6,7 @@ import { useAskGuide } from "@workspace/api-client-react";
 import { FIELDS, type Draft, type FieldKey } from "@/lib/intake";
 import { VoiceHelper } from "./voice-helper";
 import { useSessionState } from "@/lib/use-session-state";
+import { SignedInOnly } from "@/components/sign-in-for-help";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -113,6 +114,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
             <div ref={endRef} />
           </div>
 
+          <SignedInOnly>
           <form onSubmit={(e) => { e.preventDefault(); void send(text); }} className="flex items-end gap-2 border-t border-sidebar-border p-3">
             <textarea
               ref={inputRef} aria-label="Question for permit helper" value={text} maxLength={2000} rows={1} onChange={(e) => setText(e.target.value)}
@@ -121,6 +123,7 @@ export function HelpPanel({ open, onClose, draft, field, stepTitle, seed, onSeed
             />
             <button type="submit" disabled={!text.trim() || ask.isPending} className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground disabled:opacity-40" aria-label="Send" data-testid="button-help-send"><ArrowUp className="h-4 w-4" /></button>
           </form>
+          </SignedInOnly>
         </motion.aside>
       )}
     </AnimatePresence>

@@ -8,7 +8,13 @@ vi.mock("@workspace/api-client-react", () => ({
   useAssessPermitNeed: () => ({ mutateAsync: assess }),
   useStartTriageVoiceSession: () => ({ mutateAsync: session }),
 }));
-vi.mock("@/lib/auth", () => ({ useAuth: () => auth }));
+vi.mock("@/lib/auth", () => ({ useAuth: () => ({ ...auth, isAuthenticated: !!auth.user }), signInHref: () => "/auth/login" }));
+// Most flows here are about the conversation, not the sign-in gate; one test closes it.
+const gate = vi.hoisted(() => ({ open: true }));
+vi.mock("@/components/sign-in-for-help", async (importActual) => {
+  const actual = await importActual<typeof import("../src/components/sign-in-for-help")>();
+  return { SignedInOnly: (props: Parameters<typeof actual.SignedInOnly>[0]) => gate.open ? props.children : actual.SignedInOnly(props) };
+});
 vi.mock("@elevenlabs/react", () => ({ Conversation: { startSession: startCall } }));
 vi.mock("../src/lib/voice-audio-support", () => ({ checkVoiceAudioSupport: vi.fn().mockResolvedValue(undefined) }));
 import PermitNeedPage from "../src/views/permit-need";
@@ -27,6 +33,7 @@ const send = (text: string) => {
 beforeEach(() => {
   vi.clearAllMocks();
   auth.user = null;
+  gate.open = true;
   assess.mockResolvedValue(result);
   session.mockResolvedValue({ signedUrl: "wss://voice.invalid" });
   endCall.mockResolvedValue(undefined);
@@ -97,20 +104,15 @@ describe("permit-check conversations", () => {
     expect(screen.queryByTestId("card-advice")).toBeNull();
   });
 
-  it("moves guest context through explicit sign-in without exposing it to a different user", async () => {
-    const page = mount(); send("Six-foot fence.");
-    await screen.findByTestId("card-advice");
+  it("asks guests to sign in instead of offering typed or spoken help", async () => {
+    auth.user = null;
+    gate.open = false;
+    mount();
+    expect(await screen.findByTestId("prompt-sign-in-for-help")).toHaveTextContent("Sign in to ask the AI helper");
+    expect(screen.queryByTestId("input-need")).toBeNull();
     fireEvent.click(screen.getByTestId("button-voice-signin"));
     expect(auth.login).toHaveBeenCalledOnce();
-    page.unmount();
-    auth.user = { id: "resident-a" };
-    const signed = mount();
-    expect(await screen.findByTestId("status-handoff")).toHaveTextContent("conversation came with you");
-    expect(screen.getByText("Six-foot fence.")).toBeInTheDocument();
-    signed.unmount();
-    auth.user = { id: "resident-b" };
-    mount();
-    expect(screen.queryByText("Six-foot fence.")).toBeNull();
+    expect(assess).not.toHaveBeenCalled();
   });
 
   it("uses the dedicated live voice connection, records turns, mutes, ends and reviews for referrals", async () => {

@@ -17,6 +17,7 @@ export const RightOfWayRoute = dynamic(() => import("@/views/home"), { ssr: fals
 export const EzBuildingRoute = dynamic(() => import("@/views/fence"), { ssr: false, loading: Loading });
 export const PermitNeedRoute = dynamic(() => import("@/views/permit-need"), { ssr: false, loading: Loading });
 export const OperatorVoiceRoute = dynamic(() => import("@/views/operator-voice"), { ssr: false, loading: Loading });
+export const OperatorAdminRoute = dynamic(() => import("@/views/operator-admin"), { ssr: false, loading: Loading });
 export const LoginRoute = dynamic(() => import("@/views/auth/login"), { ssr: false, loading: Loading });
 export const SignupRoute = dynamic(() => import("@/views/auth/signup"), { ssr: false, loading: Loading });
 export const CallbackRoute = dynamic(() => import("@/views/auth/callback"), { ssr: false, loading: Loading });

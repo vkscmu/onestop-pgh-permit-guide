@@ -18,6 +18,7 @@ export const ROUTE_META: Record<string, Meta> = {
   "/auth/callback": SIGN_IN,
   "/auth/signup": { title: "OneStopPGH Permit Practice · Create an account", description: "Create a practice account to keep permit drafts and files private to you across devices. Not a City of Pittsburgh account." },
   "/operator/voice": { title: "OneStopPGH · Pilot voice capacity (operators)", description: "Operator-only aggregate voice capacity for the permit practice pilot." },
+  "/operator/admin": { title: "OneStopPGH · Admin (access codes and usage)", description: "Administrator-only access codes, AI usage and accounts for the permit practice pilot." },
   ...Object.fromEntries(WORKFLOW_IDS.map(id => [WORKFLOWS[id].path, {
     title: `OneStopPGH ${WORKFLOWS[id].title} · Practice`,
     description: `${WORKFLOWS[id].summary} Practice only; nothing is filed, paid, scheduled or verified.`,

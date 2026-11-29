@@ -14,11 +14,14 @@ import logging
 import threading
 import time
 
+from django.conf import settings
 from django.http import JsonResponse
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.exceptions import APIException, AuthenticationFailed, NotAuthenticated, PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
+
+from apps.permits.services import ai
 
 log = logging.getLogger("apps.permits")
 
@@ -125,16 +128,43 @@ class IntakeLimiter:
 intake_limiter = IntakeLimiter()
 
 
+class SignInRequired(APIException):
+    status_code = 401
+    default_code = "sign_in_required"
+    default_detail = ("Sign in to use the AI helper. The forms, local checks and county lookup work "
+                      "without an account.")
+
+
 class IntakeView(PermitView):
-    """Public guidance endpoints. No sign-in; each request counts toward the limiter."""
+    """
+    Guidance endpoints. Anything that calls the AI needs a signed-in account
+    (``AI_HELP_REQUIRES_LOGIN``); each request also counts toward the limiter.
+    """
 
     forbidden_message = "Please retry from the permit guide."
+    requires_login = False  # AI views set True; CheckFieldView gates only its AI branch
+    usage_kind = "help"
+
+    def require_sign_in(self, request) -> None:
+        if getattr(settings, "AI_HELP_REQUIRES_LOGIN", True) and not self.user_id(request):
+            raise SignInRequired()
 
     def dispatch(self, request, *args, **kwargs):
+        # Before the limiter, so anonymous traffic cannot use up the shared window.
+        if (self.requires_login and getattr(settings, "AI_HELP_REQUIRES_LOGIN", True)
+                and not self._usage_user(request)):
+            return no_store(error(401, str(SignInRequired.default_detail)))
         if not intake_limiter.acquire():
             response = error(429, "The guide is busy. Please wait a moment and try again.")
             return response
         try:
-            return super().dispatch(request, *args, **kwargs)
+            with ai.usage_scope(self._usage_user(request), self.usage_kind, kwargs.get("workflow") or kwargs.get("trade") or ""):
+                return super().dispatch(request, *args, **kwargs)
         finally:
             intake_limiter.release()
+
+    @staticmethod
+    def _usage_user(request) -> str | None:
+        # The session user, read without DRF (authentication has not run yet).
+        user = getattr(request, "user", None)
+        return str(user.pk) if user is not None and user.is_authenticated else None

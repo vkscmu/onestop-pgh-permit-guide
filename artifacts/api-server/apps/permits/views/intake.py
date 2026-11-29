@@ -93,6 +93,8 @@ def local_field_check(field: str, value: str, context: dict) -> dict | None:
 
 
 class CheckFieldView(IntakeView):
+    usage_kind = "field-check"
+
     def post(self, request):
         body = parse(CheckFieldBody, self.json_body(request))
         if not body or len(body.context) > 20:
@@ -100,6 +102,7 @@ class CheckFieldView(IntakeView):
         local = local_field_check(body.field, body.value, body.context)
         if local:
             return JsonResponse(local)
+        self.require_sign_in(request)  # only the AI branch costs tokens
         try:
             data = ai.complete_json([
                 {"role": "system", "content": prompts.permit_context + CHECK_INSTRUCTIONS},
@@ -126,6 +129,8 @@ def _guide(system: str, draft_label: str, history_label: str, body: AskGuideBody
 
 
 class EzGuideView(IntakeView):
+    requires_login = True
+    usage_kind = "ez-guide"
     cache_control = "no-store"
 
     def post(self, request, trade):
@@ -144,6 +149,8 @@ class EzGuideView(IntakeView):
 
 
 class FenceGuideView(IntakeView):
+    requires_login = True
+    usage_kind = "fence-guide"
     cache_control = "no-store"
 
     def post(self, request):
@@ -160,6 +167,8 @@ class FenceGuideView(IntakeView):
 
 
 class HelpView(IntakeView):
+    requires_login = True
+    usage_kind = "help"
     def post(self, request):
         body = parse(AskGuideBody, self.json_body(request))
         if not body or len(body.context) > 20:
@@ -175,6 +184,8 @@ class HelpView(IntakeView):
 
 
 class WorkflowGuideView(IntakeView):
+    requires_login = True
+    usage_kind = "workflow-guide"
     cache_control = "no-store"
 
     def post(self, request, workflow):
@@ -199,6 +210,8 @@ class WorkflowGuideView(IntakeView):
 
 
 class PermitNeedView(IntakeView):
+    requires_login = True
+    usage_kind = "permit-need"
     cache_control = "no-store"
 
     def post(self, request):

@@ -6,7 +6,9 @@ import { SAMPLE, STORAGE_KEY } from "../src/lib/intake";
 import { HelpPanel } from "../src/components/help-panel";
 
 const { ask, check } = vi.hoisted(() => ({ ask: vi.fn(), check: vi.fn().mockResolvedValue({ status: "valid", message: "Draft only" }) }));
-vi.mock("@/lib/auth", () => ({ useAuth: () => ({ user: null, isLoading: false }) }));
+vi.mock("@/lib/auth", () => ({ useAuth: () => ({ user: null, isLoading: false }), signInHref: () => "/auth/login" }));
+vi.mock("@/components/sign-in-for-help", () => ({ SignedInOnly: ({ children }: { children: React.ReactNode }) => children })); // gate covered in sign-in-for-help.test.tsx
+
 vi.mock("@workspace/api-client-react", () => ({
   useCheckField: () => ({ mutateAsync: check }),
   useAskGuide: () => ({ mutateAsync: ask, isPending: false }),

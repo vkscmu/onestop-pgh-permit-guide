@@ -6,7 +6,7 @@ from django.conf import settings
 from django.http import JsonResponse
 
 from apps.permits.schemas import ExtractVoiceFieldsBody, parse
-from apps.permits.services import elevenlabs
+from apps.permits.services import ai, elevenlabs
 from apps.permits.services.voice_budget import (
     VoiceLimitError, provider_failure_reason, record_provider_failure, release_voice_request, reserve_voice,
 )
@@ -98,7 +98,8 @@ class VoiceExtractView(VoiceView):
         usage_id = None
         try:
             usage_id = reserve_voice(self.user_id(request), "extract")
-            result = extract_permit_fields([t.model_dump() for t in body.turns], body.context)
+            with ai.usage_scope(self.user_id(request), "voice-review"):
+                result = extract_permit_fields([t.model_dump() for t in body.turns], body.context)
             return JsonResponse(result)
         except Exception as exc:
             if usage_id:

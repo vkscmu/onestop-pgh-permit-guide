@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.permits.views import auth, documents, drafts, intake, voice
+from apps.permits.views import auth, documents, drafts, intake, staff, voice
 
 app_name = "permits"
 
@@ -30,5 +30,12 @@ urlpatterns = [
     path("intake/voice/session", voice.PermitVoiceSessionView.as_view(), name="voice-session"),
     path("intake/voice/triage-session", voice.TriageVoiceSessionView.as_view(), name="voice-triage-session"),
     path("intake/voice/extract", voice.VoiceExtractView.as_view(), name="voice-extract"),
+    # Staff admin page
+    path("staff/access-codes", staff.AccessCodeListView.as_view(), name="staff-codes"),
+    path("staff/access-codes/<int:code_id>", staff.AccessCodeDetailView.as_view(), name="staff-code"),
+    path("staff/usage", staff.UsageView.as_view(), name="staff-usage"),
+    path("staff/users", staff.UserListView.as_view(), name="staff-users"),
+    path("staff/users/<str:user_id>/pause", staff.UserActiveView.as_view(), {"active": False}, name="staff-user-pause"),
+    path("staff/users/<str:user_id>/restore", staff.UserActiveView.as_view(), {"active": True}, name="staff-user-restore"),
     path("operator/voice-capacity", voice.VoiceCapacityView.as_view(), name="voice-capacity"),
 ]

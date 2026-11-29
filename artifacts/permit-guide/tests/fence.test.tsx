@@ -9,7 +9,7 @@ import { useFenceDraft } from "../src/hooks/use-fence-draft";
 
 const { manager, ask } = vi.hoisted(() => ({
   manager: {
-    auth: { isLoading: false, user: { id: "resident-a" } as { id: string } | null, login: vi.fn() },
+    auth: { isLoading: false, get isAuthenticated() { return !!this.user; }, user: { id: "resident-a" } as { id: string } | null, login: vi.fn() },
     documents: [] as { id: string; name: string; size: number; category: string; comments?: string; workflow?: string; contentType: string; draftId: string; createdAt: string }[],
     busy: false, progress: 0, error: "", notice: "", retry: null,
     upload: vi.fn(), remove: vi.fn(), download: vi.fn(), updateMetadata: vi.fn(async () => true),

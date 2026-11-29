@@ -11,7 +11,9 @@ export default function SignupPage() {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [accessCode, setAccessCode] = useState("");
+  // A shared sign-up link carries the code (?code=...), so the invitee does not retype it.
+  const [accessCode, setAccessCode] = useState(() =>
+    typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("code") ?? "").trim().toUpperCase().slice(0, 64));
   const [accessCodeValid, setAccessCodeValid] = useState(false);
   const [accessCodeError, setAccessCodeError] = useState("");
   const [emailHint, setEmailHint] = useState("");
@@ -21,6 +23,12 @@ export default function SignupPage() {
   useEffect(() => { getConfig().then(setConfig).catch(() => setConfig(null)); }, []);
 
   const requiresAccessCode = config?.signup_requires_access_code ?? false;
+  // Validate a code that arrived in the link, as if the field had been blurred.
+  useEffect(() => {
+    if (!accessCode || !requiresAccessCode) return;
+    void validateAccessCode(accessCode).then(() => setAccessCodeValid(true), (e) => setAccessCodeError(authErrorMessage(e, "signup")));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requiresAccessCode]);
   const googleOffered = config?.social_providers.includes("google") ?? false;
   const loginHref = signInHref(returnToFromLocation(), "login");
 

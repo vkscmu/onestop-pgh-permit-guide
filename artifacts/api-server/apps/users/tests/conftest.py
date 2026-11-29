@@ -64,3 +64,9 @@ def make_sociallogin(email: str, uid: str = "new-uid", process: str = "login"):
 def error_codes(response) -> set[str]:
     """Collect the `code` values out of an allauth headless error payload."""
     return {error.get("code") for error in response.json().get("errors", [])}
+
+
+@pytest.fixture(autouse=True)
+def _signup_gate_off_by_default(settings):
+    """Tests opt in with override_settings; the deployment's env value must not leak in."""
+    settings.SIGNUP_REQUIRES_ACCESS_CODE = False

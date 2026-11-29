@@ -5,11 +5,49 @@ is used; anywhere else, set OPENAI_API_KEY. No code change is needed to switch.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import json
+import logging
 import os
 from functools import cache
 
 from django.conf import settings
+
+
+log = logging.getLogger("apps.permits")
+
+# Who a model call is for. Views set it with usage_scope(); complete() reads it
+# so every call is logged without threading arguments through the services.
+_actor: contextvars.ContextVar[tuple[str | None, str, str] | None] = contextvars.ContextVar("ai_actor", default=None)
+
+
+@contextlib.contextmanager
+def usage_scope(user_id: str | None, kind: str, workflow: str = ""):
+    token = _actor.set((user_id, kind, workflow))
+    try:
+        yield
+    finally:
+        _actor.reset(token)
+
+
+def _record(response, error_type: str = "") -> None:
+    """Log one call. Never raises: logging must not break resident help."""
+    actor = _actor.get()
+    if actor is None:
+        return
+    try:
+        from apps.permits.models import AiUsage
+
+        usage = getattr(response, "usage", None)
+        AiUsage.objects.create(
+            user_id=actor[0], kind=actor[1], workflow=actor[2], model=settings.OPENAI_MODEL,
+            prompt_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
+            completion_tokens=int(getattr(usage, "completion_tokens", 0) or 0),
+            ok=not error_type, error_type=error_type[:80],
+        )
+    except Exception:
+        log.warning("AI usage could not be recorded")
 
 
 class AIUnavailable(Exception):
@@ -49,10 +87,13 @@ def complete(
     except AIUnavailable:
         raise
     except Exception as error:  # SDK errors may include request details; keep them out.
+        _record(None, type(error).__name__)
         raise AIUnavailable(type(error).__name__) from None
     content = response.choices[0].message.content if response.choices else None
     if not content:
+        _record(response, "EmptyResponse")
         raise AIUnavailable("Empty response")
+    _record(response)
     return content
 
 

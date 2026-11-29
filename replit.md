@@ -11,3 +11,7 @@ Project context, commands, architecture decisions and product rules live in **`C
 - Publishing builds each artifact separately; the Django production command must never run `migrate` (Publish applies the schema).
 - The Next dev server only serves scripts to origins in `allowedDevOrigins` (`next.config.ts`); a blank preview with a "Blocked cross-origin request" log means a host is missing there.
 - Git commands from the agent shell need the `DANGEROUSLY_ALLOW_GIT=1` prefix.
+
+## Access control (pilot)
+- Production needs `SIGNUP_REQUIRES_ACCESS_CODE=true` and `STAFF_USER_IDS` (comma-separated account ids of admins). Admins open `/operator/admin` to create access codes, review AI usage and pause accounts.
+- Typed AI help requires sign-in (`AI_HELP_REQUIRES_LOGIN`, default on). The new `AiUsage` table is created when you Publish.

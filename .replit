@@ -43,6 +43,7 @@ timeoutMs = 20000
 
 [userenv.shared]
 GOOGLE_CLOUD_PROJECT = "replit-objstore"
+SIGNUP_REQUIRES_ACCESS_CODE = "True"
 
 [nix]
 channel = "stable-25_05"

@@ -263,6 +263,9 @@ SESSION_COOKIE_AGE = env.int("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 14)
 # --------------------------------------------------------------------------
 SIGNUP_ENABLED = env.bool("SIGNUP_ENABLED", default=True)
 SIGNUP_REQUIRES_ACCESS_CODE = env.bool("SIGNUP_REQUIRES_ACCESS_CODE", default=False)
+# Typed AI help (guides, AI field checks, permit-need screening) costs tokens, so
+# it needs a signed-in account. Forms, local checks and county lookup stay open.
+AI_HELP_REQUIRES_LOGIN = env.bool("AI_HELP_REQUIRES_LOGIN", default=True)
 
 # When True, the API says "that email exists, and it uses Google". Friendlier,
 # but it confirms account existence to anonymous callers. When False, allauth's
@@ -437,6 +440,9 @@ S3_ENDPOINT_URL = env("S3_ENDPOINT_URL", default="") or None
 S3_REGION = env("S3_REGION", default="") or None
 # Comma-separated account ids allowed to see the anonymous voice capacity view.
 VOICE_OPERATOR_IDS = env("VOICE_OPERATOR_IDS", default="")
+# Account ids (comma-separated) allowed into the in-app admin page, in addition
+# to staff accounts. Lets the first admin be named without a shell on production.
+STAFF_USER_IDS = env("STAFF_USER_IDS", default="")
 OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-5-mini")
 
 # --------------------------------------------------------------------------

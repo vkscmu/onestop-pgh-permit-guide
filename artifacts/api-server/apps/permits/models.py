@@ -114,3 +114,27 @@ class VoiceEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.kind} {self.outcome}: {self.reason}"
+
+
+class AiUsage(models.Model):
+    """
+    One model call made on a resident's behalf. Counts and outcome only: no
+    question, answer, draft content or provider error text is stored.
+    """
+
+    user = models.ForeignKey("users.User", null=True, on_delete=models.SET_NULL, related_name="ai_usage")
+    kind = models.CharField(max_length=40)  # help, field-check, ez-guide, workflow-guide, permit-need, voice-review...
+    workflow = models.CharField(max_length=60, blank=True)
+    model = models.CharField(max_length=80, blank=True)
+    prompt_tokens = models.PositiveIntegerField(default=0)
+    completion_tokens = models.PositiveIntegerField(default=0)
+    ok = models.BooleanField(default=True)
+    error_type = models.CharField(max_length=80, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [models.Index(fields=["user", "created_at"], name="ai_usage_user_created")]
+
+    def __str__(self) -> str:
+        return f"{self.kind} {'ok' if self.ok else 'error'}"

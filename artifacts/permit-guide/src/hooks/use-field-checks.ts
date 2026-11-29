@@ -30,8 +30,10 @@ export function useFieldChecks() {
       // stale guard: newer request started, or user edited since
       if (epoch.current !== generation || seq.current[field] !== n || JSON.stringify(getCurrent()) !== snapshot) return;
       setChecks((c) => ({ ...c, [field]: { phase: "done", value, feedback } }));
-    } catch {
+    } catch (err) {
       if (epoch.current !== generation || seq.current[field] !== n || JSON.stringify(getCurrent()) !== snapshot) return;
+      // Signed-out visitors get local checks only; the AI check needs an account.
+      if ((err as { status?: number })?.status === 401) { setChecks((c) => ({ ...c, [field]: { phase: "idle" } })); return; }
       setChecks((c) => ({ ...c, [field]: { phase: "error", value } }));
     }
   }, []);

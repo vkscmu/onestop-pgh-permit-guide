@@ -12,3 +12,4 @@
 - [Django API operations](django-api.md) — prod schema comes from Publish (no startup migrate); keep httpx logs quiet; no pilot-account migration.
 - [Next.js resident app](nextjs-frontend.md) — browser-only pages for guest drafts; inline dynamic options; dev-origin allowlist for screenshots.
 - [Local development off Replit](local-development.md) — CLAUDE.md is primary; local browser must see one origin so Google OAuth callback and session cookie match.
+- [AI help gate and admin](ai-gate-and-admin.md) — typed AI needs sign-in, signup needs a code; staff by id allowlist; counts-only usage log.

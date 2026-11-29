@@ -5,6 +5,7 @@ import { Send, X } from "lucide-react";
 import type { EzGuide } from "@/hooks/use-ez-guide";
 import { TRADE_META, type Trade } from "@/lib/ez";
 import { cn } from "@/lib/utils";
+import { SignedInOnly } from "@/components/sign-in-for-help";
 
 export function EzGuidePanel({ trade, open, onClose, guide, context, seed, onSeedUsed }: {
   trade: Trade; open: boolean; onClose: () => void; guide: EzGuide; context: Record<string, string>; seed: string | null; onSeedUsed: () => void;
@@ -45,6 +46,7 @@ export function EzGuidePanel({ trade, open, onClose, guide, context, seed, onSee
               {guide.retry && <button type="button" onClick={() => void guide.retry?.()} className="mt-2 block font-semibold text-sidebar-primary underline" data-testid="button-ez-guide-retry">Retry</button>}</div>}
             <div ref={endRef} />
           </div>
+          <SignedInOnly>
           <div className="border-t border-sidebar-border p-3">
             <div className="flex items-end gap-2">
               <textarea ref={inputRef} rows={2} value={text} maxLength={2000} onChange={e => setText(e.target.value)} aria-label={`Ask the ${name} guide`}
@@ -57,6 +59,7 @@ export function EzGuidePanel({ trade, open, onClose, guide, context, seed, onSee
               {guide.turns.length > 0 && <button type="button" onClick={guide.clear} className="underline hover:text-sidebar-foreground" data-testid="button-ez-guide-clear">Clear chat</button>}
             </div>
           </div>
+          </SignedInOnly>
         </motion.aside>
       )}
     </AnimatePresence>

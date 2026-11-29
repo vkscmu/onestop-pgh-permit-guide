@@ -73,6 +73,8 @@ scripts/local/              root dev/test runners and .env loader
 
 **Permit-need screening.** A separate typed/voice conversation before choosing a simulator, following the resident-supplied residential decision diagram (City jurisdiction → residential scope → special cases → combine per work item). Refer possible exemptions to the City's "Work Not Requiring a Permit" page; keep zoning-only BDA distinct from building review; refer gaps to the City. A "Pittsburgh" mailing address does not prove City jurisdiction; county GIS matches keep municipality labels, need resident selection, and keep a manual fallback.
 
+**Typed AI help needs sign-in; admin page.** Guests browse and use simulators and local field checks; every typed AI endpoint returns 401 before the rate limiter (so guests cannot drain it) and each AI call logs counts only (`AiUsage`, no resident text). `/operator/admin` (staff: `is_staff` or `STAFF_USER_IDS`) manages access codes, usage and pausing accounts; those `/api/staff/` routes are deliberately outside the OpenAPI spec. Production needs `SIGNUP_REQUIRES_ACCESS_CODE=true`.
+
 **Voice pilot controls.** Paid voice needs sign-in (typed help and forms do not). Never release a voice reservation because the browser says it disconnected; reservations last at least signed-URL validity + max call length. Operator capacity data is aggregate with no account IDs; operators are an explicit `VOICE_OPERATOR_IDS` allowlist that fails closed. Keep the permit interviewer agent separate from the ElevenLabs account's other agents; verification runs must not edit hosted agent settings.
 
 **Private documents.** Verify finalization, private download, ownership rejection and cleanup — a successful signed upload proves none of those.

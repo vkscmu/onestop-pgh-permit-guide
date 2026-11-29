@@ -8,11 +8,13 @@ import {
 import { fenceStorageKey } from "../src/lib/fence";
 
 const { auth, ezAsk, lookup } = vi.hoisted(() => ({
-  auth: { isLoading: false, user: null as null | { id: string; firstName: string | null; lastName: string | null } },
+  auth: { isLoading: false, get isAuthenticated() { return !!this.user; }, user: null as null | { id: string; firstName: string | null; lastName: string | null } },
   ezAsk: vi.fn(),
   lookup: vi.fn(),
 }));
-vi.mock("@/lib/auth", () => ({ useAuth: () => auth }));
+vi.mock("@/lib/auth", () => ({ useAuth: () => auth, signInHref: () => "/auth/login" }));
+vi.mock("@/components/sign-in-for-help", () => ({ SignedInOnly: ({ children }: { children: React.ReactNode }) => children })); // gate covered in sign-in-for-help.test.tsx
+
 vi.mock("@workspace/api-client-react", () => ({ askEzGuide: ezAsk, askFenceGuide: vi.fn(), useLookupLocation: () => ({ mutateAsync: lookup }) }));
 
 import EzPage from "../src/views/ez";

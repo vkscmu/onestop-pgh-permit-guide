@@ -47,6 +47,12 @@ def messages(create, call: int = 0) -> list[dict]:
 
 
 @pytest.fixture(autouse=True)
+def ai_help_open(settings):
+    """Most intake tests exercise the guides as a guest; test_ai_gate.py turns the gate on."""
+    settings.AI_HELP_REQUIRES_LOGIN = False
+
+
+@pytest.fixture(autouse=True)
 def fresh_limiter():
     intake_limiter.active, intake_limiter.window_count = 0, 0
 

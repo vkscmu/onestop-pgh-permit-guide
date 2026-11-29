@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUp, RotateCcw, Sparkles, ExternalLink } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { SignedInOnly } from "@/components/sign-in-for-help";
 import { SessionScope } from "@/lib/use-session-state";
 import { usePermitNeed } from "@/hooks/use-permit-need";
 import { useTriageVoice } from "@/hooks/use-triage-voice";
@@ -130,6 +131,7 @@ function Guide({ userId, login }: { userId: string | null; login: () => void }) 
             {need.atLimit && <p role="status" className="text-[12.5px] text-muted-foreground" data-testid="status-turn-limit">This conversation reached {MAX_TURNS} messages. Start over with a short summary so nothing earlier gets dropped.</p>}
           </div>
 
+          <SignedInOnly tone="page">
           <form className="m-3 mt-3 rounded-2xl border border-input bg-card p-2 focus-within:ring-2 focus-within:ring-ring" onSubmit={e => { e.preventDefault(); if (canSend) void need.send(); }}>
             <label htmlFor="need-input" className="sr-only">Describe your planned work</label>
             <textarea id="need-input" ref={inputRef} rows={3} maxLength={MAX_CHARS} value={need.draft} data-testid="input-need"
@@ -145,6 +147,7 @@ function Guide({ userId, login }: { userId: string | null; login: () => void }) 
               </button>
             </div>
           </form>
+          </SignedInOnly>
         </section>
 
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">

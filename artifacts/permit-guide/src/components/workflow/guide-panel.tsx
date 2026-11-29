@@ -4,6 +4,7 @@ import { Loader2, RotateCcw, Send, X } from "lucide-react";
 import type { WorkflowField } from "@workspace/permit-workflows";
 import type { WorkflowGuide } from "@/hooks/use-workflow-guide";
 import { cn } from "@/lib/utils";
+import { SignedInOnly } from "@/components/sign-in-for-help";
 
 /** Typed field-aware guide. Explains only; it never fills or changes answers. */
 export function WorkflowGuidePanel({ title, open, onClose, guide, focus, onClearFocus, onAsk }: {
@@ -49,7 +50,7 @@ export function WorkflowGuidePanel({ title, open, onClose, guide, focus, onClear
         {guide.storageFailed && <p className="text-[12px] text-sidebar-primary">This tab cannot keep the conversation if you leave the page.</p>}
         <div ref={endRef} />
       </div>
-      <footer className="border-t border-sidebar-border p-3">
+      <SignedInOnly><footer className="border-t border-sidebar-border p-3">
         {focus && <p className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-sidebar-accent px-3 py-1.5 text-[12px]" data-testid="text-guide-focus">
           <span className="truncate">About: {focus.label}</span><button type="button" onClick={onClearFocus} className="underline">Clear</button></p>}
         <div className="flex items-end gap-2">
@@ -62,7 +63,7 @@ export function WorkflowGuidePanel({ title, open, onClose, guide, focus, onClear
           <span>Chat stays in this browser tab for this project only.</span>
           {guide.turns.length > 0 && <button type="button" onClick={guide.clear} disabled={!!guide.pending} className="underline" data-testid="button-new-conversation">New conversation</button>}
         </div>
-      </footer>
+      </footer></SignedInOnly>
     </motion.aside>}
   </AnimatePresence>;
 }
