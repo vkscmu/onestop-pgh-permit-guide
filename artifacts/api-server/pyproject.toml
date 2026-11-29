@@ -26,6 +26,11 @@ dependencies = [
     "httpx>=0.29.0",
     "google-cloud-storage>=3.17.2",
     "boto3>=1.44.13",
+    # Security floors for transitive TLS, OAuth and Daphne dependencies.
+    "certifi>=2026.10.19",
+    "oauthlib>=4.0.1",
+    "twisted>=26.10.0",
+    "autobahn>=26.10.1",
 ]
 
 [dependency-groups]
