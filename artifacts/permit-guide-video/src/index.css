@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+:root {
+  --paper: #F3EEE3; --ink: #1B1F2A; --gold: #F4B41A; --steel: #2E4A6B; --stamp: #C8462B; --mute: #6E6A60;
+  --color-bg-light: #F3EEE3;
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+html, body, #root { margin: 0; padding: 0; background: var(--ink); overflow: hidden; }
+.disp { font-family: var(--font-display); letter-spacing: -0.035em; line-height: 0.92; font-weight: 800; }
+.mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
+.grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+  background-image: radial-gradient(rgba(0,0,0,.6) 1px, transparent 1px); background-size: 3px 3px; }

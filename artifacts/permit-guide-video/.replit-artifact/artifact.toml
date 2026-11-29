@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/permit-guide-video/"
+title = "OneStopPGH Permit Guide · Overview Video"
+description = "A 60-second animated overview of the OneStopPGH permit practice guide for City staff and partners."
+version = "1.0.0"
+id = "artifacts/permit-guide-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/permit-guide-video/" ]
+localPort = 18942
+
+[services.development]
+run = "pnpm --filter @workspace/permit-guide-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/permit-guide-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/permit-guide-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18942"
+BASE_PATH = "/permit-guide-video/"

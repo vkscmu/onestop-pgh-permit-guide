@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "g6G0Td5LVjaJ8gVbxXZ1p"
+uri = "file://artifacts/permit-guide-video/public/audio/bg_music.mp3"
+type = "audio"
+title = "background music"
+description = "Generated music: Warm civic documentary instrumental scoring a 60-second product explainer for city government staff. Plucked muted guitar, soft piano, light brushed percussion, upright bass, 100 BPM…"
