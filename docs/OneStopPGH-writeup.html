@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><title>OneStopPGH writeup</title><style>body{font-family:Georgia,serif;max-width:720px;margin:48px auto;padding:0 20px;color:#1B1F2A;line-height:1.55}h1{font-size:30px;margin-bottom:4px}h2{font-size:19px;margin-top:28px;border-bottom:2px solid #F4B41A;padding-bottom:4px}code{background:#F3EEE3;padding:1px 5px}</style><h1>OneStopPGH: a practice guide for Pittsburgh permit applications</h1>
+<p><em>Project overview for City staff and partners</em></p>
+<h2>Summary</h2>
+<p>OneStopPGH lets residents practice a permit application before they file the real one. It walks them through the questions in short steps, with examples and help on every field, and gives them a reference copy of their answers to use when they apply through the City&#x27;s own portal. It does not file, pay for, verify or approve anything.</p>
+<h2>The problem it addresses</h2>
+<ul>
+<li>Permit forms are long, technical and unfamiliar.</li>
+<li>Residents are often unsure which permit they need.</li>
+<li>Mistakes tend to surface only after the real application has been filed.</li>
+</ul>
+<h2>What residents can do</h2>
+<p>Residents can practice these workflows, and screen whether they need a permit at all:</p>
+<ul>
+<li>EZ Building</li>
+<li>Right-of-way</li>
+<li>EZ Mechanical</li>
+<li>EZ Electrical</li>
+<li>&quot;Do I need a permit?&quot; screening</li>
+</ul>
+<p>The screening step does not treat a &quot;Pittsburgh&quot; mailing address as proof that a property is within City jurisdiction. Where no permit is needed, it points residents to the City&#x27;s &quot;Work Not Requiring a Permit&quot; page.</p>
+<h2>How the practice session works</h2>
+<ul>
+<li><strong>Guided intake.</strong> Contact information comes first, then short steps, with examples and field-level help.</li>
+<li><strong>Typed and spoken help.</strong> Answers given by typing or by voice are proposals. The resident reviews each one before it fills a field.</li>
+<li><strong>Voice dates.</strong> A spoken date must include month, day and four-digit year, and is read back in full for confirmation.</li>
+<li><strong>Saved work.</strong> Signed-in residents keep named projects. Guests can browse and use the simulators, and their drafts stay in their own browser.</li>
+</ul>
+<h2>Reference packet</h2>
+<p>Residents can download a PDF and a JSON copy of their current answers. These exist to help them copy answers into the official City portal. Both are marked &quot;Reference only, not submitted&quot;, and both say that portal import or acceptance is unconfirmed and that downloading does not submit anything, pay anything, verify licenses or accept attestations.</p>
+<h2>Guardrails</h2>
+<ul>
+<li>AI guidance is practice help. It is not official City verification.</li>
+<li>Guests can browse and use the simulators. Typed AI help requires sign-in, and paid voice help requires sign-in.</li>
+<li>Signup requires an access code, which staff create.</li>
+<li>Staff have an admin page for access codes, AI usage and pausing accounts.</li>
+<li>Usage logs keep counts only. They do not store what residents typed or said.</li>
+<li>Uploaded supporting files are private to the resident who added them.</li>
+</ul>
+<h2>For operators</h2>
+<p>The project is a Next.js resident app and a Django backend. It can run on a laptop with no sign-in (<code>pnpm dev:demo</code>), or on a server using the Docker setup in <code>deploy/</code>. The server setup has not yet been tested end to end.</p>
+<h2>Open items</h2>
+<ul>
+<li>Whether and how the City would want to confirm or endorse the guidance shown to residents.</li>
+<li>Who in the City should receive staff access to the admin page.</li>
+<li>A pilot plan: who tries it first, and what feedback to collect.</li>
+</ul>

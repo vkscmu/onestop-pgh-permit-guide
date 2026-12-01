@@ -1,0 +1,74 @@
+[
+  {
+    "id": "561c147c-7ec7-4e95-9b0c-b329acae3f0e",
+    "position": 1,
+    "filepath": "src/pages/slides/Cover.tsx",
+    "title": "OneStopPGH",
+    "description": "OneStopPGH",
+    "speakerNotes": ""
+  },
+  {
+    "id": "d436aafc-a76d-4fd4-8be0-d788e8e5e159",
+    "position": 2,
+    "filepath": "src/pages/slides/Problem.tsx",
+    "title": "The problem",
+    "description": "The problem",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8b6e80f0-adbf-458e-b86b-980f2a417a88",
+    "position": 3,
+    "filepath": "src/pages/slides/Practice.tsx",
+    "title": "Practice before you file",
+    "description": "Practice before you file",
+    "speakerNotes": ""
+  },
+  {
+    "id": "eaa299f0-01c2-4269-8890-a392fa45afd3",
+    "position": 4,
+    "filepath": "src/pages/slides/Permits.tsx",
+    "title": "What residents can practice",
+    "description": "What residents can practice",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8c6a5ce0-f5fa-4bac-aa67-6b2838cc1ddd",
+    "position": 5,
+    "filepath": "src/pages/slides/Intake.tsx",
+    "title": "Guided intake",
+    "description": "Guided intake",
+    "speakerNotes": ""
+  },
+  {
+    "id": "6844a5d5-2ca9-4a04-a211-53742e635ca6",
+    "position": 6,
+    "filepath": "src/pages/slides/Voice.tsx",
+    "title": "Voice help you can trust",
+    "description": "Voice help you can trust",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e3b87a5c-b535-4bd2-9014-9ab48203b752",
+    "position": 7,
+    "filepath": "src/pages/slides/Packet.tsx",
+    "title": "Reference packet",
+    "description": "Reference packet",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f6fd0a0b-591b-4d57-a66f-c641c72ceb9e",
+    "position": 8,
+    "filepath": "src/pages/slides/Guardrails.tsx",
+    "title": "Guardrails",
+    "description": "Guardrails",
+    "speakerNotes": ""
+  },
+  {
+    "id": "0c69c0df-1676-44bd-9499-acfd4e78d671",
+    "position": 9,
+    "filepath": "src/pages/slides/Closing.tsx",
+    "title": "Practice here. File with the City.",
+    "description": "Practice here. File with the City.",
+    "speakerNotes": ""
+  }
+]

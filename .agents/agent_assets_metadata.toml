@@ -7,3 +7,18 @@ uri = "file://artifacts/permit-guide-video/public/audio/bg_music.mp3"
 type = "audio"
 title = "background music"
 description = "Generated music: Warm civic documentary instrumental scoring a 60-second product explainer for city government staff. Plucked muted guitar, soft piano, light brushed percussion, upright bass, 100 BPM…"
+logical_id = "1b7badc4-a011-4d9c-9b4e-35b2d3413727"
+
+[[outputs]]
+id = "FCcghMh2vxzUoF3wBd4ND"
+uri = "file://docs/OneStopPGH-writeup.html"
+type = "html"
+title = "OneStopPGH project writeup"
+description = "A two-page overview for City staff and partners. A Markdown copy is at docs/OneStopPGH-writeup.md."
+logical_id = "b4087a90-8438-45c0-ac84-1d2878eb0ceb"
+content_hash = "sha256:967129d677f66c80945eb6158b08d53f4dd6acca6b302c2988f295519050013a"
+size = 3743
+mtime_ms = 1796094129420
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:c0957a03-578d-4430-824f-cd90c20f7142/b4087a90-8438-45c0-ac84-1d2878eb0ceb/26efeb6e-47b6-45fe-9d79-6e5f87f8e268"
+storage_version_token = "1796094133223172"
+content_type = "text/html"
