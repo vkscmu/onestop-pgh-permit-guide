@@ -22,3 +22,24 @@ mtime_ms = 1796094129420
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:c0957a03-578d-4430-824f-cd90c20f7142/b4087a90-8438-45c0-ac84-1d2878eb0ceb/26efeb6e-47b6-45fe-9d79-6e5f87f8e268"
 storage_version_token = "1796094133223172"
 content_type = "text/html"
+
+[[outputs]]
+id = "YjI3yIgYwV48vEOj5RQP3"
+uri = "file://.local/outputs/OneStopPGH-Overview-Deck.pptx"
+type = "slides"
+title = "OneStopPGH Overview Deck.pptx"
+logical_id = "77df8f6a-f696-43af-8b5f-c78fe48eb1a6"
+
+[[outputs]]
+id = "fguALgdhSpNU4hGiYV00d"
+uri = "file://docs/OneStopPGH-writeup.docx"
+type = "word_document"
+title = "OneStopPGH writeup with developer appendix (Word)"
+description = "Part 1 is the overview for City staff and partners. Part 2 is the developer appendix."
+logical_id = "0b55d441-6721-4df4-835e-4260142a2ce1"
+content_hash = "sha256:272fbc87d8fe0ea3e680c2efba189ca37b31e0e47cacba0f7df3a205b619bfb7"
+size = 46385
+mtime_ms = 1796094322604
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:c0957a03-578d-4430-824f-cd90c20f7142/0b55d441-6721-4df4-835e-4260142a2ce1/b2ccbafe-d0f3-4868-8891-1976ed5f6456"
+storage_version_token = "1796094323445927"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
