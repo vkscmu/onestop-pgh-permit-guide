@@ -11,6 +11,7 @@ Other places to look:
 - `README.md` (repository root): laptop setup and the Replit-to-GitHub steps.
 - `CLAUDE.md` and `AGENTS.md`: instructions for coding agents (Claude Code, Codex); also the most current rules and commands.
 - `deploy/README.md` and `deploy/server.env.example`: running on your own server with Docker (untested on a real server).
+- `deploy/vercel-supabase/README.md` and `render.yaml`: Vercel + Supabase + Render deployment (**untested**, never deployed to real accounts).
 - `artifacts/api-server/*.md`: feature notes for storage, voice pilot, voice dates, location lookup and account drafts.
 
 The Word file is a snapshot. When the Markdown files change, regenerate or edit it so they stay in step.
