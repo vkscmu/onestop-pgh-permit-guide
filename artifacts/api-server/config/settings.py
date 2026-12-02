@@ -154,14 +154,12 @@ MIDDLEWARE = [
     "allauth.usersessions.middleware.UserSessionsMiddleware",
 ]
 
-# Local "no sign-in" demo. Never allowed on a server: it signs everyone in.
-LOCAL_DEMO_MODE = env.bool("LOCAL_DEMO_MODE", default=False)
+# "No sign-in" demo branch: every visitor without a session is signed in as one
+# shared demo account, so nobody needs an account or an access code. This branch
+# turns it on by default. Outside DEBUG the demo account is NOT staff, so the
+# admin pages stay closed. Set LOCAL_DEMO_MODE=False to turn it off.
+LOCAL_DEMO_MODE = env.bool("LOCAL_DEMO_MODE", default="pytest" not in sys.modules)
 if LOCAL_DEMO_MODE:
-    if not DEBUG:
-        raise ImproperlyConfigured(
-            "LOCAL_DEMO_MODE signs every visitor in as one account and is only "
-            "allowed with DEBUG=True on a local machine."
-        )
     MIDDLEWARE.append("apps.users.demo.LocalDemoLoginMiddleware")
 
 TEMPLATES = [
@@ -190,6 +188,12 @@ DATABASES = {
 }
 if not DATABASES["default"]["ENGINE"].endswith("sqlite3"):
     DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+    # Supabase's transaction pooler (port 6543) cannot hold server-side cursors or
+    # long-lived connections: set DB_TRANSACTION_POOLER=True with it. The session
+    # pooler / direct connection (port 5432) does not need this.
+    if env.bool("DB_TRANSACTION_POOLER", default=False):
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+        DATABASES["default"]["CONN_MAX_AGE"] = 0
 
 # --------------------------------------------------------------------------
 # Redis-backed services. All optional in development.

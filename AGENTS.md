@@ -25,4 +25,4 @@ Set `AI_PROVIDER` in `.env` to `openai` (default), `anthropic`, `gemini`, `openr
 
 ## Branches
 
-`main` is the product. `demo` signs every visitor in automatically for demos. `local-demo` and `server-deploy` track `main`. Make changes on `main` and merge them into the others.
+`main` is the product. `demo` signs every visitor in automatically for demos. `vercel-supabase` adds Vercel, Supabase and Render deployment files (`deploy/vercel-supabase/`, `render.yaml`, `artifacts/permit-guide/vercel.json`). `local-demo` and `server-deploy` track `main`. Make changes on `main` and merge them into the others.

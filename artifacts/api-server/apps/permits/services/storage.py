@@ -247,8 +247,13 @@ class S3Storage(DocumentStorage):
         if self._client is None:
             import boto3
 
+            from botocore.config import Config
+
+            # Custom endpoints (Supabase Storage, MinIO, R2) want path-style addressing.
+            style = {"s3": {"addressing_style": "path"}} if settings.S3_ENDPOINT_URL else {}
             self._client = boto3.client(
                 "s3", endpoint_url=settings.S3_ENDPOINT_URL, region_name=settings.S3_REGION,
+                config=Config(signature_version="s3v4", **style),
             )
         return self._client
 

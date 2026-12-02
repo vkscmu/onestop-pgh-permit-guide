@@ -18,7 +18,7 @@ Inside the Next.js app, `src/app` holds one `page.tsx` per URL, `src/views` hold
 
 ## Branches and agents
 
-`main` is the product. `demo` signs every visitor in automatically (no account or access code) for demos; it is `main` plus that one change, so merge `main` into it after changes. `local-demo` and `server-deploy` currently match `main`. The `express-vite` branch holds the original Express + Vite version and is not maintained. Codex reads `AGENTS.md` and Claude Code reads `CLAUDE.md`; both work from a plain clone with no Replit account.
+`main` is the product. `demo` signs every visitor in automatically (no account or access code) for demos; it is `main` plus that one change, so merge `main` into it after changes. `vercel-supabase` adds Vercel, Supabase and Render deployment files and a guide at `deploy/vercel-supabase/README.md` (not yet tested on real accounts). `local-demo` and `server-deploy` currently match `main`. The `express-vite` branch holds the original Express + Vite version and is not maintained. Codex reads `AGENTS.md` and Claude Code reads `CLAUDE.md`; both work from a plain clone with no Replit account.
 
 ## B. Running it on a laptop
 1. Install Node 24 and pnpm 10, and `uv` for Python 3.12 or newer.
@@ -138,7 +138,7 @@ Never put real keys in the repository. On Replit use the Secrets tool, and on a 
 - The video and slide artifacts only add files under `artifacts/`; they do not affect the product build.
 
 ## M. Known gaps and suggested follow-ups
-- **Untested deployments.** The Docker server kit in `deploy/` has never been run on a real server. A Vercel + Supabase + Render setup exists on the `vercel-supabase` branch and is also untested.
+- **Untested deployments.** The Docker server kit in `deploy/` and the Vercel + Supabase + Render setup in `deploy/vercel-supabase/` have never been run on real accounts or a real server. The Vercel setup is the less certain of the two: the monorepo root-directory settings, the build-time `/api` proxying, Supabase's poolers and browser uploads to Supabase Storage are all unverified.
 - Voice with real microphones and speakers is not covered by automated tests; headless browser audio can stall even when the agent connection works.
 - A tagged PDF for screen-reader users, checks for overlapping text in reference PDFs, and alerts before voice capacity runs out are proposed but not built.
 - Also proposed, not built: finding vacant parcels that have no street address, cleaning up abandoned uploads automatically, warnings when the county lookup is down or City guidance changes, and running the backend tests on a Mac as well as Linux.
