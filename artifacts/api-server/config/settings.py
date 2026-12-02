@@ -451,7 +451,12 @@ VOICE_OPERATOR_IDS = env("VOICE_OPERATOR_IDS", default="")
 # Account ids (comma-separated) allowed into the in-app admin page, in addition
 # to staff accounts. Lets the first admin be named without a shell on production.
 STAFF_USER_IDS = env("STAFF_USER_IDS", default="")
-OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-5-mini")
+# Model provider for typed help and answer review (see apps/permits/services/ai.py).
+# AI_PROVIDER: openai | anthropic | gemini | openrouter | custom. Blank AI_MODEL uses the
+# provider's default. OPENAI_MODEL still works when the provider is openai.
+AI_PROVIDER = env("AI_PROVIDER", default="openai")
+AI_MODEL = env("AI_MODEL", default="")
+OPENAI_MODEL = env("OPENAI_MODEL", default="")
 
 # --------------------------------------------------------------------------
 # Production hardening, applied whenever DEBUG is off.

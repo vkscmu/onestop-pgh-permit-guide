@@ -79,7 +79,11 @@ pnpm check   # typecheck + lint + tests + an end-to-end check of the /api forwar
 
 `pnpm dev` forwards `/api` (the permit API, sign-in and the Django admin) from Next.js to Django, so the browser sees one site just as it does when published. Change ports with `PORT` / `API_PORT` in `.env`.
 
-Typed help needs `OPENAI_API_KEY`; voice help needs `ELEVENLABS_API_KEY` from the ElevenLabs account that owns the permit agents; uploads go to `artifacts/api-server/private-documents` unless you choose S3 or Google Cloud Storage. For Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and register `http://localhost:3000/api/accounts/google/login/callback/` as an authorized redirect URI. Everything else works without keys.
+Typed help needs a key for the model provider you pick with `AI_PROVIDER` (OpenAI by default, or Anthropic Claude, Google Gemini, OpenRouter, or any OpenAI-compatible server: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`); voice help needs `ELEVENLABS_API_KEY` from the ElevenLabs account that owns the permit agents; uploads go to `artifacts/api-server/private-documents` unless you choose S3 or Google Cloud Storage. For Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and register `http://localhost:3000/api/accounts/google/login/callback/` as an authorized redirect URI. Everything else works without keys.
+
+## Working on it with Codex, Claude Code or another coding agent
+
+Clone the repository and open it in the agent. `AGENTS.md` (read by Codex and most other agents) and `CLAUDE.md` (read by Claude Code) tell it how to set up, run, test and what rules to keep. Nothing here depends on Replit. Typed help works with OpenAI, Anthropic Claude, Google Gemini, OpenRouter or any OpenAI-compatible server through `AI_PROVIDER`.
 
 ## What stays on Replit
 
