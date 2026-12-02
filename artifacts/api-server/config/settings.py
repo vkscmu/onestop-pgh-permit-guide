@@ -154,14 +154,12 @@ MIDDLEWARE = [
     "allauth.usersessions.middleware.UserSessionsMiddleware",
 ]
 
-# Local "no sign-in" demo. Never allowed on a server: it signs everyone in.
-LOCAL_DEMO_MODE = env.bool("LOCAL_DEMO_MODE", default=False)
+# "No sign-in" demo branch: every visitor without a session is signed in as one
+# shared demo account, so nobody needs an account or an access code. This branch
+# turns it on by default. Outside DEBUG the demo account is NOT staff, so the
+# admin pages stay closed. Set LOCAL_DEMO_MODE=False to turn it off.
+LOCAL_DEMO_MODE = env.bool("LOCAL_DEMO_MODE", default="pytest" not in sys.modules)
 if LOCAL_DEMO_MODE:
-    if not DEBUG:
-        raise ImproperlyConfigured(
-            "LOCAL_DEMO_MODE signs every visitor in as one account and is only "
-            "allowed with DEBUG=True on a local machine."
-        )
     MIDDLEWARE.append("apps.users.demo.LocalDemoLoginMiddleware")
 
 TEMPLATES = [

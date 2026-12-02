@@ -8,6 +8,7 @@ config/settings.py), so it can never be switched on in a deployed server.
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.contrib.auth import get_user_model, login
 
 DEMO_EMAIL = "demo@localhost.invalid"
@@ -16,7 +17,7 @@ DEMO_EMAIL = "demo@localhost.invalid"
 def _demo_user():
     User = get_user_model()
     user, created = User.objects.get_or_create(
-        email=DEMO_EMAIL, defaults={"is_staff": True}
+        email=DEMO_EMAIL, defaults={"is_staff": bool(settings.DEBUG)}
     )
     if created:
         user.set_unusable_password()

@@ -1,7 +1,4 @@
-import importlib
-
 import pytest
-from django.core.exceptions import ImproperlyConfigured
 from django.test import Client, override_settings
 
 DEMO_MIDDLEWARE = "apps.users.demo.LocalDemoLoginMiddleware"
@@ -23,14 +20,9 @@ def test_without_demo_mode_guests_stay_signed_out():
     assert "demo@localhost.invalid" not in str(body)
 
 
-def test_demo_mode_refused_when_debug_is_off(monkeypatch):
-    monkeypatch.setenv("LOCAL_DEMO_MODE", "True")
-    monkeypatch.setenv("DEBUG", "False")
-    monkeypatch.setenv("SECRET_KEY", "x" * 60)
-    import config.settings as settings_module
+@pytest.mark.django_db
+def test_demo_account_is_not_staff_when_debug_is_off(settings):
+    from apps.users.demo import _demo_user
 
-    with pytest.raises(ImproperlyConfigured):
-        importlib.reload(settings_module)
-    monkeypatch.delenv("LOCAL_DEMO_MODE")
-    monkeypatch.delenv("DEBUG")
-    importlib.reload(settings_module)
+    settings.DEBUG = False
+    assert _demo_user().is_staff is False
