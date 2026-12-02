@@ -86,6 +86,8 @@ Typed help needs a key for the model provider you pick with `AI_PROVIDER` (OpenA
 - **Your own server:** `deploy/README.md` (Docker Compose with Caddy, Postgres and Redis).
 - **Vercel + Supabase:** `deploy/vercel-supabase/README.md`. The resident app runs on Vercel, the database and private file storage on Supabase, and the Django API on a small Docker host (a Render Blueprint is in `render.yaml`). This setup lives on the `vercel-supabase` branch.
 
+> **Not tested.** The Vercel, Supabase and Render setup has never been deployed to real accounts. It was written from the providers' documentation and checked only by the offline test suite, which does not exercise Vercel's build, the proxying of `/api` to the API host, Supabase's connection poolers, or uploads to Supabase Storage. The Docker Compose server setup in `deploy/` is likewise untested on a real server. Treat both as a starting point, and follow the verification list in `deploy/vercel-supabase/README.md` on a first deploy.
+
 ## Documentation
 
 - [`docs/OVERVIEW.md`](docs/OVERVIEW.md): what the project is and what it does not do, for City staff and partners.

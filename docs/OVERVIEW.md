@@ -53,4 +53,4 @@ The guidance is built from the City's published applicant guidance. The project 
 - Whether and how the City wants to confirm or endorse the guidance shown to residents.
 - Who in the City should receive staff access to the admin page.
 - A pilot plan: who tries it first, what feedback to collect, and how long it runs.
-- The server deployment setup in the appendix has not yet been tested on a real server.
+- The server deployment setup and the Vercel + Supabase deployment setup in the developer guide have not been tested on real accounts or a real server.

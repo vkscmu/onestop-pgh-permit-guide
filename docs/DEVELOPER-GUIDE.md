@@ -138,7 +138,7 @@ Never put real keys in the repository. On Replit use the Secrets tool, and on a 
 - The video and slide artifacts only add files under `artifacts/`; they do not affect the product build.
 
 ## M. Known gaps and suggested follow-ups
-- Server deployment kit untested on a real server.
+- **Untested deployments.** The Docker server kit in `deploy/` and the Vercel + Supabase + Render setup in `deploy/vercel-supabase/` have never been run on real accounts or a real server. The Vercel setup is the less certain of the two: the monorepo root-directory settings, the build-time `/api` proxying, Supabase's poolers and browser uploads to Supabase Storage are all unverified.
 - Voice with real microphones and speakers is not covered by automated tests; headless browser audio can stall even when the agent connection works.
 - A tagged PDF for screen-reader users, checks for overlapping text in reference PDFs, and alerts before voice capacity runs out are proposed but not built.
 - Also proposed, not built: finding vacant parcels that have no street address, cleaning up abandoned uploads automatically, warnings when the county lookup is down or City guidance changes, and running the backend tests on a Mac as well as Linux.

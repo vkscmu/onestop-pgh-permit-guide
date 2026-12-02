@@ -11,7 +11,7 @@ Browser ──> Vercel (Next.js, your domain)
 
 Supabase is used for the database and file storage only. Sign-in stays with Django (email and password, optional Google); it is not Supabase Auth.
 
-> Not yet tested end to end on real Vercel, Render or Supabase accounts (none are available in the build environment). The code paths are covered by the offline tests; follow the verification list at the bottom on your first deploy.
+> **Not tested.** This setup has never been deployed to real Vercel, Render or Supabase accounts, because none are available in the build environment. It was written from the providers' documentation. The offline tests cover the Django settings and storage code, but not Vercel's monorepo build, the proxying of `/api` from Vercel to the API host, Supabase's connection poolers, or browser uploads to Supabase Storage. Expect to adjust something on the first deploy, and work through "Verify the first deploy" below. Please report or fix what you find.
 
 ## 1. Supabase
 
