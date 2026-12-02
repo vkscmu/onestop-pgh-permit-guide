@@ -81,6 +81,13 @@ pnpm check   # typecheck + lint + tests + an end-to-end check of the /api forwar
 
 Typed help needs a key for the model provider you pick with `AI_PROVIDER` (OpenAI by default, or Anthropic Claude, Google Gemini, OpenRouter, or any OpenAI-compatible server: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`); voice help needs `ELEVENLABS_API_KEY` from the ElevenLabs account that owns the permit agents; uploads go to `artifacts/api-server/private-documents` unless you choose S3 or Google Cloud Storage. For Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and register `http://localhost:3000/api/accounts/google/login/callback/` as an authorized redirect URI. Everything else works without keys.
 
+## Documentation
+
+- [`docs/OVERVIEW.md`](docs/OVERVIEW.md): what the project is and what it does not do, for City staff and partners.
+- [`docs/DEVELOPER-GUIDE.md`](docs/DEVELOPER-GUIDE.md): stack, commands, architecture, API, deployment and environment variables.
+- [`docs/OneStopPGH-writeup.docx`](docs/OneStopPGH-writeup.docx): both of the above as one Word file.
+- [`docs/README.md`](docs/README.md): index of all documentation.
+
 ## Working on it with Codex, Claude Code or another coding agent
 
 Clone the repository and open it in the agent. `AGENTS.md` (read by Codex and most other agents) and `CLAUDE.md` (read by Claude Code) tell it how to set up, run, test and what rules to keep. Nothing here depends on Replit. Typed help works with OpenAI, Anthropic Claude, Google Gemini, OpenRouter or any OpenAI-compatible server through `AI_PROVIDER`.
