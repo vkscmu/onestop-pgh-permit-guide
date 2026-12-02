@@ -2,6 +2,18 @@
 
 A practice space where Pittsburgh residents rehearse City permit applications with typed and voice help, then copy their answers into the official OneStopPGH portal themselves. Nothing is filed, paid or verified.
 
+## See it
+
+[![60-second overview trailer](docs/media/trailer-poster.jpg)](docs/media/onestoppgh-trailer.mp4)
+
+*Click the image for the 60-second overview trailer (silent screen recording of the animated overview film).*
+
+| Home: choose a practice form | Do I need a permit? |
+|---|---|
+| ![Home page with the practice forms](docs/screenshots/home.jpg) | ![Permit-need screening with typed and voice help](docs/screenshots/do-i-need-a-permit.jpg) |
+| **EZ Building, step 1 of 6** | **Occupancy Only** |
+| ![EZ Building practice form](docs/screenshots/ez-building.jpg) | ![Occupancy Only practice form](docs/screenshots/occupancy-only.jpg) |
+
 - `artifacts/permit-guide` — Next.js resident app
 - `artifacts/api-server` — Django API (served under `/api`)
 - `lib/` — OpenAPI contract, generated client, shared workflow definitions
