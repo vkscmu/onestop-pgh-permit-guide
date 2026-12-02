@@ -1,0 +1,34 @@
+# Render Blueprint for the Django API only. The resident app goes on Vercel and
+# the database and file storage on Supabase; see deploy/vercel-supabase/README.md.
+# Any host that runs a Docker image works the same way (Railway, Fly.io, ...).
+services:
+  - type: web
+    name: onestoppgh-api
+    runtime: docker
+    dockerContext: artifacts/api-server
+    dockerfilePath: artifacts/api-server/Dockerfile
+    healthCheckPath: /api/healthz
+    autoDeploy: true
+    envVars:
+      - { key: DEBUG, value: "False" }
+      - { key: PORT, value: "8000" }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: USE_X_FORWARDED_HOST, value: "True" }
+      - { key: SIGNUP_REQUIRES_ACCESS_CODE, value: "True" }
+      - { key: DOCUMENT_STORAGE, value: s3 }
+      # Fill these in the Render dashboard (sync: false keeps them out of Git):
+      - { key: DATABASE_URL, sync: false }
+      - { key: ALLOWED_HOSTS, sync: false }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: CSRF_TRUSTED_ORIGINS, sync: false }
+      - { key: S3_ENDPOINT_URL, sync: false }
+      - { key: S3_REGION, sync: false }
+      - { key: DOCUMENT_BUCKET, sync: false }
+      - { key: AWS_ACCESS_KEY_ID, sync: false }
+      - { key: AWS_SECRET_ACCESS_KEY, sync: false }
+      - { key: AI_PROVIDER, sync: false }
+      - { key: OPENAI_API_KEY, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: ELEVENLABS_API_KEY, sync: false }
+      - { key: STAFF_USER_IDS, sync: false }

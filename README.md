@@ -81,6 +81,11 @@ pnpm check   # typecheck + lint + tests + an end-to-end check of the /api forwar
 
 Typed help needs a key for the model provider you pick with `AI_PROVIDER` (OpenAI by default, or Anthropic Claude, Google Gemini, OpenRouter, or any OpenAI-compatible server: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`); voice help needs `ELEVENLABS_API_KEY` from the ElevenLabs account that owns the permit agents; uploads go to `artifacts/api-server/private-documents` unless you choose S3 or Google Cloud Storage. For Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and register `http://localhost:3000/api/accounts/google/login/callback/` as an authorized redirect URI. Everything else works without keys.
 
+## Deploying
+
+- **Your own server:** `deploy/README.md` (Docker Compose with Caddy, Postgres and Redis).
+- **Vercel + Supabase:** `deploy/vercel-supabase/README.md`. The resident app runs on Vercel, the database and private file storage on Supabase, and the Django API on a small Docker host (a Render Blueprint is in `render.yaml`). This setup lives on the `vercel-supabase` branch.
+
 ## Documentation
 
 - [`docs/OVERVIEW.md`](docs/OVERVIEW.md): what the project is and what it does not do, for City staff and partners.

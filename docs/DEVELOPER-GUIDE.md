@@ -18,7 +18,7 @@ Inside the Next.js app, `src/app` holds one `page.tsx` per URL, `src/views` hold
 
 ## Branches and agents
 
-`main` is the product. `demo` signs every visitor in automatically (no account or access code) for demos; it is `main` plus that one change, so merge `main` into it after changes. `local-demo` and `server-deploy` currently match `main`. The `express-vite` branch holds the original Express + Vite version and is not maintained. Codex reads `AGENTS.md` and Claude Code reads `CLAUDE.md`; both work from a plain clone with no Replit account.
+`main` is the product. `demo` signs every visitor in automatically (no account or access code) for demos; it is `main` plus that one change, so merge `main` into it after changes. `vercel-supabase` adds Vercel, Supabase and Render deployment files and a guide at `deploy/vercel-supabase/README.md` (not yet tested on real accounts). `local-demo` and `server-deploy` currently match `main`. The `express-vite` branch holds the original Express + Vite version and is not maintained. Codex reads `AGENTS.md` and Claude Code reads `CLAUDE.md`; both work from a plain clone with no Replit account.
 
 ## B. Running it on a laptop
 1. Install Node 24 and pnpm 10, and `uv` for Python 3.12 or newer.
