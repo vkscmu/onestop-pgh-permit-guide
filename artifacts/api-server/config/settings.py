@@ -188,6 +188,12 @@ DATABASES = {
 }
 if not DATABASES["default"]["ENGINE"].endswith("sqlite3"):
     DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+    # Supabase's transaction pooler (port 6543) cannot hold server-side cursors or
+    # long-lived connections: set DB_TRANSACTION_POOLER=True with it. The session
+    # pooler / direct connection (port 5432) does not need this.
+    if env.bool("DB_TRANSACTION_POOLER", default=False):
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+        DATABASES["default"]["CONN_MAX_AGE"] = 0
 
 # --------------------------------------------------------------------------
 # Redis-backed services. All optional in development.
